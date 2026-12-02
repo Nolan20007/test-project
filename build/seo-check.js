@@ -332,52 +332,33 @@ function assertSeries1450PlatformCatalog() {
   }
 }
 
-function assertSeries1450ColumnPages() {
-  const page = fs.readFileSync(path.join(root, 'series/1-450-3-7-94/kolonny.html'), 'utf8');
+function assertSeries1450TiePages() {
+  const page = fs.readFileSync(path.join(root, 'series/1-450-3-7-94/svyazi.html'), 'utf8');
   const sitemap = fs.readFileSync(path.join(root, 'sitemap.xml'), 'utf8');
-  assert(page.includes('name="robots" content="noindex, follow"'), 'column category must remain noindex until drawings are added');
-  assert(!sitemap.includes('/series/1-450-3-7-94/kolonny.html'), 'column category must not be in sitemap while noindex');
+  assert(page.includes('name="robots" content="noindex, follow"'), 'ties category must remain noindex until drawings are added');
+  assert(!sitemap.includes('/series/1-450-3-7-94/svyazi.html'), 'ties category must not be in sitemap while noindex');
   const products = [
-    { family: 'KX', mark: 'КХ-12', id: 'KX-12', slug: 'kolonna-kx-12', height: 1200, mass: '32,5', release: 1 },
-    { family: 'KX', mark: 'КХ-18', id: 'KX-18', slug: 'kolonna-kx-18', height: 1800, mass: '44,3', release: 1 },
-    { family: 'KX', mark: 'КХ-24', id: 'KX-24', slug: 'kolonna-kx-24', height: 2400, mass: '56,0', release: 1 },
-    { family: 'KX', mark: 'КХ-30', id: 'KX-30', slug: 'kolonna-kx-30', height: 3000, mass: '67,8', release: 1 },
-    { family: 'KX', mark: 'КХ-36', id: 'KX-36', slug: 'kolonna-kx-36', height: 3600, mass: '79,6', release: 1 },
-    { family: 'KX', mark: 'КХ-42', id: 'KX-42', slug: 'kolonna-kx-42', height: 4200, mass: '91,3', release: 1 },
-    { family: 'KX', mark: 'КХ-48', id: 'KX-48', slug: 'kolonna-kx-48', height: 4800, mass: '103,1', release: 1 },
-    { family: 'KX', mark: 'КХ-54', id: 'KX-54', slug: 'kolonna-kx-54', height: 5400, mass: '114,8', release: 1 },
-    { family: 'KX', mark: 'КХ-60', id: 'KX-60', slug: 'kolonna-kx-60', height: 6000, mass: '126,6', release: 1 },
-    { family: 'KX', mark: 'КХ-66', id: 'KX-66', slug: 'kolonna-kx-66', height: 6600, mass: '138,4', release: 1 },
-    { family: 'KX', mark: 'КХ-72', id: 'KX-72', slug: 'kolonna-kx-72', height: 7200, mass: '150,1', release: 1 },
-    { family: 'KX', mark: 'КХ-78', id: 'KX-78', slug: 'kolonna-kx-78', height: 7800, mass: '161,9', release: 1 },
-    { family: 'KG', mark: 'КГ-12', id: 'KG-12', slug: 'kolonna-kg-12', height: 1200, mass: '28,2', release: 2, profile: 'Н16' },
-    { family: 'KG', mark: 'КГ-18', id: 'KG-18', slug: 'kolonna-kg-18', height: 1800, mass: '37,7', release: 2, profile: 'Н16' },
-    { family: 'KG', mark: 'КГ-24', id: 'KG-24', slug: 'kolonna-kg-24', height: 2400, mass: '47,2', release: 2, profile: 'Н16' },
-    { family: 'KG', mark: 'КГ-30', id: 'KG-30', slug: 'kolonna-kg-30', height: 3000, mass: '56,8', release: 2, profile: 'Н16' },
-    { family: 'KG', mark: 'КГ-36', id: 'KG-36', slug: 'kolonna-kg-36', height: 3600, mass: '66,3', release: 2, profile: 'Н16' },
-    { family: 'KG', mark: 'КГ-42', id: 'KG-42', slug: 'kolonna-kg-42', height: 4200, mass: '75,9', release: 2, profile: 'Н16' },
-    { family: 'KG', mark: 'КГ-48', id: 'KG-48', slug: 'kolonna-kg-48', height: 4800, mass: '85,4', release: 2, profile: 'Н16' },
-    { family: 'KG', mark: 'КГ-54', id: 'KG-54', slug: 'kolonna-kg-54', height: 5400, mass: '94,9', release: 2, profile: 'Н16' },
-    { family: 'KG', mark: 'КГ-60', id: 'KG-60', slug: 'kolonna-kg-60', height: 6000, mass: '104,5', release: 2, profile: 'Н16' },
-    { family: 'KG', mark: 'КГ-66', id: 'KG-66', slug: 'kolonna-kg-66', height: 6600, mass: '114,0', release: 2, profile: 'Н16' },
-    { family: 'KG', mark: 'КГ-72', id: 'KG-72', slug: 'kolonna-kg-72', height: 7200, mass: '123,6', release: 2, profile: 'Н16' },
-    { family: 'KG', mark: 'КГ-78', id: 'KG-78', slug: 'kolonna-kg-78', height: 7800, mass: '133,1', release: 2, profile: 'Н16' }
+    { id: 'SVG-7', mark: 'СВГ-7', slug: 'svyaz-svg-7', width: 1020, height: null, profile: 'С100', mass: '13,8' },
+    { id: 'SVG-9', mark: 'СВГ-9', slug: 'svyaz-svg-9', width: 1220, height: null, profile: 'С100', mass: '13,8' },
+    { id: 'SVG-745', mark: 'СВГ-745', slug: 'svyaz-svg-745', width: 1180, height: 3750, profile: 'L75×6', mass: '75,5' },
+    { id: 'SVG-945', mark: 'СВГ-945', slug: 'svyaz-svg-945', width: 1380, height: 3750, profile: 'L75×6', mass: '79,7' },
+    { id: 'SVG-760', mark: 'СВГ-760', slug: 'svyaz-svg-760', width: 1180, height: 2226, profile: 'L75×6', mass: '57,0' }
   ];
-  assert.strictEqual((page.match(/class="series-product-card"/g) || []).length, 24, 'columns: expected 24 model cards');
+  assert.strictEqual((page.match(/class="series-product-card"/g) || []).length, 5, 'ties: expected five hot-rolled model cards');
   for (const product of products) {
-    const file = 'products/kolonny-seriya-1-450-3-7-94/' + product.slug + '.html';
-    assert(fs.existsSync(path.join(root, file)), 'column page missing: ' + product.mark);
-    assert(page.includes('href="/' + file + '"'), 'column link missing: ' + product.mark);
+    const file = 'products/svyazi-seriya-1-450-3-7-94/' + product.slug + '.html';
+    assert(fs.existsSync(path.join(root, file)), 'tie page missing: ' + product.mark);
+    assert(page.includes('href="/' + file + '"'), 'tie link missing: ' + product.mark);
     const html = fs.readFileSync(path.join(root, file), 'utf8');
     assert(html.includes('name="robots" content="noindex, follow"'), product.mark + ': page must remain noindex until original drawing is added');
     assert(!sitemap.includes('/' + file), product.mark + ': noindex page must not be in sitemap');
-    assert(html.includes('<td>Высота H</td><td>' + product.height + ' мм</td>'), product.mark + ': height differs from source');
-    assert(html.includes('<td>Масса</td><td>' + product.mass + ' кг</td>'), product.mark + ': mass differs from source');
-    if (product.profile) assert(html.includes('<td>Профиль</td><td>' + product.profile + '</td>'), product.mark + ': profile differs from source');
-    if (product.family === 'KX') assert(html.includes('спецификации КМ5 выпуска 1'), product.mark + ': missing bill-of-materials reference');
+    assert(html.includes('<td>Ширина B</td><td>' + product.width + ' мм</td>'), product.mark + ': width differs from KM5.1');
+    if (product.height) assert(html.includes('<td>Высота H</td><td>' + product.height + ' мм</td>'), product.mark + ': height differs from KM5.1');
+    assert(html.includes('<td>Профиль</td><td>' + product.profile + '</td>'), product.mark + ': profile differs from KM5.1');
+    assert(html.includes('<td>Масса</td><td>' + product.mass + ' кг</td>'), product.mark + ': mass differs from KM5.1');
     assert(html.includes('Цена по запросу'), product.mark + ': missing price-by-request');
     assert(!html.includes('В наличии на складе'), product.mark + ': unconfirmed stock must not be shown');
-    const productJson = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+    const productJson = html.match(/<script type="application\\/ld\\+json">([\\s\\S]*?)<\\/script>/);
     assert(productJson, product.mark + ': Product JSON-LD missing');
     const schema = JSON.parse(productJson[1]);
     assert.strictEqual(schema.sku, product.id, product.mark + ': SKU differs');
@@ -537,6 +518,7 @@ assertSeries1450LadderCatalog();
 assertSeries1450PlatformCatalog();
 assertSeries1450TransitionPlatformPages();
 assertSeries1450ColumnPages();
+assertSeries1450TiePages();
 
 function assertProductImageViewerSources() {
   const home = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
