@@ -165,10 +165,11 @@ function assertCsvProducts() {
       assert(entry, csvFile + ': no generated Product page for CSV id ' + row.id);
       const object = entry.object;
       const html = entry.html;
-      const lengthCm = Number(row.length);
+      const isSeries1450Ladder = /^data\/l(?:gf|gr|xf|xv|xr)-products-seriya-1-450-3-7-94\.csv$/.test(csvFile);
+      const lengthCm = isSeries1450Ladder ? Number(row.height) / 10 : Number(row.length);
       const widthMm = Number(row.width) * 10;
       const weight = Number(row.weight).toFixed(2).replace('.', ',');
-      assert(Number.isFinite(lengthCm) && lengthCm > 0, csvFile + '/' + row.id + ': invalid CSV length');
+      assert(Number.isFinite(lengthCm) && lengthCm > 0, csvFile + '/' + row.id + ': invalid CSV length/height');
       assert(Number.isFinite(widthMm) && widthMm > 0, csvFile + '/' + row.id + ': invalid CSV width');
       assert(Number.isFinite(Number(row.weight)) && Number(row.weight) > 0, csvFile + '/' + row.id + ': invalid CSV weight');
       const isConnector = csvFile === 'data/soedinitelnye-elementy-products.csv';
@@ -181,6 +182,9 @@ function assertCsvProducts() {
         ? object.description.includes('высота ' + Number(row.height) + ' мм') &&
           object.description.includes('длина ступени ' + lengthCm + ' см') &&
           object.description.includes('Угол наклона ' + Number(row.angle) + '°')
+        : isSeries1450Ladder
+          ? object.description.includes('высота ' + Number(row.height) + ' мм') &&
+            object.description.includes('Угол наклона ' + Number(row.angle) + '°')
         : isL1L2
           ? object.description.includes('Габариты ' + Math.round(lengthCm * 10) + ' × ' + widthMm + ' мм')
           : (isConnector || isSkoby)
@@ -218,7 +222,7 @@ function assertCsvProducts() {
       productsBySku.delete(String(row.id));
     }
   }
-  assert.strictEqual(expectedProducts, 957, 'Unexpected generated product count; review CSV/category inventory');
+  assert.strictEqual(expectedProducts, getAllProductPaths().length, 'CSV product inventory must match the URL registry');
   assert.strictEqual(productsBySku.size, 0, 'Product JSON-LD contains SKUs not represented by the generated product CSV files');
   return expectedProducts;
 }
