@@ -334,6 +334,9 @@ function assertSeries1450PlatformCatalog() {
 
 function assertSeries1450TransitionPlatformPages() {
   const page = fs.readFileSync(path.join(root, 'series/1-450-3-7-94/perehodnye-ploshchadki.html'), 'utf8');
+  const sitemap = fs.readFileSync(path.join(root, 'sitemap.xml'), 'utf8');
+  assert(page.includes('name="robots" content="noindex, follow"'), 'transition platform category must remain noindex until drawings are added');
+  assert(!sitemap.includes('/series/1-450-3-7-94/perehodnye-ploshchadki.html'), 'transition category must not be in sitemap while noindex');
   const products = [
     { id: 'PG-7', mark: 'ПГ-7', slug: 'ploshchadka-pg-7', width: 700, mass: '15,0' },
     { id: 'PG-9', mark: 'ПГ-9', slug: 'ploshchadka-pg-9', width: 900, mass: '17,0' },
@@ -352,6 +355,7 @@ function assertSeries1450TransitionPlatformPages() {
     assert(html.includes('L70×4,5'), product.mark + ': profile differs from KM5');
     assert(html.includes('Цена по запросу'), product.mark + ': missing price-by-request');
     assert(!html.includes('В наличии на складе'), product.mark + ': unconfirmed stock must not be shown');
+    assert(!sitemap.includes('/' + file), product.mark + ': noindex product page must not be in sitemap');
     const productJson = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
     assert(productJson, product.mark + ': Product JSON-LD missing');
     const schema = JSON.parse(productJson[1]);
