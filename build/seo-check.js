@@ -28,7 +28,12 @@ const PRODUCT_CSV_FILES = [
   'data/tmp-902-pryamougolnye.csv',
   'data/l-19-products.csv',
   'data/l-1-l-2-sk-2201-88-35-products.csv',
-  'data/lgv-products.csv'
+  'data/lgv-products.csv',
+  'data/lgf-products-seriya-1-450-3-7-94.csv',
+  'data/lgr-products-seriya-1-450-3-7-94.csv',
+  'data/lxf-products-seriya-1-450-3-7-94.csv',
+  'data/lxv-products-seriya-1-450-3-7-94.csv',
+  'data/lxr-products-seriya-1-450-3-7-94.csv'
 ];
 
 function parseCsvLine(line) {
@@ -229,8 +234,9 @@ function assertLlmsProductLinks() {
   const section = content.slice(start + startMarker.length, end);
   assert(!/\bundefined\b|null/i.test(section), 'llms.txt: product section contains undefined/null labels');
   const links = [...section.matchAll(/^- \[([^\]]+)\]\((https?:\/\/[^)]+)\)$/gm)];
-  assert.strictEqual(links.length, 957, 'llms.txt: expected exactly 957 product links');
-  assert.strictEqual(new Set(links.map(match => match[2])).size, 957, 'llms.txt: duplicate product URLs');
+  const expectedLinks = getAllProductPaths().length;
+  assert.strictEqual(links.length, expectedLinks, 'llms.txt: product link count must match the URL registry');
+  assert.strictEqual(new Set(links.map(match => match[2])).size, expectedLinks, 'llms.txt: duplicate product URLs');
   const labels = new Set(links.map(match => match[1]));
   let expected = 0;
   for (const csvFile of PRODUCT_CSV_FILES) {
@@ -239,7 +245,7 @@ function assertLlmsProductLinks() {
       assert(labels.has(String(row.name || '').trim()), 'llms.txt: missing CSV product name for SKU ' + row.id);
     }
   }
-  assert.strictEqual(expected, 957, 'llms.txt: unexpected CSV product inventory');
+  assert.strictEqual(expected, expectedLinks, 'llms.txt: CSV product inventory must match the URL registry');
 }
 
 
