@@ -352,7 +352,7 @@ function assertSeries1450TransitionPlatformPages() {
     assert(html.includes('L70×4,5'), product.mark + ': profile differs from KM5');
     assert(html.includes('Цена по запросу'), product.mark + ': missing price-by-request');
     assert(!html.includes('В наличии на складе'), product.mark + ': unconfirmed stock must not be shown');
-    const productJson = html.match(/<script type="application\\/ld\\+json">([\\s\\S]*?)<\\/script>/);
+    const productJson = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
     assert(productJson, product.mark + ': Product JSON-LD missing');
     const schema = JSON.parse(productJson[1]);
     assert.strictEqual(schema.sku, product.id, product.mark + ': SKU differs');
