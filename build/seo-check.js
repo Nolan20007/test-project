@@ -332,6 +332,34 @@ function assertSeries1450PlatformCatalog() {
   }
 }
 
+function assertSeries1450TransitionPlatformPages() {
+  const page = fs.readFileSync(path.join(root, 'series/1-450-3-7-94/perehodnye-ploshchadki.html'), 'utf8');
+  const products = [
+    { id: 'PG-7', mark: 'ПГ-7', slug: 'ploshchadka-pg-7', width: 700, mass: '15,0' },
+    { id: 'PG-9', mark: 'ПГ-9', slug: 'ploshchadka-pg-9', width: 900, mass: '17,0' },
+    { id: 'PPS-7', mark: 'ППС-7', slug: 'ploshchadka-pps-7', width: 700, mass: '48,2' },
+    { id: 'PPS-9', mark: 'ППС-9', slug: 'ploshchadka-pps-9', width: 900, mass: '53,0' }
+  ];
+  assert.strictEqual((page.match(/class="series-product-card"/g) || []).length, 4, 'transition platforms: expected four model cards');
+  for (const product of products) {
+    const file = 'products/perehodnye-ploshchadki-seriya-1-450-3-7-94/' + product.slug + '.html';
+    assert(fs.existsSync(path.join(root, file)), 'transition platform page missing: ' + product.mark);
+    assert(page.includes('href="/' + file + '"'), 'transition platform link missing: ' + product.mark);
+    const html = fs.readFileSync(path.join(root, file), 'utf8');
+    assert(html.includes('name="robots" content="noindex, follow"'), product.mark + ': page must remain noindex until original drawing is added');
+    assert(html.includes('<td>Ширина B</td><td>' + product.width + ' мм</td>'), product.mark + ': width differs from KM5');
+    assert(html.includes('<td>Масса</td><td>' + product.mass + ' кг</td>'), product.mark + ': mass differs from KM5');
+    assert(html.includes('L70×4,5'), product.mark + ': profile differs from KM5');
+    assert(html.includes('Цена по запросу'), product.mark + ': missing price-by-request');
+    assert(!html.includes('В наличии на складе'), product.mark + ': unconfirmed stock must not be shown');
+    const productJson = html.match(/<script type="application\\/ld\\+json">([\\s\\S]*?)<\\/script>/);
+    assert(productJson, product.mark + ': Product JSON-LD missing');
+    const schema = JSON.parse(productJson[1]);
+    assert.strictEqual(schema.sku, product.id, product.mark + ': SKU differs');
+    assert(!schema.offers, product.mark + ': no unconfirmed Offer should be emitted');
+  }
+}
+
 function assertTeplovyeSetiProductPages() {
   const catalog = fs.readFileSync(path.join(root, 'lestnicy-teplovyh-setej-ts.html'), 'utf8');
   const imagePaths = [
@@ -481,6 +509,7 @@ assertTeplovyeSetiProductPages();
 assertMetalCatalogsAndPages();
 assertSeries1450LadderCatalog();
 assertSeries1450PlatformCatalog();
+assertSeries1450TransitionPlatformPages();
 
 function assertProductImageViewerSources() {
   const home = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
