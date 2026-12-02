@@ -390,7 +390,7 @@ function assertSeries1450StandPages() {
     assert(!sitemap.includes('/' + file), product.mark + ': noindex page must not be in sitemap');
     assert(html.includes('<td>Высота H</td><td>' + product.height + ' мм</td>'), product.mark + ': height differs from source');
     if (product.mass) assert(html.includes('<td>Масса</td><td>' + product.mass + ' кг</td>'), product.mark + ': mass differs from source');
-    else assert(html.includes('Масса не указана в доступной ведомости выпуска 1'), product.mark + ': missing mass qualification');
+    else assert(html.includes('<td>Масса</td><td>Не указана в доступной ведомости выпуска 1</td>'), product.mark + ': missing mass qualification');
     assert(html.includes('Цена по запросу'), product.mark + ': missing price-by-request');
     assert(!html.includes('В наличии на складе'), product.mark + ': unconfirmed stock must not be shown');
     const productJson = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
