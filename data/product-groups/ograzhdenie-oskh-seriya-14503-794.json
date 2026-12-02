@@ -52,7 +52,20 @@
     "lengthRangeMm": [
       1240,
       6040
-    ]
+    ],
+    "profile": "Полоса 40×4 мм",
+    "planWidthMm": 700,
+    "planRadiusMm": 350,
+    "guardElementCountByModel": {
+      "ОСХ-12": 2,
+      "ОСХ-18": 3,
+      "ОСХ-24": 4,
+      "ОСХ-30": 5,
+      "ОСХ-36": 6,
+      "ОСХ-42": 7,
+      "ОСХ-48": 8,
+      "ОСХ-60": 10
+    }
   },
   "gallery": [
     {
@@ -67,5 +80,11 @@
   "otherSizesLabel": "Ограждения стремянок ОСХ серии 1.450.3-7.94",
   "otherSizesLinkTextTemplate": "{model} — {lengthCm} см",
   "similarProductLabelTemplate": "{model} — {lengthCm} см",
-  "stockText": "Наличие уточняется"
+  "stockText": "Наличие уточняется",
+  "notes": [
+    "Параметры подтверждены оригинальными листами 1.450.3-7.94.1-КМ4 и 1.450.3-7.94.1-КМ4.1: общий чертёж, ведомость деталей и номенклатура.",
+    "Подтверждены восемь типоразмеров ОСХ-12—ОСХ-60, высота, ширина 700 мм, радиус R350, профиль элементов 40×4 мм, количество элементов и масса.",
+    "Количество элементов по графе nог: ОСХ-12 — 2; ОСХ-18 — 3; ОСХ-24 — 4; ОСХ-30 — 5; ОСХ-36 — 6; ОСХ-42 — 7; ОСХ-48 — 8; ОСХ-60 — 10.",
+    "Источники: https://szzmk.ru/docs/skan/lestnicy-ograzhdeniya/1-450-3-7-94/kholodnognytyy/streamyanki-ograzhdeniy/1.png ; https://szzmk.ru/docs/skan/lestnicy-ograzhdeniya/1-450-3-7-94/kholodnognyy/streamyanki-ograzhdeniy/3.png ; https://szzmk.ru/docs/skan/lestnicy-ograzhdeniya/1-450-3-7-94/kholodnognyy/streamyanki-ograzhdeniy/4.png"
+  ]
 }
