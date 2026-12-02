@@ -345,7 +345,7 @@ function assertSeries1450AdditionalNoindexCatalogs() {
     assert(html.includes('name="robots" content="noindex, follow"'), catalog.label + ': category must remain noindex until source drawings are verified');
     assert(!sitemap.includes('/' + catalog.file), catalog.label + ': noindex category must not be in sitemap');
 
-    const cards = [...html.matchAll(/<article\\b[^>]*class=["'][^"']*series-product-card[^"']*["'][^>]*>([\\s\\S]*?)<\\/article>/gi)];
+    const cards = [...html.matchAll(/<article\b[^>]*class=["'][^"']*series-product-card[^"']*["'][^>]*>([\s\S]*?)<\/article>/gi)];
     assert.strictEqual(cards.length, catalog.count, catalog.label + ': unexpected model card count');
     const productPaths = cards.map((match, index) => {
       const link = match[1].match(/href=["']([^"']+)["']/i);
@@ -362,7 +362,7 @@ function assertSeries1450AdditionalNoindexCatalogs() {
       assert(fs.existsSync(absolute), catalog.label + ': product page is missing: ' + productPath);
       assert(!sitemap.includes(productPath), catalog.label + ': unverified product page must not be in sitemap: ' + productPath);
       const productHtml = fs.readFileSync(absolute, 'utf8');
-      assert(/<meta\\b[^>]*name=["']robots["'][^>]*content=["'][^"']*noindex/i.test(productHtml), catalog.label + ': unverified product page must remain noindex: ' + productPath);
+      assert(/<meta\b[^>]*name=["']robots["'][^>]*content=["'][^"']*noindex/i.test(productHtml), catalog.label + ': unverified product page must remain noindex: ' + productPath);
     }
   }
 }
