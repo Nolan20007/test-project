@@ -249,6 +249,37 @@ function assertLlmsProductLinks() {
 }
 
 
+function assertSeries1450LadderCatalog() {
+  const parentPath = 'series/1-450-3-7-94/lestnicy.html';
+  const parent = fs.readFileSync(path.join(root, parentPath), 'utf8');
+  assert.strictEqual((parent.match(/class="series-product-card"/g) || []).length, 6, 'series 1.450.3-7.94: expected six ladder family cards');
+  const families = [
+    { code: 'LGF', id: 'lestnicy-lgf-seriya-1-450-3-7-94', csv: 'data/lgf-products-seriya-1-450-3-7-94.csv', page: 'series/1-450-3-7-94/lestnicy-lgf.html' },
+    { code: 'LGR', id: 'lestnicy-lgr-seriya-1-450-3-7-94', csv: 'data/lgr-products-seriya-1-450-3-7-94.csv', page: 'series/1-450-3-7-94/lestnicy-lgr.html' },
+    { code: 'LXF', id: 'lestnicy-lxf-seriya-1-450-3-7-94', csv: 'data/lxf-products-seriya-1-450-3-7-94.csv', page: 'series/1-450-3-7-94/lestnicy-lxf.html' },
+    { code: 'LXV', id: 'lestnicy-lxv-seriya-1-450-3-7-94', csv: 'data/lxv-products-seriya-1-450-3-7-94.csv', page: 'series/1-450-3-7-94/lestnicy-lxv.html' },
+    { code: 'LXR', id: 'lestnicy-lxr-seriya-1-450-3-7-94', csv: 'data/lxr-products-seriya-1-450-3-7-94.csv', page: 'series/1-450-3-7-94/lestnicy-lxr.html' }
+  ];
+  for (const family of families) {
+    const rows = readCsv(family.csv);
+    assert.strictEqual(rows.length, 21, family.code + ': expected 21 ladder models');
+    const page = fs.readFileSync(path.join(root, family.page), 'utf8');
+    assert.strictEqual((page.match(/class="series-product-card"/g) || []).length, 21, family.code + ': category page must list 21 models');
+    assert(page.includes('name="robots" content="index, follow"'), family.code + ': category page must be indexable');
+    for (const row of rows) {
+      const entry = productUrlRegistry.products[family.id] && productUrlRegistry.products[family.id][row.id];
+      assert(entry && entry.path, family.code + ': URL registry entry missing for ' + row.id);
+      assert(page.includes('href="' + entry.path + '"'), family.code + ': category page link missing for ' + row.id);
+      const htmlPath = path.join(root, entry.path.replace(/^\\//, ''));
+      assert(fs.existsSync(htmlPath), family.code + ': generated product page missing for ' + row.id);
+      const html = fs.readFileSync(htmlPath, 'utf8');
+      assert(html.includes('Лестница ' + row.id.replace(family.code + '-', family.code === 'LGF' ? 'ЛГФ ' : family.code === 'LGR' ? 'ЛГР ' : family.code === 'LXF' ? 'ЛХФ ' : family.code === 'LXV' ? 'ЛХВ ' : 'ЛХР ').replace(/-(\\d+)-(\\d+)\\.(\\d+)/, '$1-$2.$3')), family.code + ': product model missing from page ' + row.id);
+      assert(html.includes('application/ld+json'), family.code + ': Product JSON-LD missing for ' + row.id);
+      assert(html.includes('Цена по запросу'), family.code + ': price-by-request label missing for ' + row.id);
+    }
+  }
+}
+
 function assertTeplovyeSetiProductPages() {
   const catalog = fs.readFileSync(path.join(root, 'lestnicy-teplovyh-setej-ts.html'), 'utf8');
   const imagePaths = [
@@ -396,6 +427,7 @@ const sitemapCount = assertSitemap();
 const productCount = assertCsvProducts();
 assertTeplovyeSetiProductPages();
 assertMetalCatalogsAndPages();
+assertSeries1450LadderCatalog();
 
 function assertProductImageViewerSources() {
   const home = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
