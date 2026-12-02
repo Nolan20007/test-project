@@ -141,6 +141,7 @@ const PAGES = [
   { html: 'ssg1.html', tables: [{ id: 'nomenclature-container', csv: 'data/ssg1-products.csv' }] },
   { html: 'lestnitsy-lgv-seriya-1-450-3-7-94.html', tables: [{ id: 'nomenclature-container', csv: 'data/lgv-products.csv', hidePrimaryDimension: true, extraDimensions: [{ field: 'height', label: 'Высота, см', divisor: 10 }, { field: 'width', label: 'Ширина, см' }], compactTable: true, hideAvailability: true, sortByAngle: true, cartLengthField: 'height', cartLengthDivisor: 10 }] },
   { html: 'ograzhdenie-osg-seriya-1-450-3-7-94.html', tables: [{ id: 'nomenclature-container', csv: 'data/osg-products.csv' }] },
+  { html: 'ograzhdenie-oskh-seriya-1-450-3-7-94.html', tables: [{ id: 'nomenclature-container', csv: 'data/oskh-products.csv' }] },
   { html: 'nts-62-91-111a.html', tables: [{ id: 'nomenclature-nts-a', csv: 'data/nts-62-91-111a-products.csv' }] },
   { html: 'skoby-dlya-kolodcev.html', tables: [{ id: 'nomenclature-container', csv: 'data/skoby-dlya-kolodcev-products.csv', dimensionHeaders: ['Габарит 1, см', 'Габарит 2, см'] }] },
   { html: 'soedinitelnye-elementy.html', tables: [{ id: 'nomenclature-container', csv: 'data/soedinitelnye-elementy-products.csv', dimensionHeaders: ['Ширина, см', 'Высота, см'] }] },
@@ -660,6 +661,7 @@ const ALL_HTML_FILES = [
   'ssg1.html',
   'lestnitsy-lgv-seriya-1-450-3-7-94.html',
   'ograzhdenie-osg-seriya-1-450-3-7-94.html',
+  'ograzhdenie-oskh-seriya-1-450-3-7-94.html',
   'tipovye-proekty.html',
   'tmp-902.html',
   'vl-2-l-19-vodoprovodnaya.html',
@@ -686,6 +688,7 @@ const ALL_HTML_FILES = [
   'series/1-450-3-7-94/stremyanki.html',
   'series/1-450-3-7-94/stremyanki-skh.html',
   'series/1-450-3-7-94/ograzhdeniya.html',
+  'series/1-450-3-7-94/ograzhdeniya-oskh.html',
   'vozvrat.html',
 ];
 
