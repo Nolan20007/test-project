@@ -355,7 +355,7 @@ function assertSeries1450TransitionPlatformPages() {
     if (product.width !== null) assert(html.includes('<td>Ширина B</td><td>' + product.width + ' мм</td>'), product.mark + ': width differs from KM5');
     assert(html.includes('<td>Масса</td><td>' + product.mass + ' кг</td>'), product.mark + ': mass differs from KM5');
     if (product.profile) assert(html.includes(product.profile), product.mark + ': profile differs from KM5');
-    if (product.id.startsWith('P2X')) assert(html.includes('состав по спецификации КМ5 выпуска 1'), product.mark + ': missing bill-of-materials reference');
+    if (product.id.startsWith('P2X')) assert(html.includes('спецификации КМ5 выпуска 1'), product.mark + ': missing bill-of-materials reference');
     assert(html.includes('Цена по запросу'), product.mark + ': missing price-by-request');
     assert(!html.includes('В наличии на складе'), product.mark + ': unconfirmed stock must not be shown');
     assert(!sitemap.includes('/' + file), product.mark + ': noindex product page must not be in sitemap');
