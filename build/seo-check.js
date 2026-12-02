@@ -332,33 +332,30 @@ function assertSeries1450PlatformCatalog() {
   }
 }
 
-function assertSeries1450TiePages() {
-  const page = fs.readFileSync(path.join(root, 'series/1-450-3-7-94/svyazi.html'), 'utf8');
+function assertSeries1450StandPages() {
+  const page = fs.readFileSync(path.join(root, 'series/1-450-3-7-94/stoiki.html'), 'utf8');
   const sitemap = fs.readFileSync(path.join(root, 'sitemap.xml'), 'utf8');
-  assert(page.includes('name="robots" content="noindex, follow"'), 'ties category must remain noindex until drawings are added');
-  assert(!sitemap.includes('/series/1-450-3-7-94/svyazi.html'), 'ties category must not be in sitemap while noindex');
+  assert(page.includes('name="robots" content="noindex, follow"'), 'stands category must remain noindex until drawings are added');
+  assert(!sitemap.includes('/series/1-450-3-7-94/stoiki.html'), 'stands category must not be in sitemap while noindex');
   const products = [
-    { id: 'SVG-7', mark: 'СВГ-7', slug: 'svyaz-svg-7', width: 1020, height: null, profile: 'С100', mass: '13,8' },
-    { id: 'SVG-9', mark: 'СВГ-9', slug: 'svyaz-svg-9', width: 1220, height: null, profile: 'С100', mass: '13,8' },
-    { id: 'SVG-745', mark: 'СВГ-745', slug: 'svyaz-svg-745', width: 1180, height: 3750, profile: 'L75×6', mass: '75,5' },
-    { id: 'SVG-945', mark: 'СВГ-945', slug: 'svyaz-svg-945', width: 1380, height: 3750, profile: 'L75×6', mass: '79,7' },
-    { id: 'SVG-760', mark: 'СВГ-760', slug: 'svyaz-svg-760', width: 1180, height: 2226, profile: 'L75×6', mass: '57,0' }
+    { id: 'STX-22', mark: 'СТХ-22', slug: 'stoika-stx-22', height: 2200, mass: null },
+    { id: 'STLX-22', mark: 'СТлХ-22', slug: 'stoika-stlx-22', height: 2200, mass: null },
+    { id: 'STG-22', mark: 'СТГ-22', slug: 'stoika-stg-22', height: 2200, mass: '17,0' }
   ];
-  assert.strictEqual((page.match(/class="series-product-card"/g) || []).length, 5, 'ties: expected five hot-rolled model cards');
+  assert.strictEqual((page.match(/class="series-product-card"/g) || []).length, 3, 'stands: expected three unique model cards');
   for (const product of products) {
-    const file = 'products/svyazi-seriya-1-450-3-7-94/' + product.slug + '.html';
-    assert(fs.existsSync(path.join(root, file)), 'tie page missing: ' + product.mark);
-    assert(page.includes('href="/' + file + '"'), 'tie link missing: ' + product.mark);
+    const file = 'products/stoiki-seriya-1-450-3-7-94/' + product.slug + '.html';
+    assert(fs.existsSync(path.join(root, file)), 'stand page missing: ' + product.mark);
+    assert(page.includes('href="/' + file + '"'), 'stand link missing: ' + product.mark);
     const html = fs.readFileSync(path.join(root, file), 'utf8');
     assert(html.includes('name="robots" content="noindex, follow"'), product.mark + ': page must remain noindex until original drawing is added');
     assert(!sitemap.includes('/' + file), product.mark + ': noindex page must not be in sitemap');
-    assert(html.includes('<td>Ширина B</td><td>' + product.width + ' мм</td>'), product.mark + ': width differs from KM5.1');
-    if (product.height) assert(html.includes('<td>Высота H</td><td>' + product.height + ' мм</td>'), product.mark + ': height differs from KM5.1');
-    assert(html.includes('<td>Профиль</td><td>' + product.profile + '</td>'), product.mark + ': profile differs from KM5.1');
-    assert(html.includes('<td>Масса</td><td>' + product.mass + ' кг</td>'), product.mark + ': mass differs from KM5.1');
+    assert(html.includes('<td>Высота H</td><td>' + product.height + ' мм</td>'), product.mark + ': height differs from source');
+    if (product.mass) assert(html.includes('<td>Масса</td><td>' + product.mass + ' кг</td>'), product.mark + ': mass differs from source');
+    else assert(html.includes('Масса не указана в доступной ведомости выпуска 1'), product.mark + ': missing mass qualification');
     assert(html.includes('Цена по запросу'), product.mark + ': missing price-by-request');
     assert(!html.includes('В наличии на складе'), product.mark + ': unconfirmed stock must not be shown');
-    const productJson = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+    const productJson = html.match(/<script type="application\\/ld\\+json">([\\s\\S]*?)<\\/script>/);
     assert(productJson, product.mark + ': Product JSON-LD missing');
     const schema = JSON.parse(productJson[1]);
     assert.strictEqual(schema.sku, product.id, product.mark + ': SKU differs');
@@ -519,6 +516,7 @@ assertSeries1450PlatformCatalog();
 assertSeries1450TransitionPlatformPages();
 assertSeries1450ColumnPages();
 assertSeries1450TiePages();
+assertSeries1450StandPages();
 
 function assertProductImageViewerSources() {
   const home = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
