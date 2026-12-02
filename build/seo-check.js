@@ -295,6 +295,7 @@ function assertSeries1450LadderCatalog() {
   }
 }
 
+// Keep the СХ pilot limited to dimensions supported by multiple open catalogues.
 function assertSeries1450ColdFormedStairCatalog() {
   const csvFile = 'data/sx-products-seriya-1-450-3-7-94.csv';
   const pagePath = 'series/1-450-3-7-94/stremyanki-skh.html';
