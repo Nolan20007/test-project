@@ -33,6 +33,8 @@ on:
       - '.github/workflows/**'
       - 'css/**'
       - 'index.html'
+      - 'seriya-1-450-3-7-94.html'
+      - 'series/1-450-3-7-94/**'
       - 'templates/**.html'
       - 'includes/**.html'
       - 'products/lestnica-podvesnaya-l-16/**.html'

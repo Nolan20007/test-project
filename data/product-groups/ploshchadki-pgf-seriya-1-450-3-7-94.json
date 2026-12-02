@@ -1,0 +1,76 @@
+{
+  "id": "ploshchadki-pgf-seriya-1-450-3-7-94",
+  "status": "active",
+  "template": "templates/master-template.html",
+  "productFolder": "ploshchadki-pgf-seriya-1-450-3-7-94",
+  "catalogPage": "series/1-450-3-7-94/ploshchadki-pgf.html",
+  "catalogTitle": "Площадки ПГФ — серия 1.450.3-7.94",
+  "groupTitle": "Площадки ПГФ серии 1.450.3-7.94",
+  "headerSubtitle": "Стальные площадки из горячекатаных профилей; сплошной настил из профиля с обшивкой листовой сталью",
+  "project": "Серия 1.450.3-7.94",
+  "projectFromName": false,
+  "albumReference": "Серия 1.450.3-7.94. Выпуск 2",
+  "csv": "data/pgf-products-seriya-1-450-3-7-94.csv",
+  "productIds": [
+    "PGF-30.7",
+    "PGF-30.9",
+    "PGF-36.7",
+    "PGF-36.9",
+    "PGF-42.7",
+    "PGF-42.9",
+    "PGF-48.7",
+    "PGF-48.9",
+    "PGF-54.7",
+    "PGF-54.9",
+    "PGF-60.7",
+    "PGF-60.9"
+  ],
+  "productLengthField": "length",
+  "productLengthDivisor": 1,
+  "stepLengthField": "length",
+  "angleField": "angle",
+  "heightField": "height",
+  "productNameTemplate": "Площадка {model} по серии 1.450.3-7.94",
+  "headerTitleTemplate": "Площадка {model} — серия 1.450.3-7.94, размер {lengthMm} × {widthMm} мм",
+  "breadcrumbNameTemplate": "Площадка {model}",
+  "skuLineTemplate": "Марка: {model} | Размер: {lengthMm} × {widthMm} мм",
+  "cartItemNameTemplate": "Площадка {model} по серии 1.450.3-7.94, размер {lengthMm} × {widthMm} мм",
+  "seoTitleTemplate": "Площадка {model} серия 1.450.3-7.94, размер {lengthMm} × {widthMm} мм — характеристики",
+  "seoDescriptionTemplate": "Площадка {model} по серии 1.450.3-7.94, выпуск 2. Длина {lengthMm} мм, ширина {widthMm} мм, масса {weightFormatted} кг. Сплошной настил из профиля с обшивкой листовой сталью. Цена по запросу.",
+  "schemaNameTemplate": "Площадка {model} по серии 1.450.3-7.94",
+  "schemaDescriptionTemplate": "Площадка {model}, выпуск 2. Длина {lengthCm} см, ширина площадки {widthMm} мм, масса {weightFormatted} кг. {material}.",
+  "schemaMpnTemplate": "{id}",
+  "schemaImage": "images/default-product.svg",
+  "schemaBrand": {
+    "@type": "Brand",
+    "name": "Площадки серии 1.450.3-7.94"
+  },
+  "schemaItemCondition": "https://schema.org/NewCondition",
+  "schemaSeller": {
+    "@type": "Organization",
+    "name": "ИП Гневашева Кристина Дмитриевна"
+  },
+  "construction": {
+    "type": "Горизонтальная стальная площадка из горячекатаных профилей",
+    "availableWidthsMm": [
+      704,
+      904,
+      716,
+      916
+    ],
+    "lengthRangeMm": [
+      900,
+      6000
+    ]
+  },
+  "dimension1Label": "Длина площадки L",
+  "dimension2Label": "Ширина площадки",
+  "otherSizesSortByAngle": true,
+  "otherSizesLabel": "Площадки ПГФ серии 1.450.3-7.94",
+  "otherSizesLinkTextTemplate": "{model} — {lengthMm} × {widthMm} мм",
+  "groupContentTemplate": "templates/group-content/pgf-series-1-450-3-7-94.html",
+  "cartLengthUnit": "cm",
+  "buyButtonLabel": "Уточнить стоимость",
+  "similarProducts": [],
+  "expectedProductCount": 12
+}

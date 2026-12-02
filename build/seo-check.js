@@ -33,7 +33,13 @@ const PRODUCT_CSV_FILES = [
   'data/lgr-products-seriya-1-450-3-7-94.csv',
   'data/lxf-products-seriya-1-450-3-7-94.csv',
   'data/lxv-products-seriya-1-450-3-7-94.csv',
-  'data/lxr-products-seriya-1-450-3-7-94.csv'
+  'data/lxr-products-seriya-1-450-3-7-94.csv',
+  'data/phf-products-seriya-1-450-3-7-94.csv',
+  'data/phv-products-seriya-1-450-3-7-94.csv',
+  'data/phr-products-seriya-1-450-3-7-94.csv',
+  'data/pgf-products-seriya-1-450-3-7-94.csv',
+  'data/pgv-products-seriya-1-450-3-7-94.csv',
+  'data/pgr-products-seriya-1-450-3-7-94.csv'
 ];
 
 function parseCsvLine(line) {
@@ -288,6 +294,44 @@ function assertSeries1450LadderCatalog() {
   }
 }
 
+function assertSeries1450PlatformCatalog() {
+  const families = [
+    { code: 'PHF', id: 'ploshchadki-phf-seriya-1-450-3-7-94', csv: 'data/phf-products-seriya-1-450-3-7-94.csv', page: 'series/1-450-3-7-94/ploshchadki-phf.html', count: 24 },
+    { code: 'PHV', id: 'ploshchadki-phv-seriya-1-450-3-7-94', csv: 'data/phv-products-seriya-1-450-3-7-94.csv', page: 'series/1-450-3-7-94/ploshchadki-phv.html', count: 24 },
+    { code: 'PHR', id: 'ploshchadki-phr-seriya-1-450-3-7-94', csv: 'data/phr-products-seriya-1-450-3-7-94.csv', page: 'series/1-450-3-7-94/ploshchadki-phr.html', count: 24 },
+    { code: 'PGF', id: 'ploshchadki-pgf-seriya-1-450-3-7-94', csv: 'data/pgf-products-seriya-1-450-3-7-94.csv', page: 'series/1-450-3-7-94/ploshchadki-pgf.html', count: 12 },
+    { code: 'PGV', id: 'ploshchadki-pgv-seriya-1-450-3-7-94', csv: 'data/pgv-products-seriya-1-450-3-7-94.csv', page: 'series/1-450-3-7-94/ploshchadki-pgv.html', count: 24 },
+    { code: 'PGR', id: 'ploshchadki-pgr-seriya-1-450-3-7-94', csv: 'data/pgr-products-seriya-1-450-3-7-94.csv', page: 'series/1-450-3-7-94/ploshchadki-pgr.html', count: 24 }
+  ];
+  const parent = fs.readFileSync(path.join(root, 'series/1-450-3-7-94/ploshchadki.html'), 'utf8');
+  assert.strictEqual((parent.match(/class="series-product-card"/g) || []).length, 6, 'series 1.450.3-7.94: expected six platform family cards');
+  for (const family of families) {
+    const rows = readCsv(family.csv);
+    assert.strictEqual(rows.length, family.count, family.code + ': unexpected platform model count');
+    const page = fs.readFileSync(path.join(root, family.page), 'utf8');
+    assert.strictEqual((page.match(/class="series-product-card"/g) || []).length, family.count, family.code + ': category page model count differs from CSV');
+    assert(page.includes('name="robots" content="index, follow"'), family.code + ': platform category page must be indexable');
+    for (const row of rows) {
+      const entry = productUrlRegistry.products[family.id] && productUrlRegistry.products[family.id][row.id];
+      assert(entry && entry.path, family.code + ': URL registry entry missing for ' + row.id);
+      assert(page.includes('href="' + entry.path + '"'), family.code + ': category page link missing for ' + row.id);
+      const htmlPath = path.join(root, entry.path.replace(/^\/+/, ''));
+      assert(fs.existsSync(htmlPath), family.code + ': generated product page missing for ' + row.id);
+      const html = fs.readFileSync(htmlPath, 'utf8');
+      const model = row.name.split('Площадка ')[1].split(' серия')[0];
+      assert(html.includes('Площадка ' + model), family.code + ': product model missing from page ' + row.id);
+      assert(html.includes('application/ld+json'), family.code + ': Product JSON-LD missing for ' + row.id);
+      assert(html.includes('<td>Длина L</td><td>' + (Number(row.length) * 10) + ' мм</td>'), family.code + ': length differs from CSV for ' + row.id);
+      assert(html.includes('<td>Ширина B</td><td>' + (Number(row.width) * 10) + ' мм</td>'), family.code + ': width differs from CSV for ' + row.id);
+      assert(html.includes('<td>Масса</td><td>' + Number(row.weight).toFixed(2).replace('.', ',') + ' кг</td>'), family.code + ': mass differs from CSV for ' + row.id);
+      assert(html.includes(row.material), family.code + ': profile/deck material missing for ' + row.id);
+      assert(html.includes(row.description), family.code + ': drawing dimensions missing for ' + row.id);
+      assert(html.includes('Цена по запросу'), family.code + ': price-by-request label missing for ' + row.id);
+      assert(html.includes('.mp-stock{display:none!important}'), family.code + ': unconfirmed stock label must be hidden for ' + row.id);
+    }
+  }
+}
+
 function assertTeplovyeSetiProductPages() {
   const catalog = fs.readFileSync(path.join(root, 'lestnicy-teplovyh-setej-ts.html'), 'utf8');
   const imagePaths = [
@@ -436,6 +480,7 @@ const productCount = assertCsvProducts();
 assertTeplovyeSetiProductPages();
 assertMetalCatalogsAndPages();
 assertSeries1450LadderCatalog();
+assertSeries1450PlatformCatalog();
 
 function assertProductImageViewerSources() {
   const home = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
