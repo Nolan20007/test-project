@@ -332,6 +332,41 @@ function assertSeries1450PlatformCatalog() {
   }
 }
 
+function assertSeries1450AdditionalNoindexCatalogs() {
+  const sitemap = fs.readFileSync(path.join(root, 'sitemap.xml'), 'utf8');
+  const catalogs = [
+    { file: 'series/1-450-3-7-94/perehodnye-ploshchadki.html', count: 6, label: 'transition platforms' },
+    { file: 'series/1-450-3-7-94/kolonny.html', count: 24, label: 'columns' },
+    { file: 'series/1-450-3-7-94/svyazi.html', count: 5, label: 'ties' }
+  ];
+
+  for (const catalog of catalogs) {
+    const html = fs.readFileSync(path.join(root, catalog.file), 'utf8');
+    assert(html.includes('name="robots" content="noindex, follow"'), catalog.label + ': category must remain noindex until source drawings are verified');
+    assert(!sitemap.includes('/' + catalog.file), catalog.label + ': noindex category must not be in sitemap');
+
+    const cards = [...html.matchAll(/<article\\b[^>]*class=["'][^"']*series-product-card[^"']*["'][^>]*>([\\s\\S]*?)<\\/article>/gi)];
+    assert.strictEqual(cards.length, catalog.count, catalog.label + ': unexpected model card count');
+    const productPaths = cards.map((match, index) => {
+      const link = match[1].match(/href=["']([^"']+)["']/i);
+      assert(link, catalog.label + ': product card ' + (index + 1) + ' has no product link');
+      return link[1];
+    });
+    assert.strictEqual(new Set(productPaths).size, catalog.count, catalog.label + ': duplicate product links');
+
+    for (const productPath of productPaths) {
+      assert(productPath.startsWith('/products/'), catalog.label + ': unexpected product URL ' + productPath);
+      const relative = productPath.slice(1);
+      const absolute = path.resolve(root, relative);
+      assert(absolute.startsWith(root + path.sep), catalog.label + ': product path escapes repository root');
+      assert(fs.existsSync(absolute), catalog.label + ': product page is missing: ' + productPath);
+      assert(!sitemap.includes(productPath), catalog.label + ': unverified product page must not be in sitemap: ' + productPath);
+      const productHtml = fs.readFileSync(absolute, 'utf8');
+      assert(/<meta\\b[^>]*name=["']robots["'][^>]*content=["'][^"']*noindex/i.test(productHtml), catalog.label + ': unverified product page must remain noindex: ' + productPath);
+    }
+  }
+}
+
 function assertSeries1450StandPages() {
   const page = fs.readFileSync(path.join(root, 'series/1-450-3-7-94/stoiki.html'), 'utf8');
   const sitemap = fs.readFileSync(path.join(root, 'sitemap.xml'), 'utf8');
@@ -513,9 +548,10 @@ assertTeplovyeSetiProductPages();
 assertMetalCatalogsAndPages();
 assertSeries1450LadderCatalog();
 assertSeries1450PlatformCatalog();
-assertSeries1450TransitionPlatformPages();
-assertSeries1450ColumnPages();
-assertSeries1450TiePages();
+assertSeries1450AdditionalNoindexCatalogs();
+
+
+
 assertSeries1450StandPages();
 
 function assertProductImageViewerSources() {
