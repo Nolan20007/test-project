@@ -30,7 +30,7 @@
   "skuLineTemplate": "Артикул: {displayId} | Высота: {lengthMm} мм",
   "cartItemNameTemplate": "Стремянка {model} по серии 1.450.3-7.94, высота {lengthMm} мм",
   "cartLengthUnit": "cm",
-  "buyButtonLabel": "Добавить в корзину",
+  "buyButtonLabel": "Добавить в запрос",
   "seoTitleTemplate": "Стремянка {model} по серии 1.450.3-7.94, {lengthCm} см — купить",
   "seoDescriptionTemplate": "Стальная стремянка {model} из холодногнутого профиля по серии 1.450.3-7.94. Высота {lengthCm} см, ширина {widthMm} мм, масса {weightFormatted} кг. Стоимость по запросу.",
   "schemaNameTemplate": "Стремянка {model} серия 1.450.3-7.94",
@@ -70,5 +70,6 @@
     "Для СХ-22 принято 2200 мм: это значение подтверждается несколькими источниками; одно из зеркал каталога СЗЗМК содержит единичное расхождение 2300 мм.",
     "Сечение профиля и число ступеней намеренно не зафиксированы в карточках: в открытых источниках встречаются разные значения, их можно уточнить при ручной сверке.",
     "Источники: https://ipk-temp.ru/lestnicy-metallicheskie/industrial-ladder-series-14503-794/ladders-and-fences-sg-cx-osg-fss-series-14503-794/ ; https://uzhk.su/metall/stremyanki/ ; https://szzmk.ru/produkts/nomenklatura-stremyanok-i-ikh-ograzhdeniy-stremyanki-skh-sg-.php ; https://awstroy.ru/product/stremyanka-skh-70-seriya-1-450-3-7-94/ ; https://nevres.spb.ru/files/1.450.3-7.94_Lestnitcy_ploshadki_stremyanki_i_ograzhdeniya_stal._dlya_proizv._zdanij.pdf"
-  ]
+  ],
+  "stockText": "Наличие уточняется при заказе"
 }
