@@ -295,6 +295,36 @@ function assertSeries1450LadderCatalog() {
   }
 }
 
+function assertSeries1450ColdFormedStairCatalog() {
+  const csvFile = 'data/sx-products-seriya-1-450-3-7-94.csv';
+  const pagePath = 'series/1-450-3-7-94/stremyanki-skh.html';
+  const groupId = 'stremyanki-skh-seriya-14503-794';
+  const page = fs.readFileSync(path.join(root, pagePath), 'utf8');
+  const rows = readCsv(csvFile);
+
+  assert.strictEqual(rows.length, 10, 'СХ: expected ten standard sizes');
+  assert(page.includes('name="robots" content="index, follow"'), 'СХ category must be indexable');
+  assert(page.includes('https://stremyanki-dlya-kolodcev.ru/' + pagePath), 'СХ category canonical URL is missing');
+  assert.strictEqual((page.match(/class="series-product-card"/g) || []).length, 10, 'СХ category must list ten models');
+  assert(!/пожарных стремянок СГ|модели СГ/.test(page), 'СХ category must not retain СГ copy');
+
+  for (const row of rows) {
+    const entry = productUrlRegistry.products[groupId] && productUrlRegistry.products[groupId][row.id];
+    assert(entry && entry.path, 'СХ URL registry entry missing for ' + row.id);
+    assert(page.includes('href="' + entry.path + '"'), 'СХ category link missing for ' + row.id);
+
+    const productPath = path.join(root, entry.path.replace(/^\\/+/, ''));
+    assert(fs.existsSync(productPath), 'СХ product page missing for ' + row.id);
+    const html = fs.readFileSync(productPath, 'utf8');
+    const product = jsonLdObjects(html, entry.path).find(item => item && item['@type'] === 'Product');
+    assert(product, 'СХ Product JSON-LD missing for ' + row.id);
+    assert.strictEqual(String(product.sku), row.id, 'СХ Product SKU differs from CSV for ' + row.id);
+    assert(html.includes('Стремянка СХ-' + row.id.slice(3)), 'СХ model label missing for ' + row.id);
+    assert(html.includes('Наличие уточняется при заказе'), 'СХ availability must not be presented as confirmed stock');
+    assert(html.includes('Цена по запросу'), 'СХ price must remain by request until confirmed');
+  }
+}
+
 function assertSeries1450PlatformCatalog() {
   const families = [
     { code: 'PHF', id: 'ploshchadki-phf-seriya-1-450-3-7-94', csv: 'data/phf-products-seriya-1-450-3-7-94.csv', page: 'series/1-450-3-7-94/ploshchadki-phf.html', count: 24 },
@@ -551,6 +581,7 @@ const productCount = assertCsvProducts();
 assertTeplovyeSetiProductPages();
 assertMetalCatalogsAndPages();
 assertSeries1450LadderCatalog();
+assertSeries1450ColdFormedStairCatalog();
 assertSeries1450PlatformCatalog();
 assertSeries1450AdditionalNoindexCatalogs();
 
