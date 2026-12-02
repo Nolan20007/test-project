@@ -338,21 +338,24 @@ function assertSeries1450TransitionPlatformPages() {
   assert(page.includes('name="robots" content="noindex, follow"'), 'transition platform category must remain noindex until drawings are added');
   assert(!sitemap.includes('/series/1-450-3-7-94/perehodnye-ploshchadki.html'), 'transition category must not be in sitemap while noindex');
   const products = [
-    { id: 'PG-7', mark: 'ПГ-7', slug: 'ploshchadka-pg-7', width: 700, mass: '15,0' },
-    { id: 'PG-9', mark: 'ПГ-9', slug: 'ploshchadka-pg-9', width: 900, mass: '17,0' },
-    { id: 'PPS-7', mark: 'ППС-7', slug: 'ploshchadka-pps-7', width: 700, mass: '48,2' },
-    { id: 'PPS-9', mark: 'ППС-9', slug: 'ploshchadka-pps-9', width: 900, mass: '53,0' }
+    { id: 'P2X-7', mark: 'П2Х-7', slug: 'ploshchadka-p2x-7', width: null, mass: '52,4', profile: null },
+    { id: 'P2X-9', mark: 'П2Х-9', slug: 'ploshchadka-p2x-9', width: null, mass: '57,2', profile: null },
+    { id: 'PG-7', mark: 'ПГ-7', slug: 'ploshchadka-pg-7', width: 700, mass: '15,0', profile: 'L70×4,5' },
+    { id: 'PG-9', mark: 'ПГ-9', slug: 'ploshchadka-pg-9', width: 900, mass: '17,0', profile: 'L70×4,5' },
+    { id: 'PPS-7', mark: 'ППС-7', slug: 'ploshchadka-pps-7', width: 700, mass: '48,2', profile: 'L70×4,5' },
+    { id: 'PPS-9', mark: 'ППС-9', slug: 'ploshchadka-pps-9', width: 900, mass: '53,0', profile: 'L70×4,5' }
   ];
-  assert.strictEqual((page.match(/class="series-product-card"/g) || []).length, 4, 'transition platforms: expected four model cards');
+  assert.strictEqual((page.match(/class="series-product-card"/g) || []).length, 6, 'transition platforms: expected six model cards');
   for (const product of products) {
     const file = 'products/perehodnye-ploshchadki-seriya-1-450-3-7-94/' + product.slug + '.html';
     assert(fs.existsSync(path.join(root, file)), 'transition platform page missing: ' + product.mark);
     assert(page.includes('href="/' + file + '"'), 'transition platform link missing: ' + product.mark);
     const html = fs.readFileSync(path.join(root, file), 'utf8');
     assert(html.includes('name="robots" content="noindex, follow"'), product.mark + ': page must remain noindex until original drawing is added');
-    assert(html.includes('<td>Ширина B</td><td>' + product.width + ' мм</td>'), product.mark + ': width differs from KM5');
+    if (product.width !== null) assert(html.includes('<td>Ширина B</td><td>' + product.width + ' мм</td>'), product.mark + ': width differs from KM5');
     assert(html.includes('<td>Масса</td><td>' + product.mass + ' кг</td>'), product.mark + ': mass differs from KM5');
-    assert(html.includes('L70×4,5'), product.mark + ': profile differs from KM5');
+    if (product.profile) assert(html.includes(product.profile), product.mark + ': profile differs from KM5');
+    if (product.id.startsWith('P2X')) assert(html.includes('состав по спецификации КМ5 выпуска 1'), product.mark + ': missing bill-of-materials reference');
     assert(html.includes('Цена по запросу'), product.mark + ': missing price-by-request');
     assert(!html.includes('В наличии на складе'), product.mark + ': unconfirmed stock must not be shown');
     assert(!sitemap.includes('/' + file), product.mark + ': noindex product page must not be in sitemap');
