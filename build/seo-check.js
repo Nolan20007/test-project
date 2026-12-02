@@ -350,9 +350,10 @@ function assertSeries1450AdditionalNoindexCatalogs() {
     const productPaths = cardStarts.map((match, index) => {
       const cardEnd = cardStarts[index + 1]?.index ?? html.length;
       const cardHtml = html.slice(match.index, cardEnd);
-      const link = cardHtml.match(/href=["']([^"']+)["']/i);
-      assert(link, catalog.label + ': product card ' + (index + 1) + ' has no product link');
-      return link[1];
+      const links = [...cardHtml.matchAll(/href=["']([^"']+)["']/gi)].map(item => item[1]);
+      const productPath = links.find(href => href.startsWith('/products/'));
+      assert(productPath, catalog.label + ': product card ' + (index + 1) + ' has no product link');
+      return productPath;
     });
     assert.strictEqual(new Set(productPaths).size, catalog.count, catalog.label + ': duplicate product links');
 
