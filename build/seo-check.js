@@ -281,7 +281,8 @@ function assertSeries1450LadderCatalog() {
       assert(html.includes('application/ld+json'), family.code + ': Product JSON-LD missing for ' + row.id);
       assert(html.includes('Цена по запросу'), family.code + ': price-by-request label missing for ' + row.id);
       assert(html.includes('<td>Горизонтальная проекция L</td><td>' + row.length + ' см</td>'), family.code + ': horizontal projection differs from CSV for ' + row.id);
-      assert(html.includes('<td>Ширина по номенклатуре Вл</td><td>' + row.description + '</td>'), family.code + ': nominal width differs from CSV for ' + row.id);
+      assert(html.includes('<td>Габарит B по чертежу</td><td>' + (Number(row.width) * 10) + ' мм</td>'), family.code + ': drawing width differs from CSV for ' + row.id);
+      if (family.code === 'LGF' || family.code === 'LGR') assert(html.includes('<td>Ширина по номенклатуре Вл</td><td>' + row.description + '</td>'), family.code + ': nominal width differs from CSV for ' + row.id);
       assert(html.includes('.mp-stock{display:none!important}'), family.code + ': unconfirmed stock label must be hidden for ' + row.id);
     }
   }
