@@ -54,7 +54,22 @@
     "lengthRangeMm": [
       2200,
       8200
-    ]
+    ],
+    "mainLongitudinalMembers": "2 × L80×80×5",
+    "rungMaterial": "Круглая сталь Ø18 мм",
+    "widthMm": 700,
+    "rungCountByModel": {
+      "СХ-22": 3,
+      "СХ-28": 5,
+      "СХ-34": 7,
+      "СХ-40": 9,
+      "СХ-46": 11,
+      "СХ-52": 13,
+      "СХ-58": 15,
+      "СХ-64": 17,
+      "СХ-70": 19,
+      "СХ-82": 23
+    }
   },
   "expectedProductCount": 10,
   "productIdPrefix": "SX-",
@@ -66,10 +81,10 @@
   "otherSizesLinkTextTemplate": "{model} — {lengthCm} см",
   "similarProductLabelTemplate": "{model} — {lengthCm} см",
   "notes": [
-    "Высота и масса сверены по открытым каталогам ИПК ТЕМП, УЗЖК, СЗЗМК и опубликованным ведомостям серии.",
-    "Для СХ-22 принято 2200 мм: это значение подтверждается несколькими источниками; одно из зеркал каталога СЗЗМК содержит единичное расхождение 2300 мм.",
-    "Сечение профиля и число ступеней намеренно не зафиксированы в карточках: в открытых источниках встречаются разные значения, их можно уточнить при ручной сверке.",
-    "Источники: https://ipk-temp.ru/lestnicy-metallicheskie/industrial-ladder-series-14503-794/ladders-and-fences-sg-cx-osg-fss-series-14503-794/ ; https://uzhk.su/metall/stremyanki/ ; https://szzmk.ru/produkts/nomenklatura-stremyanok-i-ikh-ograzhdeniy-stremyanki-skh-sg-.php ; https://awstroy.ru/product/stremyanka-skh-70-seriya-1-450-3-7-94/ ; https://nevres.spb.ru/files/1.450.3-7.94_Lestnitcy_ploshadki_stremyanki_i_ograzhdeniya_stal._dlya_proizv._zdanij.pdf"
+    "Параметры подтверждены оригинальными листами 1.450.3-7.94.1-КМ4 и 1.450.3-7.94.1-КМ4.1: общий чертёж, ведомость деталей и номенклатура.",
+    "Для всех десяти типоразмеров подтверждены высота, ширина 700 мм, число ступеней, масса и основные элементы конструкции.",
+    "Основные продольные элементы: 2 × L80×80×5; ступени: круглая сталь Ø18 мм. Число ступеней по типоразмерам указано в construction.rungCountByModel.",
+    "Источники: https://szzmk.ru/docs/skan/lestnicy-ograzhdeniya/1-450-3-7-94/kholodnognytyy/streamyanki-ograzhdeniy/1.png ; https://szzmk.ru/docs/skan/lestnicy-ograzhdeniya/1-450-3-7-94/kholodnognytyy/streamyanki-ograzhdeniy/2.png ; https://szzmk.ru/docs/skan/lestnicy-ograzhdeniya/1-450-3-7-94/kholodnognytyy/streamyanki-ograzhdeniy/4.png"
   ],
   "stockText": "Наличие уточняется при заказе"
 }
