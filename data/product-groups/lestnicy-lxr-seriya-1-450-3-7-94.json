@@ -62,8 +62,8 @@
   "construction": {
     "type": "Наклонная лестница из холодногнутых профилей",
     "availableWidthsMm": [
-      728,
-      928
+      700,
+      900
     ],
     "lengthRangeMm": [
       600,
