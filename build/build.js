@@ -673,10 +673,6 @@ const ALL_HTML_FILES = [
   'series/1-450-3-7-94/lestnicy.html',
   'series/1-450-3-7-94/stremyanki.html',
   'series/1-450-3-7-94/ograzhdeniya.html',
-  'series/1-450-3-7-94/ploshchadki.html',
-  'series/1-450-3-7-94/perehodnye-ploshchadki.html',
-  'series/1-450-3-7-94/kolonny-i-svyazi.html',
-  'series/1-450-3-7-94/dobornye-elementy.html',
   'vozvrat.html',
 ];
 
