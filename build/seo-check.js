@@ -270,10 +270,10 @@ function assertSeries1450LadderCatalog() {
       const entry = productUrlRegistry.products[family.id] && productUrlRegistry.products[family.id][row.id];
       assert(entry && entry.path, family.code + ': URL registry entry missing for ' + row.id);
       assert(page.includes('href="' + entry.path + '"'), family.code + ': category page link missing for ' + row.id);
-      const htmlPath = path.join(root, entry.path.replace(/^\\//, ''));
+      const htmlPath = path.join(root, entry.path.replace(/^\/+/, ''));
       assert(fs.existsSync(htmlPath), family.code + ': generated product page missing for ' + row.id);
       const html = fs.readFileSync(htmlPath, 'utf8');
-      assert(html.includes('Лестница ' + row.id.replace(family.code + '-', family.code === 'LGF' ? 'ЛГФ ' : family.code === 'LGR' ? 'ЛГР ' : family.code === 'LXF' ? 'ЛХФ ' : family.code === 'LXV' ? 'ЛХВ ' : 'ЛХР ').replace(/-(\\d+)-(\\d+)\\.(\\d+)/, '$1-$2.$3')), family.code + ': product model missing from page ' + row.id);
+      assert(html.includes('Лестница ' + row.id.replace(family.code + '-', family.code === 'LGF' ? 'ЛГФ ' : family.code === 'LGR' ? 'ЛГР ' : family.code === 'LXF' ? 'ЛХФ ' : family.code === 'LXV' ? 'ЛХВ ' : 'ЛХР ').replace(/-(\d+)-(\d+)\.(\d+)/, '$1-$2.$3')), family.code + ': product model missing from page ' + row.id);
       assert(html.includes('application/ld+json'), family.code + ': Product JSON-LD missing for ' + row.id);
       assert(html.includes('Цена по запросу'), family.code + ': price-by-request label missing for ' + row.id);
     }
