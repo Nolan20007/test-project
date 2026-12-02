@@ -313,7 +313,7 @@ function assertSeries1450ColdFormedStairCatalog() {
     assert(entry && entry.path, 'СХ URL registry entry missing for ' + row.id);
     assert(page.includes('href="' + entry.path + '"'), 'СХ category link missing for ' + row.id);
 
-    const productPath = path.join(root, entry.path.replace(/^\/+/, ''));
+    const productPath = path.resolve(root, '.' + entry.path);
     assert(fs.existsSync(productPath), 'СХ product page missing for ' + row.id);
     const html = fs.readFileSync(productPath, 'utf8');
     const product = jsonLdObjects(html, entry.path).find(item => item && item['@type'] === 'Product');
