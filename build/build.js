@@ -669,6 +669,14 @@ const ALL_HTML_FILES = [
   'soedinitelnye-elementy.html',
   'soedinitelnye-elementy-ms-kak-vybrat.html',
   'sitemap.html',
+  'seriya-1-450-3-7-94.html',
+  'series/1-450-3-7-94/lestnicy.html',
+  'series/1-450-3-7-94/stremyanki.html',
+  'series/1-450-3-7-94/ograzhdeniya.html',
+  'series/1-450-3-7-94/ploshchadki.html',
+  'series/1-450-3-7-94/perehodnye-ploshchadki.html',
+  'series/1-450-3-7-94/kolonny-i-svyazi.html',
+  'series/1-450-3-7-94/dobornye-elementy.html',
   'vozvrat.html',
 ];
 
