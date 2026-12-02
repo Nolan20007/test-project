@@ -345,10 +345,12 @@ function assertSeries1450AdditionalNoindexCatalogs() {
     assert(html.includes('name="robots" content="noindex, follow"'), catalog.label + ': category must remain noindex until source drawings are verified');
     assert(!sitemap.includes('/' + catalog.file), catalog.label + ': noindex category must not be in sitemap');
 
-    const cards = [...html.matchAll(/<article\b[^>]*class=["'][^"']*series-product-card[^"']*["'][^>]*>([\s\S]*?)<\/article>/gi)];
-    assert.strictEqual(cards.length, catalog.count, catalog.label + ': unexpected model card count');
-    const productPaths = cards.map((match, index) => {
-      const link = match[1].match(/href=["']([^"']+)["']/i);
+    const cardStarts = [...html.matchAll(/<article\b[^>]*class=["'][^"']*series-product-card[^"']*["'][^>]*>/gi)];
+    assert.strictEqual(cardStarts.length, catalog.count, catalog.label + ': unexpected model card count');
+    const productPaths = cardStarts.map((match, index) => {
+      const cardEnd = cardStarts[index + 1]?.index ?? html.length;
+      const cardHtml = html.slice(match.index, cardEnd);
+      const link = cardHtml.match(/href=["']([^"']+)["']/i);
       assert(link, catalog.label + ': product card ' + (index + 1) + ' has no product link');
       return link[1];
     });
