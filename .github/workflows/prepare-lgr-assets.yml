@@ -21,7 +21,7 @@ jobs:
       - name: Download existing AWStroy artifact
         uses: actions/download-artifact@v4
         with:
-          name: awstroy-photos-7.zip
+          name: awstroy-photos-7
           path: /tmp/awstroy
           repository: Nolan20007/test-project
           run-id: 47083299420
