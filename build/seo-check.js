@@ -220,8 +220,7 @@ function assertCsvProducts() {
       assert(object.description.includes('масса ' + weight + ' кг'), csvFile + '/' + row.id + ': JSON-LD weight differs from CSV');
 
       const price = String(row.price || '').trim();
-      const isSeries1450PricedLadder = /^data\/l(?:gf|gr|xf|xv|xr)-products-seriya-1-450-3-7-94\.csv$/.test(csvFile);
-      const expectedPrice = price ? Number(price) : (isSeries1450PricedLadder ? Math.round(Number(row.weight) * 200) : 0);
+      const expectedPrice = price ? Number(price) : 0;
       if (expectedPrice > 0) {
         assert(object.offers, csvFile + '/' + row.id + ': priced product has no Product JSON-LD Offer');
         assert.strictEqual(String(object.offers.price), String(expectedPrice), csvFile + '/' + row.id + ': Offer price differs from CSV/calculated series price');
