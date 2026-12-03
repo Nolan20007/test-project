@@ -162,7 +162,9 @@ function assertCsvProducts() {
 
   for (const file of productFiles) {
     const html = fs.readFileSync(file, 'utf8');
-    if (/<meta\b[^>]*name=["']robots["'][^>]*content=["'][^"']*noindex/i.test(html)) continue;
+    const isNoindex = /<meta\b[^>]*name=["']robots["'][^>]*content=["'][^"']*noindex/i.test(html);
+    const isTransitionPlatformPage = file.includes(path.join('perehodnye-ploshchadki-seriya-1-450-3-7-94'));
+    if (isNoindex && !isTransitionPlatformPage) continue;
     for (const object of jsonLdObjects(html, path.relative(root, file))) {
       if (object && object['@type'] === 'Product' && object.sku) {
         assert(!productsBySku.has(String(object.sku)), 'duplicate Product JSON-LD sku: ' + object.sku);
@@ -192,23 +194,26 @@ function assertCsvProducts() {
       const firstLabel = String(row.dimension1_label || (isConnector ? 'Ширина' : isLgv ? 'Высота изделия' : 'Длина'));
       const secondLabel = String(row.dimension2_label || (isConnector ? 'Высота' : 'Ширина'));
       const isL1L2 = csvFile === 'data/l-1-l-2-sk-2201-88-35-products.csv';
-      const firstDimensionMatches = isLgv
-        ? object.description.includes('высота ' + Number(row.height) + ' мм') &&
-          object.description.includes('длина ступени ' + lengthCm + ' см') &&
-          object.description.includes('Угол наклона ' + Number(row.angle) + '°')
-        : isSeries1450Ladder
+      const isTransitionPlatform = csvFile === 'data/perehodnye-ploshchadki-seriya-1-450-3-7-94.csv';
+      const firstDimensionMatches = isTransitionPlatform
+        ? object.description.toLowerCase().includes('габарит по выносу ' + lengthCm + ' см')
+        : isLgv
           ? object.description.includes('высота ' + Number(row.height) + ' мм') &&
+            object.description.includes('длина ступени ' + lengthCm + ' см') &&
             object.description.includes('Угол наклона ' + Number(row.angle) + '°')
-        : isL1L2
-          ? object.description.includes('Габариты ' + Math.round(lengthCm * 10) + ' × ' + widthMm + ' мм')
-          : (isConnector || isSkoby)
-            ? object.description.includes(firstLabel + ' ' + lengthCm + ' см')
-            : object.description.includes('Длина ' + lengthCm + ' см') || object.description.includes('Высота ' + lengthCm + ' см');
+          : isSeries1450Ladder
+            ? object.description.includes('высота ' + Number(row.height) + ' мм') &&
+              object.description.includes('Угол наклона ' + Number(row.angle) + '°')
+            : isL1L2
+              ? object.description.includes('Габариты ' + Math.round(lengthCm * 10) + ' × ' + widthMm + ' мм')
+              : (isConnector || isSkoby)
+                ? object.description.includes(firstLabel + ' ' + lengthCm + ' см')
+                : object.description.includes('Длина ' + lengthCm + ' см') || object.description.includes('Высота ' + lengthCm + ' см');
       assert(firstDimensionMatches, csvFile + '/' + row.id + ': first dimension label/value differs from CSV');
       if (isL1L2) {
         assert(object.description.includes('Габариты ' + Math.round(lengthCm * 10) + ' × ' + widthMm + ' мм'), csvFile + '/' + row.id + ': combined dimensions differ from CSV');
       } else {
-        assert(object.description.includes(secondLabel.toLowerCase() + ' ' + widthMm + ' мм'), csvFile + '/' + row.id + ': second dimension label/value differs from CSV');
+        assert(object.description.toLowerCase().includes(secondLabel.toLowerCase() + ' ' + widthMm + ' мм'), csvFile + '/' + row.id + ': second dimension label/value differs from CSV');
       }
       if (isSkoby || isConnector) {
         assert(html.includes('<td>' + firstLabel + '</td><td>' + row.length + ' см</td>'), csvFile + '/' + row.id + ': visible first dimension differs from CSV');
