@@ -41,7 +41,8 @@ const PRODUCT_CSV_FILES = [
   'data/phr-products-seriya-1-450-3-7-94.csv',
   'data/pgf-products-seriya-1-450-3-7-94.csv',
   'data/pgv-products-seriya-1-450-3-7-94.csv',
-  'data/pgr-products-seriya-1-450-3-7-94.csv'
+  'data/pgr-products-seriya-1-450-3-7-94.csv',
+  'data/perehodnye-ploshchadki-seriya-1-450-3-7-94.csv'
 ];
 
 function parseCsvLine(line) {
