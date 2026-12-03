@@ -25,6 +25,7 @@ on:
       - 'products/lestnicy-teplovyh-setej-ts/**.html'
   pull_request:
     paths:
+      - 'images/**'
       - 'data/**.csv'
       - 'data/product-groups/**.json'
       - 'build/build.js'
