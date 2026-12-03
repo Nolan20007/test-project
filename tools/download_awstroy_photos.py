@@ -12,7 +12,8 @@ from playwright.sync_api import sync_playwright, TimeoutError as PlaywrightTimeo
 CATEGORY_URL = "https://awstroy.ru/category/lestnitsy-i-ograzhdeniya/"
 DOMAIN = "awstroy.ru"
 SERIES = ("1.450.3-7.94", "1-450-3-7-94")
-FAMILIES = ("LGF", "LGR", "LHF", "LHR", "LHV")  # LGV is already populated; do not crawl or download it
+FAMILIES = ("LGF", "LGR", "LHF", "LHR", "LHV")  # Only groups currently missing photos
+EXCLUDED_FAMILIES = ("LGV", "OSG", "USG", "SG")  # Already have photos; never collect these
 FAMILY_RE = re.compile(r"(?<![A-Z])(" + "|".join(FAMILIES) + r")(?![A-Z])", re.I)
 IMAGE_RE = re.compile(r"\.(?:jpe?g|png|webp|avif|gif)(?:$|[?#])", re.I)
 
@@ -178,6 +179,8 @@ def main():
                 title=page.locator("h1.product_title,h1").first.inner_text(timeout=5000)
                 body_text=page.locator("body").inner_text(timeout=5000)
                 family=family_of(title+" "+product["url"]+" "+body_text[:4000]) or product["family"]
+                if family not in FAMILIES:
+                    print("[SKIP excluded family]",family,title,flush=True); continue
                 if not any(s in body_text for s in SERIES) and not any(s in product["url"].lower() for s in SERIES):
                     print("[SKIP non-series]",title,flush=True); continue
                 images=extract_images(page,product["url"])
