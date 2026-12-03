@@ -61,7 +61,7 @@ jobs:
               print(f"thumbnail -> {thumb_name}")
 
           page = Path("series/1-450-3-7-94/lestnicy-lgf.html")
-          html = page.read_text(encoding="utf-8")
+          html = page.read_bytes()
           replacements = {
               "chertezh-lg-45-1.webp": "chertezh-lgf-45-awstroy.webp",
               "chertezh-lg-60-1.webp": "chertezh-lgf-60-awstroy.webp",
@@ -69,10 +69,10 @@ jobs:
               "chertezh-lg-60-mini.webp": "chertezh-lgf-60-mini-awstroy.webp",
           }
           for old, new in replacements.items():
-              if old not in html:
+              if old.encode("utf-8") not in html:
                   raise SystemExit(f"Ссылка {old} не найдена в HTML ЛГФ")
-              html = html.replace(old, new)
-          page.write_text(html, encoding="utf-8")
+              html = html.replace(old.encode("utf-8"), new.encode("utf-8"))
+          page.write_bytes(html)
           print("Updated only LGF HTML image references; shared LG/LGR assets remain unchanged.")
           PY
 
@@ -84,4 +84,4 @@ jobs:
           git add images/series-1-450-3-7-94/chertezh-lgf-45-awstroy.webp images/series-1-450-3-7-94/chertezh-lgf-45-mini-awstroy.webp images/series-1-450-3-7-94/chertezh-lgf-60-awstroy.webp images/series-1-450-3-7-94/chertezh-lgf-60-mini-awstroy.webp series/1-450-3-7-94/lestnicy-lgf.html
           git diff --cached --stat
           git commit -m "Use isolated original AWStroy drawings on LGF only"
-          git push origin lgf-awstroy-original-drawings
+          git push origin lgf-awstroy-drawings-isolated
