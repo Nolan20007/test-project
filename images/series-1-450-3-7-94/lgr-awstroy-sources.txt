@@ -1,0 +1,6 @@
+LGR photo and drawing assets
+Source: existing AWStroy photo archive, GitHub Actions run 47083299420, artifact awstroy-photos-7.zip.
+45-degree model: LGR 45-6.7; 60-degree model: LGR 60-6.7.
+The 45-degree drawing is cropped to the construction drawing and step detail.
+The 60-degree drawing is cropped to the construction diagrams because the source image table shows 118.6 kg for LGR 60-24.7; the official series 1.450.3-7.94, issue 2, KM1.2 table gives 118.0 kg.
+Product masses in CSV remain aligned with the official series table.
