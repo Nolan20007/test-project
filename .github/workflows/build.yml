@@ -103,5 +103,26 @@ jobs:
             echo "Нет изменений — коммит не нужен"
           else
             git commit -m "auto: rebuild from CSV [skip ci]"
-            git push
+
+            # Другие workflow/PR могут обновить main между checkout и push.
+            # Не теряем собранные HTML: подтягиваем свежий main и повторяем push.
+            for attempt in 1 2 3; do
+              git fetch origin main
+              if ! git rebase origin/main; then
+                git rebase --abort || true
+                echo "Не удалось безопасно перебазировать сборку на актуальный main" >&2
+                exit 1
+              fi
+
+              if git push origin HEAD:main; then
+                echo "Результат сборки опубликован в main"
+                exit 0
+              fi
+
+              echo "Push не прошёл (попытка $attempt/3), повторяю после синхронизации..."
+              sleep 2
+            done
+
+            echo "Не удалось записать результат сборки в main после 3 попыток" >&2
+            exit 1
           fi
