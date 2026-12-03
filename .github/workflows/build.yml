@@ -85,6 +85,10 @@ jobs:
           python -m pip install --disable-pip-version-check pymupdf pillow
           python build/render-ladder-technical-drawings.py
 
+      - name: Скачать одну общую фотографию ЛГФ для тестовой ветки
+        if: github.ref == 'refs/heads/lgf-photo-drawing-single-group-test'
+        run: python tools/download_lgf_photo.py
+
       - name: Конвертация PNG в WebP
         run: node build/convert-images.js
 
@@ -96,6 +100,20 @@ jobs:
 
       - name: Проверка SEO, sitemap, robots и Product JSON-LD
         run: node build/seo-check.js
+
+      - name: Сохранить результат изолированного теста ЛГФ в ветку
+        if: github.ref == 'refs/heads/lgf-photo-drawing-single-group-test'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add images/lgf images/series-1-450-3-7-94/chertezh-lg-45-1.webp images/series-1-450-3-7-94/chertezh-lg-60-1.webp images/series-1-450-3-7-94/chertezh-lg-45-mini.webp images/series-1-450-3-7-94/chertezh-lg-60-mini.webp
+          git add products/lestnicy-lgf-seriya-1-450-3-7-94 series/1-450-3-7-94/lestnicy-lgf.html data/product-groups/lestnicy-lgf-seriya-1-450-3-7-94.json build/render-ladder-technical-drawings.py tools/download_lgf_photo.py
+          if git diff --staged --quiet; then
+            echo "Нет изменений в тесте ЛГФ"
+          else
+            git commit -m "Add shared LGF photo and correct 45/60 drawings"
+            git push origin HEAD:lgf-photo-drawing-single-group-test
+          fi
 
       - name: Коммит и пуш, если что-то изменилось
         if: github.ref == 'refs/heads/main'
