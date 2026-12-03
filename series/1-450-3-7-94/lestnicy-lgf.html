@@ -688,6 +688,11 @@
           .ladder-marking { padding:20px; }
         }
 
+        .ladder-drawing-previews { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin:14px 0 18px; }
+        .ladder-drawing-previews figure { margin:0; min-width:0; background:#f7f9fb; border:1px solid #e8edf2; border-radius:12px; padding:8px; }
+        .ladder-drawing-previews img { display:block; width:100%; height:180px; object-fit:contain; }
+        .ladder-drawing-previews figcaption { margin-top:6px; text-align:center; font-size:13px; font-weight:600; color:var(--dark-color); }
+        @media(max-width:760px) { .ladder-drawing-previews img { height:145px; } }
 </style>
     <script defer src="js/analytics.js"></script>
     
@@ -908,6 +913,10 @@
     <section class="ladder-overview" aria-label="Общая информация о лестницах ЛГФ">
       <div class="ladder-overview__panel">
         <h2>Общая информация и назначение</h2>
+        <div class="ladder-drawing-previews" aria-label="Чертежи лестниц с углами наклона 45 и 60 градусов">
+          <figure><img src="/images/series-1-450-3-7-94/chertezh-lg-45-mini.webp" alt="Чертёж наклонной лестницы LGF с углом 45 градусов" width="485" height="740" loading="lazy" decoding="async"><figcaption>Исполнение 45°</figcaption></figure>
+          <figure><img src="/images/series-1-450-3-7-94/chertezh-lg-60-mini.webp" alt="Чертёж наклонной лестницы LGF с углом 60 градусов" width="485" height="740" loading="lazy" decoding="async"><figcaption>Исполнение 60°</figcaption></figure>
+        </div>
         <p><strong>Лестницы ЛГФ серии 1.450.3-7.94</strong> — наклонные стальные конструкции из горячекатаных профилей. Исполнения каталога предназначены для подбора лестницы по высоте подъёма, углу наклона и габаритной ширине.</p>
         <p>В номенклатуре представлены модели с углами 45° и 60°, высотой от 600 до 4200 мм и номинальной шириной 700 или 900 мм. Фактический габарит B приводится отдельно для каждого исполнения.</p>
         <p>Конкретное применение, опорные узлы и крепление к сооружению определяются проектом объекта и чертежами соответствующего исполнения.</p>
