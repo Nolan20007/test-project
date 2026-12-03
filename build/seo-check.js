@@ -220,11 +220,13 @@ function assertCsvProducts() {
       assert(object.description.includes('масса ' + weight + ' кг'), csvFile + '/' + row.id + ': JSON-LD weight differs from CSV');
 
       const price = String(row.price || '').trim();
-      if (price) {
-        assert(object.offers, csvFile + '/' + row.id + ': CSV has a price but Product JSON-LD has no Offer');
-        assert.strictEqual(String(object.offers.price), String(Number(price)), csvFile + '/' + row.id + ': Offer price differs from CSV');
+      const isSeries1450PricedLadder = /^data\/l(?:gf|gr|xf|xv|xr)-products-seriya-1-450-3-7-94\.csv$/.test(csvFile);
+      const expectedPrice = price ? Number(price) : (isSeries1450PricedLadder ? Math.round(Number(row.weight) * 200) : 0);
+      if (expectedPrice > 0) {
+        assert(object.offers, csvFile + '/' + row.id + ': priced product has no Product JSON-LD Offer');
+        assert.strictEqual(String(object.offers.price), String(expectedPrice), csvFile + '/' + row.id + ': Offer price differs from CSV/calculated series price');
       } else {
-        assert(!object.offers, csvFile + '/' + row.id + ': CSV has no price but Product JSON-LD has an Offer');
+        assert(!object.offers, csvFile + '/' + row.id + ': unpriced product has an unexpected Product JSON-LD Offer');
       }
       assert(html.includes('Артикул: ' + row.id) || html.includes('<strong>' + row.id + '</strong>') || html.includes('sku": "' + row.id), csvFile + '/' + row.id + ': product ID is not visible or structured');
       productsBySku.delete(String(row.id));
