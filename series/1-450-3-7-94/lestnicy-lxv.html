@@ -840,6 +840,78 @@
 }
 </script>
 <!-- JSONLD_PRODUCTS_END -->
+<style id="ladder-lgv-layout">
+/* Компоновка информационного блока приведена к эталону ЛГВ */
+.product-details { padding: 0 0 30px; }
+.product-details h2 {
+  color: var(--primary-color); font-size: 1.6em; margin: 20px 0 8px;
+  border-bottom: 2px solid var(--light-color); padding-bottom: 6px;
+  line-height: 1.3; font-weight: 600;
+}
+.product-details p { line-height: 1.5; margin-bottom: 10px; }
+.content-grid {
+  display: grid; grid-template-columns: minmax(0,1fr) minmax(0,2fr);
+  gap: 40px; margin-top: 10px; align-items: start;
+}
+.image-section {
+  display: flex; flex-direction: column; align-items: center;
+  justify-content: flex-start; position: relative; min-width: 0;
+}
+.main-image-wrapper {
+  width: 100%; height: 500px; background: #fff;
+  border-radius: var(--inputs-buttons-border-radius);
+  box-shadow: 0 4px 8px rgba(0,0,0,.05); margin-bottom: 10px;
+  overflow: hidden; border: 1px solid #eef2f6; position: relative;
+  display: flex; align-items: center; justify-content: center;
+}
+.ladder-drawing-gallery { padding: 12px; cursor: default; }
+.ladder-drawing-gallery .ladder-drawing-previews {
+  display: grid; grid-template-columns: 1fr; grid-template-rows: repeat(2,minmax(0,1fr));
+  gap: 10px; width: 100%; height: 100%; margin: 0;
+}
+.ladder-drawing-gallery .ladder-drawing-previews figure {
+  display: flex; flex-direction: column; min-height: 0; margin: 0;
+  padding: 6px; background: #f7f9fb; border: 1px solid #e8edf2; border-radius: 8px;
+}
+.ladder-drawing-gallery .ladder-drawing-previews img {
+  display: block; flex: 1; min-height: 0; width: 100%; height: auto; object-fit: contain;
+}
+.ladder-drawing-gallery .ladder-drawing-previews figcaption {
+  flex: 0 0 auto; margin-top: 4px; text-align: center;
+  font-size: 13px; font-weight: 600; color: var(--dark-color);
+}
+.ladder-drawing-placeholder {
+  width: 100%; height: 100%; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 12px;
+  padding: 28px; text-align: center; color: #596674; background: #f7f9fb;
+}
+.ladder-drawing-placeholder strong { color: var(--dark-color); font-size: 17px; }
+.ladder-drawing-placeholder span { max-width: 300px; line-height: 1.55; font-size: 14px; }
+.text-section { min-width: 0; }
+.text-section > h2:first-child { margin-top: 0; }
+.characteristics-list { list-style: none; padding: 0; margin: 0; }
+.characteristics-list li {
+  margin-bottom: 10px; padding-left: 20px; display: grid;
+  grid-template-columns: 20px 200px 1fr; gap: 5px; line-height: 1.4;
+}
+.characteristics-list li strong {
+  font-weight: 500; color: var(--primary-color); grid-column: 2 / 3;
+}
+.characteristics-list li::before {
+  content: '•'; color: var(--primary-color); font-weight: bold; grid-column: 1 / 2;
+}
+.characteristics-list li .description { grid-column: 3 / 4; }
+@media (max-width: 900px) {
+  .content-grid { grid-template-columns: 1fr; gap: 30px; }
+  .image-section { justify-content: flex-start; }
+  .product-details h2 { font-size: 1.3em; }
+  .characteristics-list li { grid-template-columns: 15px 1fr; gap: 8px; }
+  .characteristics-list li strong { grid-column: 2 / 3; }
+  .characteristics-list li .description { grid-column: 1 / 3; margin-top: 5px; }
+  .ladder-drawing-gallery { height: 440px; }
+  .ladder-drawing-placeholder { min-height: 100%; }
+}
+</style>
 </head>
 <body class="series-catalog-page">
 
