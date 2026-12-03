@@ -9,7 +9,7 @@ from urllib.parse import urljoin, urlparse, urldefrag
 from urllib.robotparser import RobotFileParser
 from playwright.sync_api import sync_playwright, TimeoutError as PlaywrightTimeoutError
 
-CATEGORY_URL = "https://awstroy.ru/category/lestnitsy-i-ograzhdeniya/"
+CATEGORY_URL = "https://awstroy.ru/category/lestnitsy-stalnye/"
 DOMAIN = "awstroy.ru"
 SERIES = ("1.450.3-7.94", "1-450-3-7-94")
 FAMILIES = ("LGF", "LGR", "LHF", "LHR", "LHV")  # Only groups currently missing photos
@@ -179,7 +179,7 @@ def main():
                 title=page.locator("h1.product_title,h1").first.inner_text(timeout=5000)
                 body_text=page.locator("body").inner_text(timeout=5000)
                 family=family_of(title+" "+product["url"]+" "+body_text[:4000]) or product["family"]
-                if family not in FAMILIES:
+                if family in EXCLUDED_FAMILIES or family not in FAMILIES:
                     print("[SKIP excluded family]",family,title,flush=True); continue
                 if not any(s in body_text for s in SERIES) and not any(s in product["url"].lower() for s in SERIES):
                     print("[SKIP non-series]",title,flush=True); continue
