@@ -30,9 +30,9 @@
   "skuLineTemplate": "Марка: {model} | Ширина B: {widthMm} мм | {material}",
   "cartItemNameTemplate": "Переходная площадка {model} по серии 1.450.3-7.94, ширина B {widthMm} мм",
   "seoTitleTemplate": "Переходная площадка {model} серия 1.450.3-7.94 — характеристики",
-  "seoDescriptionTemplate": "Переходная площадка {model} серии 1.450.3-7.94. Ширина B {widthMm} мм, масса {weightFormatted} кг. {material}. {rowDescription}",
+  "seoDescriptionTemplate": "Переходная площадка {model} серии 1.450.3-7.94. Габарит по выносу {lengthCm} см, ширина B {widthMm} мм, масса {weightFormatted} кг. {material}. {rowDescription}",
   "schemaNameTemplate": "Переходная площадка {model} по серии 1.450.3-7.94",
-  "schemaDescriptionTemplate": "Переходная площадка {model} по серии 1.450.3-7.94. Ширина B {widthMm} мм, масса {weightFormatted} кг. {material}. {rowDescription}",
+  "schemaDescriptionTemplate": "Переходная площадка {model} по серии 1.450.3-7.94. Габарит по выносу {lengthCm} см, ширина B {widthMm} мм, масса {weightFormatted} кг. {material}. {rowDescription}",
   "schemaMpnTemplate": "{id}",
   "schemaImage": "images/default-product.svg",
   "schemaBrand": {
