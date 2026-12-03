@@ -297,13 +297,13 @@ function assertSeries1450LadderCatalog() {
       const product = jsonLdObjects(html, entry.path).find(item => item && item['@type'] === 'Product');
       assert(product, family.code + ': Product JSON-LD object missing for ' + row.id);
       const csvPrice = Number(String(row.price || '').replace(/[^\\d.,-]/g, '').replace(',', '.'));
-      const calculatedPrice = Math.round(Number(String(row.weight).replace(',', '.')) * 200);
-      const expectedPrice = csvPrice > 0 ? csvPrice : calculatedPrice;
-      if (['LGF', 'LGR', 'LXF', 'LXV', 'LXR'].includes(family.code)) {
-        assert(product.offers, family.code + ': calculated price Offer missing for ' + row.id);
-        assert.strictEqual(Number(product.offers.price), expectedPrice, family.code + ': Product JSON-LD price differs from 200 ₽/kg for ' + row.id);
-        assert(!html.includes('Цена по запросу'), family.code + ': calculated price is still shown as by request for ' + row.id);
+      const csvPrice = Number(String(row.price || '').replace(/[^\\d.,-]/g, '').replace(',', '.'));
+      if (csvPrice > 0) {
+        assert(product.offers, family.code + ': explicit CSV price Offer missing for ' + row.id);
+        assert.strictEqual(Number(product.offers.price), csvPrice, family.code + ': Product JSON-LD price differs from CSV for ' + row.id);
+        assert(!html.includes('Цена по запросу'), family.code + ': explicit price is incorrectly shown as by request for ' + row.id);
       } else {
+        assert(!product.offers, family.code + ': quote-only product has an unexpected Product JSON-LD Offer for ' + row.id);
         assert(html.includes('Цена по запросу'), family.code + ': price-by-request label missing for ' + row.id);
       }
       assert(html.includes('<td>Горизонтальная проекция L</td><td>' + row.length + ' см</td>'), family.code + ': horizontal projection differs from CSV for ' + row.id);
