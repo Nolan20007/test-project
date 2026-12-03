@@ -694,6 +694,15 @@
         .ladder-drawing-previews figcaption { margin-top:6px; text-align:center; font-size:13px; font-weight:600; color:var(--dark-color); }
         @media(max-width:760px) { .ladder-drawing-previews img { height:145px; } }
 
+
+        .ladder-group-assets { width:100%; height:100%; min-height:0; display:grid; grid-template-rows:minmax(0,0.82fr) minmax(0,1.18fr); gap:8px; padding:12px; }
+        .ladder-group-assets figure { min-height:0; margin:0; display:flex; flex-direction:column; align-items:center; justify-content:center; background:#f7f9fb; border:1px solid #e8edf2; border-radius:10px; padding:7px; }
+        .ladder-group-assets figure a { display:flex; min-height:0; width:100%; height:100%; align-items:center; justify-content:center; }
+        .ladder-group-assets img { display:block; width:100%; height:100%; min-height:0; object-fit:contain; }
+        .ladder-group-assets figcaption { flex:0 0 auto; margin-top:4px; text-align:center; font-size:12px; line-height:1.3; color:var(--dark-color); }
+        .ladder-image-source { margin:0 0 12px; text-align:center; font-size:12px; color:#687582; }
+        .ladder-image-source a { color:var(--primary-color); text-decoration:underline; }
+        @media(max-width:760px) { .main-image-wrapper { height:460px; } .ladder-group-assets { padding:8px; } }
 </style>
     <script defer src="js/analytics.js"></script>
     
@@ -985,7 +994,21 @@
     <div class="product-details">
   <div class="content-grid">
     <div class="image-section">
-      <div class="main-image-wrapper"><div class="ladder-drawing-placeholder" role="note"><strong>Оригинальные чертежи выпуска 1</strong><span>В репозитории пока нет листов КМ для этой группы. Вместо неподтверждённого изображения оставлена нейтральная заглушка.</span></div></div>
+      <div class="main-image-wrapper">
+        <div class="ladder-group-assets" aria-label="Общая фотография и схема лестниц ЛХВ">
+          <figure class="ladder-group-assets__photo">
+            <img src="/images/series-1-450-3-7-94/ladder-photo-lgf-lhf-lhv.webp" alt="Фотография лестницы ЛХВ серии 1.450.3-7.94" width="589" height="589" loading="eager" decoding="async">
+            <figcaption>Общий вид конструкции</figcaption>
+          </figure>
+          <figure class="ladder-group-assets__drawing">
+            <a href="/images/series-1-450-3-7-94/ladder-drawing-lhv.webp" target="_blank" rel="noopener">
+              <img src="/images/series-1-450-3-7-94/ladder-drawing-lhv.webp" alt="Схема лестниц ЛХВ с исполнениями 45 и 60 градусов" width="2400" height="822" loading="lazy" decoding="async">
+            </a>
+            <figcaption>Схема исполнений 45° и 60° — открыть в полном размере</figcaption>
+          </figure>
+        </div>
+      </div>
+      <p class="ladder-image-source">Источник изображений: <a href="https://awstroy.ru/product/lestnica-lhv-45-6-7-seriya-1-450-3-7-94" target="_blank" rel="nofollow noopener">AWСтрой</a></p>
     </div>
     <div class="text-section">
       <h2>Общая информация и назначение</h2>
