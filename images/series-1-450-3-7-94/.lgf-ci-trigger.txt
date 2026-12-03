@@ -1,0 +1,1 @@
+Temporary CI trigger for image-only LGF pull request; remove before merge.
