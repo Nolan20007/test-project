@@ -11,6 +11,8 @@ on:
       - 'build/download-fonts.js'
       - 'build/seo-check.js'
       - 'build/optimize-card-images.js'
+      - 'build/render-ladder-technical-drawings.py'
+      - 'files/**.pdf'
       - '.github/workflows/**'
       - 'css/**'
       - 'images/**'
@@ -75,6 +77,11 @@ jobs:
 
       - name: Установка sharp для обработки изображений
         run: npm install sharp --no-save
+
+      - name: Подготовка чертежей лестниц ЛГФ и ЛГР из альбома серии
+        run: |
+          python -m pip install --disable-pip-version-check pymupdf pillow
+          python build/render-ladder-technical-drawings.py
 
       - name: Конвертация PNG в WebP
         run: node build/convert-images.js
