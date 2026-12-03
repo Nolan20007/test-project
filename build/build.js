@@ -142,6 +142,7 @@ const PAGES = [
   { html: 'lestnitsy-lgv-seriya-1-450-3-7-94.html', tables: [{ id: 'nomenclature-container', csv: 'data/lgv-products.csv', hidePrimaryDimension: true, extraDimensions: [{ field: 'height', label: 'Высота, см', divisor: 10 }, { field: 'width', label: 'Ширина, см' }], compactTable: true, hideAvailability: true, sortByAngle: true, cartLengthField: 'height', cartLengthDivisor: 10 }] },
   { html: 'series/1-450-3-7-94/lestnicy-lgf.html', tables: [{ id: 'nomenclature-container', csv: 'data/lgf-products-seriya-1-450-3-7-94.csv', hidePrimaryDimension: true, extraDimensions: [{ field: 'angle', label: 'Угол наклона, °' }, { field: 'height', label: 'Высота, см', divisor: 10 }, { field: 'width', label: 'Габарит B, см' }], compactTable: true, hideAvailability: true, sortByAngle: true, rootRelativePaths: true, pricePerKg: 200 }] },
   { html: 'series/1-450-3-7-94/lestnicy-lgr.html', tables: [{ id: 'nomenclature-container', csv: 'data/lgr-products-seriya-1-450-3-7-94.csv', hidePrimaryDimension: true, extraDimensions: [{ field: 'angle', label: 'Угол наклона, °' }, { field: 'height', label: 'Высота, см', divisor: 10 }, { field: 'width', label: 'Габарит B, см' }], compactTable: true, hideAvailability: true, sortByAngle: true, rootRelativePaths: true, pricePerKg: 200 }] },
+  { html: 'series/1-450-3-7-94/perehodnye-ploshchadki.html', tables: [{ id: 'nomenclature-container', csv: 'data/perehodnye-ploshchadki-seriya-1-450-3-7-94.csv', hidePrimaryDimension: true, extraDimensions: [{ field: 'width', label: 'Ширина B, см' }, { field: 'material', label: 'Профиль' }, { field: 'release', label: 'Выпуск' }], compactTable: true, hideAvailability: true, rootRelativePaths: true }] },
   { html: 'ograzhdenie-osg-seriya-1-450-3-7-94.html', tables: [{ id: 'nomenclature-container', csv: 'data/osg-products.csv' }] },
   { html: 'ograzhdenie-oskh-seriya-1-450-3-7-94.html', tables: [{ id: 'nomenclature-container', csv: 'data/oskh-products.csv' }] },
   { html: 'nts-62-91-111a.html', tables: [{ id: 'nomenclature-nts-a', csv: 'data/nts-62-91-111a-products.csv' }] },
@@ -1231,6 +1232,7 @@ function buildProductPages() {
     rows: parseCSV(fs.readFileSync(path.resolve(__dirname, '..', group.csv), 'utf8').replace(/^\uFEFF/, ''))
   }]));
   masterGroups.forEach(({ group }) => {
+    if (group.noindex) return;
     const groupRows = masterGroupData.get(group.id).rows;
     const relatedVariantGroups = (group.otherSizesVariantGroupIds || [])
       .map(id => masterGroupData.get(id))
@@ -1362,7 +1364,10 @@ function buildSitemap(productPages) {
   const excludedPages = new Set(['404.html', 'cart.html']);
   const pages = [...new Set([
     ...ALL_HTML_FILES.filter(file => !excludedPages.has(file)),
-    ...productPages
+    ...productPages.filter(file => {
+      const productHtml = fs.readFileSync(path.resolve(__dirname, '..', file), 'utf8');
+      return !/<meta\b[^>]*name=["']robots["'][^>]*content=["'][^"']*noindex/i.test(productHtml);
+    })
   ])];
 
   const missingPages = pages.filter(file =>
