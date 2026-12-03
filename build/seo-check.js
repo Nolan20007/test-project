@@ -278,7 +278,13 @@ function assertSeries1450LadderCatalog() {
     const rows = readCsv(family.csv);
     assert.strictEqual(rows.length, 21, family.code + ': expected 21 ladder models');
     const page = fs.readFileSync(path.join(root, family.page), 'utf8');
-    assert.strictEqual((page.match(/class="series-product-card"/g) || []).length, 21, family.code + ': category page must list 21 models');
+    if (family.code === 'LGF' || family.code === 'LGR') {
+      assert(page.includes('id="nomenclature-container"'), family.code + ': nomenclature table container is missing');
+      assert(page.includes('Номенклатура — 21 исполнение'), family.code + ': nomenclature heading is missing');
+      assert(page.includes('data-angle-filter="45"') && page.includes('data-angle-filter="60"'), family.code + ': angle filters are missing');
+    } else {
+      assert.strictEqual((page.match(/class="series-product-card"/g) || []).length, 21, family.code + ': category page must list 21 models');
+    }
     assert(page.includes('name="robots" content="index, follow"'), family.code + ': category page must be indexable');
     for (const row of rows) {
       const entry = productUrlRegistry.products[family.id] && productUrlRegistry.products[family.id][row.id];
@@ -289,7 +295,18 @@ function assertSeries1450LadderCatalog() {
       const html = fs.readFileSync(htmlPath, 'utf8');
       assert(html.includes('Лестница ' + row.id.replace(family.code + '-', family.code === 'LGF' ? 'ЛГФ ' : family.code === 'LGR' ? 'ЛГР ' : family.code === 'LXF' ? 'ЛХФ ' : family.code === 'LXV' ? 'ЛХВ ' : 'ЛХР ').replace(/-(\d+)-(\d+)\.(\d+)/, '$1-$2.$3')), family.code + ': product model missing from page ' + row.id);
       assert(html.includes('application/ld+json'), family.code + ': Product JSON-LD missing for ' + row.id);
-      assert(html.includes('Цена по запросу'), family.code + ': price-by-request label missing for ' + row.id);
+      const product = jsonLdObjects(html, entry.path).find(item => item && item['@type'] === 'Product');
+      assert(product, family.code + ': Product JSON-LD object missing for ' + row.id);
+      const csvPrice = Number(String(row.price || '').replace(/[^\\d.,-]/g, '').replace(',', '.'));
+      const calculatedPrice = Math.round(Number(String(row.weight).replace(',', '.')) * 200);
+      const expectedPrice = csvPrice > 0 ? csvPrice : calculatedPrice;
+      if (['LGF', 'LGR', 'LXF', 'LXV', 'LXR'].includes(family.code)) {
+        assert(product.offers, family.code + ': calculated price Offer missing for ' + row.id);
+        assert.strictEqual(Number(product.offers.price), expectedPrice, family.code + ': Product JSON-LD price differs from 200 ₽/kg for ' + row.id);
+        assert(!html.includes('Цена по запросу'), family.code + ': calculated price is still shown as by request for ' + row.id);
+      } else {
+        assert(html.includes('Цена по запросу'), family.code + ': price-by-request label missing for ' + row.id);
+      }
       assert(html.includes('<td>Горизонтальная проекция L</td><td>' + row.length + ' см</td>'), family.code + ': horizontal projection differs from CSV for ' + row.id);
       assert(html.includes('<td>Габарит B по чертежу</td><td>' + (Number(row.width) * 10) + ' мм</td>'), family.code + ': drawing width differs from CSV for ' + row.id);
       if (family.code === 'LGF' || family.code === 'LGR') assert(html.includes('<td>Ширина по номенклатуре Вл</td><td>' + row.description + '</td>'), family.code + ': nominal width differs from CSV for ' + row.id);
