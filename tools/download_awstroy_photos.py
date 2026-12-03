@@ -72,60 +72,89 @@ def product_links(page, limit):
     return list(found.values())[:limit] if limit else list(found.values())
 
 def extract_images(page, product_url):
-    # Scroll to trigger lazy-loaded WooCommerce gallery and other deferred images.
+    # Product galleries on awstroy use a theme-specific markup, not always
+    # WooCommerce's standard .woocommerce-product-gallery wrapper. Inspect
+    # the product content, every image's lazy attributes, linked originals,
+    # responsive sources, CSS backgrounds and browser-loaded image resources.
     page.evaluate("""async () => {
       const pause=ms=>new Promise(r=>setTimeout(r,ms));
       let last=0;
-      for(let i=0;i<10;i++){
+      for(let i=0;i<12;i++){
         window.scrollTo(0,document.body.scrollHeight);
-        await pause(350);
+        await pause(450);
         const h=document.body.scrollHeight;
         if(h===last) break;
         last=h;
       }
       window.scrollTo(0,0);
+      await pause(500);
     }""")
-    page.wait_for_timeout(700)
+    page.wait_for_timeout(500)
     candidates=page.evaluate("""() => {
       const out=[];
       const add=(url,source,alt='')=>{
-        if(!url) return;
-        try { const u=new URL(url,location.href); if(!['http:','https:'].includes(u.protocol))return;
-          out.push({url:u.href,source,alt}); } catch {}
+        if(!url || typeof url!=='string') return;
+        try {
+          const u=new URL(url,location.href);
+          if(!['http:','https:'].includes(u.protocol)) return;
+          out.push({url:u.href,source,alt:alt||''});
+        } catch {}
       };
-      for(const root of document.querySelectorAll('.woocommerce-product-gallery,.woocommerce-product-gallery__wrapper,.product-gallery,[class*="gallery"]')){
-        for(const a of root.querySelectorAll('a[href]')){
-          add(a.href,'gallery-link',a.querySelector('img')?.alt||'');
-          add(a.dataset.large_image,'data-large-image');
-        }
+      const roots=[...document.querySelectorAll('main,#primary,.site-main,.woocommerce,.product,.product-page,[class*="product"]')];
+      const scope=[...new Set(roots.length?roots:[document.body])];
+      for(const root of scope){
         for(const img of root.querySelectorAll('img')){
-          add(img.dataset.large_image,'img-large',img.alt);
-          add(img.dataset.src,'img-data-src',img.alt);
-          add(img.dataset.original,'img-original',img.alt);
-          add(img.currentSrc,'img-current',img.alt);
-          add(img.src,'img-src',img.alt);
-          if(img.srcset) for(const entry of img.srcset.split(',')) add(entry.trim().split(/\\s+/)[0],'srcset',img.alt);
-      }}
-      for(const script of document.querySelectorAll('script[type="application/ld+json"]')){
-        try { const walk=x=>{if(!x)return;if(Array.isArray(x))return x.forEach(walk);if(typeof x==='object'){if(x.image){const a=Array.isArray(x.image)?x.image:[x.image];a.forEach(v=>add(typeof v==='string'?v:v.url,'jsonld'));}Object.values(x).forEach(walk);}};walk(JSON.parse(script.textContent)); } catch {}
+          const alt=img.alt||img.title||'';
+          add(img.currentSrc,'img-current',alt);
+          add(img.src,'img-src',alt);
+          for(const attr of ['data-src','data-lazy-src','data-original','data-large_image','data-large-image','data-zoom-image','data-full','data-image']){
+            add(img.getAttribute(attr),'img-'+attr,alt);
+          }
+          if(img.srcset) for(const entry of img.srcset.split(',')) add(entry.trim().split(/\s+/)[0],'img-srcset',alt);
+          const picture=img.closest('picture');
+          if(picture) for(const source of picture.querySelectorAll('source[srcset]')){
+            for(const entry of source.srcset.split(',')) add(entry.trim().split(/\s+/)[0],'picture-srcset',alt);
+          }
+          const link=img.closest('a[href]');
+          if(link) add(link.href,'image-link',alt);
+        }
+        for(const a of root.querySelectorAll('a[href]')){
+          const href=a.href||'';
+          if(/\.(?:jpe?g|png|webp|avif|gif)(?:$|[?#])/i.test(href)) add(href,'linked-image',a.innerText||a.title||'');
+          for(const attr of ['data-large_image','data-full-image','data-zoom-image','data-image']){
+            add(a.getAttribute(attr),'link-'+attr,a.innerText||a.title||'');
+          }
+        }
+        for(const el of root.querySelectorAll('[style*="background"]')){
+          const bg=getComputedStyle(el).backgroundImage;
+          for(const match of bg.matchAll(/url\(["']?(.*?)["']?\)/g)) add(match[1],'css-background',el.getAttribute('aria-label')||'');
+        }
+      }
+      for(const entry of performance.getEntriesByType('resource')){
+        if(entry.initiatorType==='img') add(entry.name,'performance-img');
       }
       return out;
     }""")
-    # Prefer full-size URLs and discard obvious thumbnails; verify natural dimensions in Chromium.
     urls=[]
+    seen=set()
     for item in candidates:
         u=item["url"]
-        if not same_site(u) or not IMAGE_RE.search(u): continue
+        if not same_site(u) or not IMAGE_RE.search(urlparse(u).path): continue
         path=urlparse(u).path.lower()
-        if any(x in path for x in ("logo","icon","banner","placeholder","/thumb/")): continue
-        # WordPress generated sizes often append -300x300, -768x...; avoid them when full image exists.
+        if any(x in path for x in ("logo","icon","banner","placeholder","/thumb/","/avatar/")): continue
         if re.search(r"-\d{2,4}x\d{2,4}(?=\.)",path): continue
-        if u not in [x["url"] for x in urls]: urls.append(item)
+        # Prefer images tied to the product itself; retain linked/full originals
+        # even when the site's theme does not expose a conventional gallery.
+        alt=item.get("alt","")
+        if alt and not re.search(r"лестниц|ЛГФ|ЛГР|ЛХВ|ЛХФ|ЛХР",alt,re.I):
+            if item["source"] not in ("performance-img", "linked-image", "image-link"): continue
+        if u not in seen:
+            seen.add(u); urls.append(item)
     verified=[]
     for item in urls:
         try:
             dims=page.evaluate("""url=>new Promise(resolve=>{
-              const im=new Image(),t=setTimeout(()=>resolve({w:0,h:0}),10000);
+              const im=new Image(),t=setTimeout(()=>resolve({w:0,h:0}),12000);
               im.onload=()=>{clearTimeout(t);resolve({w:im.naturalWidth,h:im.naturalHeight})};
               im.onerror=()=>{clearTimeout(t);resolve({w:0,h:0})}; im.src=url;
             })""",item["url"])
@@ -203,7 +232,7 @@ def main():
     with (out/"manifest.csv").open("w",newline="",encoding="utf-8-sig") as f:
         w=csv.DictWriter(f,fieldnames=["family","product","product_url","image_url","width","height","bytes","saved_file","status"])
         w.writeheader();w.writerows(rows)
-    (out/"SOURCE.txt").write_text("Источник: АЛЬФАВОДОСТРОЙ https://awstroy.ru/category/lestnitsy-i-ograzhdeniya/\nФотографии товарных страниц серии 1.450.3-7.94. При использовании указывать ссылку на соответствующую страницу товара awstroy.ru.\n",encoding="utf-8")
+    (out/"SOURCE.txt").write_text("Источник: АЛЬФАВОДОСТРОЙ https://awstroy.ru/category/lestnitsy-stalnye/\nФотографии товарных страниц серии 1.450.3-7.94. При использовании указывать ссылку на соответствующую страницу товара awstroy.ru.\n",encoding="utf-8")
     (out/"errors.json").write_text(json.dumps(failed,ensure_ascii=False,indent=2),encoding="utf-8")
     print(f"COMPLETE products={len(products)} images={len(rows)} downloaded={total} errors={len(failed)} output={out}",flush=True)
     return 0
