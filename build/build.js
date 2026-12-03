@@ -1232,7 +1232,6 @@ function buildProductPages() {
     rows: parseCSV(fs.readFileSync(path.resolve(__dirname, '..', group.csv), 'utf8').replace(/^\uFEFF/, ''))
   }]));
   masterGroups.forEach(({ group }) => {
-    if (group.noindex) return;
     const groupRows = masterGroupData.get(group.id).rows;
     const relatedVariantGroups = (group.otherSizesVariantGroupIds || [])
       .map(id => masterGroupData.get(id))
@@ -1335,6 +1334,7 @@ function updateLlmsProductLinks() {
   });
   const masterGroups = loadMasterTemplateGroups();
   masterGroups.forEach(({ group }) => {
+    if (group.noindex) return;
     const rows = parseCSV(fs.readFileSync(path.resolve(__dirname, '..', group.csv), 'utf8').replace(/^\uFEFF/, ''));
     lines.push('### ' + group.catalogTitle);
     rows.forEach(row => {
