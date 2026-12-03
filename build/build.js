@@ -140,7 +140,7 @@ const PAGES = [
 
   { html: 'ssg1.html', tables: [{ id: 'nomenclature-container', csv: 'data/ssg1-products.csv' }] },
   { html: 'lestnitsy-lgv-seriya-1-450-3-7-94.html', tables: [{ id: 'nomenclature-container', csv: 'data/lgv-products.csv', hidePrimaryDimension: true, extraDimensions: [{ field: 'height', label: 'Высота, см', divisor: 10 }, { field: 'width', label: 'Ширина, см' }], compactTable: true, hideAvailability: true, sortByAngle: true, cartLengthField: 'height', cartLengthDivisor: 10 }] },
-  { html: 'series/1-450-3-7-94/lestnicy-lgf.html', tables: [{ id: 'nomenclature-container', csv: 'data/lgf-products-seriya-1-450-3-7-94.csv', hidePrimaryDimension: true, extraDimensions: [{ field: 'angle', label: 'Угол наклона, °' }, { field: 'height', label: 'Высота, см', divisor: 10 }, { field: 'width', label: 'Габарит B, см' }], compactTable: true, hideAvailability: true, sortByAngle: true, rootRelativePaths: true }] },
+  { html: 'series/1-450-3-7-94/lestnicy-lgf.html', tables: [{ id: 'nomenclature-container', csv: 'data/lgf-products-seriya-1-450-3-7-94.csv', hidePrimaryDimension: true, extraDimensions: [{ field: 'angle', label: 'Угол наклона, °' }, { field: 'height', label: 'Высота, см', divisor: 10 }, { field: 'width', label: 'Габарит B, см' }], compactTable: true, hideAvailability: true, sortByAngle: true, rootRelativePaths: true, pricePerKg: 200 }] },
   { html: 'series/1-450-3-7-94/lestnicy-lgr.html', tables: [{ id: 'nomenclature-container', csv: 'data/lgr-products-seriya-1-450-3-7-94.csv', hidePrimaryDimension: true, extraDimensions: [{ field: 'angle', label: 'Угол наклона, °' }, { field: 'height', label: 'Высота, см', divisor: 10 }, { field: 'width', label: 'Габарит B, см' }], compactTable: true, hideAvailability: true, sortByAngle: true, rootRelativePaths: true }] },
   { html: 'ograzhdenie-osg-seriya-1-450-3-7-94.html', tables: [{ id: 'nomenclature-container', csv: 'data/osg-products.csv' }] },
   { html: 'ograzhdenie-oskh-seriya-1-450-3-7-94.html', tables: [{ id: 'nomenclature-container', csv: 'data/oskh-products.csv' }] },
@@ -351,7 +351,8 @@ function buildTable(products, enableCollapse, dimensionHeaders, options = {}) {
   const total = products.length;
   const needCollapse = enableCollapse && total > COLLAPSE_THRESHOLD;
 
-  const hasPricedProducts = products.some(p => Number(p.price) > 0);
+  const getRowPrice = p => { const csvPrice = parseFloat(String(p.price || '').replace(',', '.')) || 0; if (csvPrice > 0) return csvPrice; const weight = parseFloat(String(p.weight || '').replace(',', '.')); return Number(options.pricePerKg) > 0 && Number.isFinite(weight) && weight > 0 ? Math.round(weight * Number(options.pricePerKg)) : 0; };
+  const hasPricedProducts = products.some(p => getRowPrice(p) > 0);
   const hasAvailability = !options.hideAvailability && products.some(p => String(p.available || '').trim());
   const hasStepCount = products.some(p => String(p.step_count || '').trim() !== '');
   const headers = Array.isArray(dimensionHeaders) && dimensionHeaders.length
@@ -370,7 +371,7 @@ function buildTable(products, enableCollapse, dimensionHeaders, options = {}) {
           weight = esc(p.weight), unit = esc(p.unit),
           imagePath = p.image || 'images/default-product.svg',
           img = esc(options.rootRelativePaths && !imagePath.startsWith('/') ? '/' + imagePath : imagePath),
-          price = parseFloat(p.price) || 0,
+          price = getRowPrice(p),
           anchor = safeAnchor(p.id);
     const imageHtml = img !== 'images/default-product.svg'
       ? `<img src="${img}" alt="${name}" width="56" height="56" style="width:56px;height:56px;max-height:56px;object-fit:contain;" loading="lazy" decoding="async" >`
