@@ -127,7 +127,8 @@ function renderMasterProduct(template, group, row, rows, relatedVariantGroups = 
   const rowBasedGallery = uniqueGallerySources.map((source, index) => {
     const fileName = source.split('/').pop() || '';
     const photoMatch = fileName.match(/foto-?(\d+)/i);
-    const label = /chertezh|drawing/i.test(fileName) ? 'Чертёж'
+    const label = /stupen|step/i.test(fileName) ? 'Ступени'
+      : /chertezh|drawing/i.test(fileName) ? 'Чертёж'
       : /album/i.test(fileName) ? 'Альбом'
       : photoMatch ? 'Фото ' + photoMatch[1]
       : index === 0 ? 'Вид' : 'Изображение ' + (index + 1);
