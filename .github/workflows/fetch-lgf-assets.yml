@@ -81,3 +81,5 @@ jobs:
           git add images/lgf
           git commit -m "Add shared LGF photo and angle drawings"
           git push origin HEAD:lgf-photo-drawing-single-group-test
+
+# Re-run trigger for the isolated LGF asset test.
