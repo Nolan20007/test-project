@@ -1346,7 +1346,7 @@ function updateLlmsProductLinks() {
   });
 
   const expectedProductLinks = CATEGORIES_TO_GENERATE.filter(category => !category.masterTemplate).reduce((total, category) => total + category.items.length, 0) +
-    masterGroups.reduce((total, entry) => total + parseCSV(fs.readFileSync(path.resolve(__dirname, '..', entry.group.csv), 'utf8').replace(/^\uFEFF/, '')).length, 0);
+    masterGroups.filter(({ group }) => !group.noindex).reduce((total, entry) => total + parseCSV(fs.readFileSync(path.resolve(__dirname, '..', entry.group.csv), 'utf8').replace(/^\uFEFF/, '')).length, 0);
   if (productLinkCount !== expectedProductLinks) {
     throw new Error('[llms.txt] Ожидалось ' + expectedProductLinks + ' товарных ссылок, сформировано: ' + productLinkCount);
   }
