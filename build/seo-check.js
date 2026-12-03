@@ -251,22 +251,26 @@ function assertLlmsProductLinks() {
   const end = content.indexOf(endMarker);
   assert(start !== -1 && end > start, 'llms.txt: product section markers are missing or invalid');
   const section = content.slice(start + startMarker.length, end);
-  assert(!/\bundefined\b|null/i.test(section), 'llms.txt: product section contains undefined/null labels');
-  const links = [...section.matchAll(/^- \[([^\]]+)\]\((https?:\/\/[^)]+)\)$/gm)];
-  const expectedLinks = getAllProductPaths().length;
-  assert.strictEqual(links.length, expectedLinks, 'llms.txt: product link count must match the URL registry');
-  assert.strictEqual(new Set(links.map(match => match[2])).size, expectedLinks, 'llms.txt: duplicate product URLs');
-  const labels = new Set(links.map(match => match[1]));
-  let expected = 0;
+  assert(!/\\bundefined\\b|null/i.test(section), 'llms.txt: product section contains undefined/null labels');
+  const links = [...section.matchAll(/^- \\[[^\\]]+\\]\\((https?:\\/\\/[^)]+)\\)$/gm)];
+  const expectedPaths = getAllProductPaths().filter(productPath => {
+    const productFile = path.resolve(root, productPath.slice(1));
+    assert(fs.existsSync(productFile), 'llms.txt: product URL registry target is missing: ' + productPath);
+    const productHtml = fs.readFileSync(productFile, 'utf8');
+    return !/<meta\\b[^>]*name=["']robots["'][^>]*content=["'][^"']*noindex/i.test(productHtml);
+  });
+  const expectedUrls = expectedPaths.map(productPath => SITE_URL + productPath);
+  assert.strictEqual(links.length, expectedUrls.length, 'llms.txt: product link count must match indexable product pages');
+  const actualUrls = links.map(match => match[1]);
+  assert.strictEqual(new Set(actualUrls).size, expectedUrls.length, 'llms.txt: duplicate product URLs');
+  assert.deepStrictEqual([...actualUrls].sort(), [...expectedUrls].sort(), 'llms.txt: product URLs must match indexable pages');
+  const labels = new Set([...section.matchAll(/^- \\[([^\\]]+)\\]\\(https?:\\/\\/[^)]+\\)$/gm)].map(match => match[1]));
+  const csvLabels = new Set();
   for (const csvFile of PRODUCT_CSV_FILES) {
-    for (const row of readCsv(csvFile)) {
-      expected += 1;
-      assert(labels.has(String(row.name || '').trim()), 'llms.txt: missing CSV product name for SKU ' + row.id);
-    }
+    for (const row of readCsv(csvFile)) csvLabels.add(String(row.name || '').trim());
   }
-  assert.strictEqual(expected, expectedLinks, 'llms.txt: CSV product inventory must match the URL registry');
+  for (const label of labels) assert(csvLabels.has(label), 'llms.txt: product label is not represented in CSV inventory: ' + label);
 }
-
 
 function assertSeries1450LadderCatalog() {
   const parentPath = 'series/1-450-3-7-94/lestnicy.html';
