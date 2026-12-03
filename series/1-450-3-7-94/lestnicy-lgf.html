@@ -693,6 +693,18 @@
         .ladder-drawing-previews img { display:block; width:100%; height:180px; object-fit:contain; }
         .ladder-drawing-previews figcaption { margin-top:6px; text-align:center; font-size:13px; font-weight:600; color:var(--dark-color); }
         @media(max-width:760px) { .ladder-drawing-previews img { height:145px; } }
+
+
+        .ladder-group-assets { width:100%; height:100%; min-height:0; display:grid; grid-template-rows:minmax(0,0.82fr) minmax(0,1.18fr); gap:8px; padding:12px; }
+        .ladder-group-assets figure { min-height:0; margin:0; display:flex; flex-direction:column; align-items:center; justify-content:center; background:#f7f9fb; border:1px solid #e8edf2; border-radius:10px; padding:7px; }
+        .ladder-group-assets figure a { display:flex; min-height:0; width:100%; height:100%; align-items:center; justify-content:center; }
+        .ladder-group-assets img { display:block; width:100%; height:100%; min-height:0; object-fit:contain; }
+        .ladder-group-assets__drawing-pair { display:flex; width:100%; height:100%; min-height:0; }
+        .ladder-group-assets__drawing-pair a { display:flex; overflow:hidden; width:100%; height:100%; border-radius:6px; align-items:center; justify-content:center; }
+        .ladder-group-assets figcaption { flex:0 0 auto; margin-top:4px; text-align:center; font-size:12px; line-height:1.3; color:var(--dark-color); }
+        .ladder-image-source { margin:0 0 12px; text-align:center; font-size:12px; color:#687582; }
+        .ladder-image-source a { color:var(--primary-color); text-decoration:underline; }
+        @media(max-width:760px) { .main-image-wrapper { height:460px; } .ladder-group-assets { padding:8px; } }
 </style>
     <script defer src="js/analytics.js"></script>
     
@@ -839,6 +851,78 @@
 }
 </script>
 <!-- JSONLD_PRODUCTS_END -->
+<style id="ladder-lgv-layout">
+/* Компоновка информационного блока приведена к эталону ЛГВ */
+.product-details { padding: 0 0 30px; }
+.product-details h2 {
+  color: var(--primary-color); font-size: 1.6em; margin: 20px 0 8px;
+  border-bottom: 2px solid var(--light-color); padding-bottom: 6px;
+  line-height: 1.3; font-weight: 600;
+}
+.product-details p { line-height: 1.5; margin-bottom: 10px; }
+.content-grid {
+  display: grid; grid-template-columns: minmax(0,1fr) minmax(0,2fr);
+  gap: 40px; margin-top: 10px; align-items: start;
+}
+.image-section {
+  display: flex; flex-direction: column; align-items: center;
+  justify-content: flex-start; position: relative; min-width: 0;
+}
+.main-image-wrapper {
+  width: 100%; height: 500px; background: #fff;
+  border-radius: var(--inputs-buttons-border-radius);
+  box-shadow: 0 4px 8px rgba(0,0,0,.05); margin-bottom: 10px;
+  overflow: hidden; border: 1px solid #eef2f6; position: relative;
+  display: flex; align-items: center; justify-content: center;
+}
+.ladder-drawing-gallery { padding: 12px; cursor: default; }
+.ladder-drawing-gallery .ladder-drawing-previews {
+  display: grid; grid-template-columns: 1fr; grid-template-rows: repeat(2,minmax(0,1fr));
+  gap: 10px; width: 100%; height: 100%; margin: 0;
+}
+.ladder-drawing-gallery .ladder-drawing-previews figure {
+  display: flex; flex-direction: column; min-height: 0; margin: 0;
+  padding: 6px; background: #f7f9fb; border: 1px solid #e8edf2; border-radius: 8px;
+}
+.ladder-drawing-gallery .ladder-drawing-previews img {
+  display: block; flex: 1; min-height: 0; width: 100%; height: auto; object-fit: contain;
+}
+.ladder-drawing-gallery .ladder-drawing-previews figcaption {
+  flex: 0 0 auto; margin-top: 4px; text-align: center;
+  font-size: 13px; font-weight: 600; color: var(--dark-color);
+}
+.ladder-drawing-placeholder {
+  width: 100%; height: 100%; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 12px;
+  padding: 28px; text-align: center; color: #596674; background: #f7f9fb;
+}
+.ladder-drawing-placeholder strong { color: var(--dark-color); font-size: 17px; }
+.ladder-drawing-placeholder span { max-width: 300px; line-height: 1.55; font-size: 14px; }
+.text-section { min-width: 0; }
+.text-section > h2:first-child { margin-top: 0; }
+.characteristics-list { list-style: none; padding: 0; margin: 0; }
+.characteristics-list li {
+  margin-bottom: 10px; padding-left: 20px; display: grid;
+  grid-template-columns: 20px 200px 1fr; gap: 5px; line-height: 1.4;
+}
+.characteristics-list li strong {
+  font-weight: 500; color: var(--primary-color); grid-column: 2 / 3;
+}
+.characteristics-list li::before {
+  content: '•'; color: var(--primary-color); font-weight: bold; grid-column: 1 / 2;
+}
+.characteristics-list li .description { grid-column: 3 / 4; }
+@media (max-width: 900px) {
+  .content-grid { grid-template-columns: 1fr; gap: 30px; }
+  .image-section { justify-content: flex-start; }
+  .product-details h2 { font-size: 1.3em; }
+  .characteristics-list li { grid-template-columns: 15px 1fr; gap: 8px; }
+  .characteristics-list li strong { grid-column: 2 / 3; }
+  .characteristics-list li .description { grid-column: 1 / 3; margin-top: 5px; }
+  .ladder-drawing-gallery { height: 440px; }
+  .ladder-drawing-placeholder { min-height: 100%; }
+}
+</style>
 </head>
 <body class="series-catalog-page">
 
@@ -910,35 +994,51 @@
 <div class="content-area container">
 
     
-    <section class="ladder-overview" aria-label="Общая информация о лестницах ЛГФ">
-      <div class="ladder-overview__panel">
-        <h2>Общая информация и назначение</h2>
-        <div class="ladder-drawing-previews" aria-label="Чертежи лестниц с углами наклона 45 и 60 градусов">
-          <figure><img src="/images/series-1-450-3-7-94/chertezh-lg-45-mini.webp" alt="Чертёж наклонной лестницы LGF с углом 45 градусов" width="485" height="740" loading="lazy" decoding="async"><figcaption>Исполнение 45°</figcaption></figure>
-          <figure><img src="/images/series-1-450-3-7-94/chertezh-lg-60-mini.webp" alt="Чертёж наклонной лестницы LGF с углом 60 градусов" width="485" height="740" loading="lazy" decoding="async"><figcaption>Исполнение 60°</figcaption></figure>
+    <div class="product-details">
+  <div class="content-grid">
+    <div class="image-section">
+      <div class="main-image-wrapper">
+        <!-- One shared group photo and one combined 45/60-degree drawing; reused across all 21 model rows. -->
+        <div class="ladder-group-assets" aria-label="Общая фотография и схемы лестниц ЛГФ">
+          <figure class="ladder-group-assets__photo">
+            <a href="/images/series-1-450-3-7-94/ladder-photo-lgf-lhf-lhv.webp" target="_blank" rel="noopener">
+              <img src="/images/series-1-450-3-7-94/ladder-photo-lgf-lhf-lhv.webp" alt="Фотография лестницы ЛГФ серии 1.450.3-7.94" width="589" height="589" loading="eager" decoding="async">
+            </a>
+            <figcaption>Общий вид конструкции</figcaption>
+          </figure>
+          <figure class="ladder-group-assets__drawing">
+            <div class="ladder-group-assets__drawing-pair">
+              <a href="/images/series-1-450-3-7-94/ladder-drawing-lgf.webp" target="_blank" rel="noopener">
+                <img src="/images/series-1-450-3-7-94/ladder-drawing-lgf.webp" alt="Объединённая схема лестниц ЛГФ с исполнениями 45 и 60 градусов" width="2400" height="822" loading="lazy" decoding="async">
+              </a>
+            </div>
+            <figcaption>Общий комплект схем 45° и 60° — открыть для увеличения</figcaption>
+          </figure>
         </div>
-        <p><strong>Лестницы ЛГФ серии 1.450.3-7.94</strong> — наклонные стальные конструкции из горячекатаных профилей. Исполнения каталога предназначены для подбора лестницы по высоте подъёма, углу наклона и габаритной ширине.</p>
-        <p>В номенклатуре представлены модели с углами 45° и 60°, высотой от 600 до 4200 мм и номинальной шириной 700 или 900 мм. Фактический габарит B приводится отдельно для каждого исполнения.</p>
-        <p>Конкретное применение, опорные узлы и крепление к сооружению определяются проектом объекта и чертежами соответствующего исполнения.</p>
       </div>
-      <div class="ladder-overview__panel">
-        <h2>Основные характеристики</h2>
-        <ul class="ladder-overview__list">
-          <li><strong>Типовой проект</strong><span>1.450.3-7.94, выпуск 2</span></li>
-          <li><strong>Тип конструкции</strong><span>Наклонная стальная лестница</span></li>
-          <li><strong>Несущие элементы</strong><span>Горячекатаные профили, косоур С16</span></li>
-          <li><strong>Тип ступеней</strong><span>Ф — стальной лист 5 мм с ромбическим рифлением</span></li>
-          <li><strong>Угол наклона</strong><span>45° или 60°</span></li>
-          <li><strong>Высота подъёма</strong><span>600–4200 мм</span></li>
-          <li><strong>Номинальная ширина</strong><span>700 или 900 мм</span></li>
-          <li><strong>Габарит B</strong><span>728 или 928 мм по номенклатуре</span></li>
+      <p class="ladder-image-source">Источник изображений: <a href="https://awstroy.ru/product/lestnica-lgf-45-6-7-seriya-1-450-3-7-94" target="_blank" rel="nofollow noopener">AWСтрой</a></p>
+    </div>
+    <div class="text-section">
+      <h2>Общая информация и назначение</h2>
+      <p><strong>Лестницы ЛГФ серии 1.450.3-7.94</strong> — наклонные стальные конструкции из горячекатаных профилей. Исполнения каталога предназначены для подбора лестницы по высоте подъёма, углу наклона и габаритной ширине.</p>
+<p>В номенклатуре представлены модели с углами 45° и 60°, высотой от 600 до 4200 мм и номинальной шириной 700 или 900 мм. Фактический габарит B приводится отдельно для каждого исполнения.</p>
+<p>Конкретное применение, опорные узлы и крепление к сооружению определяются проектом объекта и чертежами соответствующего исполнения.</p>
+      <h2>Основные характеристики</h2>
+      <ul class="characteristics-list">
+          <li><strong>Типовой проект</strong><span class="description">1.450.3-7.94, выпуск 2</span></li>
+          <li><strong>Тип конструкции</strong><span class="description">Наклонная стальная лестница</span></li>
+          <li><strong>Несущие элементы</strong><span class="description">Горячекатаные профили, косоур С16</span></li>
+          <li><strong>Тип ступеней</strong><span class="description">Ф — стальной лист 5 мм с ромбическим рифлением</span></li>
+          <li><strong>Угол наклона</strong><span class="description">45° или 60°</span></li>
+          <li><strong>Высота подъёма</strong><span class="description">600–4200 мм</span></li>
+          <li><strong>Номинальная ширина</strong><span class="description">700 или 900 мм</span></li>
+          <li><strong>Габарит B</strong><span class="description">728 или 928 мм по номенклатуре</span></li>
         </ul>
-      </div>
-    </section>
-    <section class="ladder-marking" aria-label="Расшифровка маркировки лестниц ЛГФ">
       <h2>Как читать обозначение модели</h2>
       <p>В маркировке, например <strong>ЛГФ 45-12.7</strong>, буква Ф обозначает ступени из рифлёного стального листа; число 45 — угол наклона в градусах; 12 — высоту в дециметрах (1200 мм); 7 — номинальную ширину в дециметрах (700 мм). Для ширины 900 мм используется обозначение 9. Фактический габарит B сверяйте с таблицей номенклатуры и чертежом.</p>
-    </section>
+    </div>
+  </div>
+</div>
 
     <section id="catalog" class="catalog"><div class="series-category-intro"><h2>Лестницы ЛГФ</h2><p>Наклонные стальные лестницы горячекатаных профилей. Исполнения с углом наклона 45° и 60°.</p><p style="margin-top:10px"><strong>Выпуск:</strong> 2 — горячекатаные профили</p><p style="margin-top:6px"><strong>Серия:</strong> 1.450.3-7.94</p></div><h2 class="series-section-title">Номенклатура — 21 исполнение</h2>
     <div class="angle-filter" role="group" aria-label="Фильтр по углу наклона">
