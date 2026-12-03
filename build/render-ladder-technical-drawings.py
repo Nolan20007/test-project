@@ -27,13 +27,13 @@ def render(page_index: int, filename: str, clip=None, scale: float = 1.65):
     image.save(OUT / filename, "WEBP", quality=88, method=6)
     print(f"Rendered {filename}: {image.width}x{image.height}")
 
-# Issue 2, sheet 4: general arrangement and sections for 45-degree ladders.
-render(3, "chertezh-lg-45-1.webp")
-# Issue 2, sheet 5: general arrangement and sections for 60-degree ladders.
-render(4, "chertezh-lg-60-1.webp")
+# Issue 2, PDF page 5 / sheet 4: general arrangement and sections for 45-degree ladders.
+render(4, "chertezh-lg-45-1.webp")
+# Issue 2, PDF page 6 / sheet 5: general arrangement and sections for 60-degree ladders.
+render(5, "chertezh-lg-60-1.webp")
 # Compact crops for catalogue thumbnails (main side elevation and front view).
-render(3, "chertezh-lg-45-mini.webp", clip=(35, 40, 520, 780), scale=1.9)
-render(4, "chertezh-lg-60-mini.webp", clip=(35, 40, 520, 780), scale=1.9)
+render(4, "chertezh-lg-45-mini.webp", clip=(35, 40, 520, 780), scale=1.9)
+render(5, "chertezh-lg-60-mini.webp", clip=(35, 40, 520, 780), scale=1.9)
 # Issue 2, sheet 6: exact step details. Keep only the relevant type for each family.
 render(5, "chertezh-stupen-f.webp", clip=(115, 75, 510, 355), scale=2.0)
 render(5, "chertezh-stupen-r.webp", clip=(115, 370, 510, 570), scale=2.0)
