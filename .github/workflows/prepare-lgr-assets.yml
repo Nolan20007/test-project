@@ -1,0 +1,88 @@
+name: Prepare LGR assets from existing AWStroy archive
+
+on:
+  push:
+    branches:
+      - align-lgr-to-lgv
+    paths:
+      - .github/workflows/prepare-lgr-assets.yml
+
+permissions:
+  contents: write
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: align-lgr-to-lgv
+
+      - name: Download existing AWStroy artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: awstroy-photos-7.zip
+          path: /tmp/awstroy
+          repository: Nolan20007/test-project
+          run-id: 47083299420
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Convert selected LGR originals to optimized WebP
+        run: |
+          python -m pip install --quiet Pillow
+          python - <<'PY'
+          from pathlib import Path
+          from PIL import Image, ImageOps
+
+          root = Path('/tmp/awstroy/LGR')
+          out = Path('images/series-1-450-3-7-94')
+          out.mkdir(parents=True, exist_ok=True)
+
+          def source(prefix, suffix):
+              matches = sorted(root.glob(prefix + suffix))
+              if len(matches) != 1:
+                  raise SystemExit(f'Expected one source for {prefix}{suffix}, got {len(matches)}')
+              return ImageOps.exif_transpose(Image.open(matches[0])).convert('RGB')
+
+          photo45 = source('lestnica-lgr-45-6-7-seriya-1-450-3-7-94-01-', '*.jpg')
+          photo60 = source('lestnica-lgr-60-6-7-seriya-1-450-3-7-94-01-', '*.jpg')
+          drawing45 = source('lestnica-lgr-45-6-7-seriya-1-450-3-7-94-06-', '*.jpg')
+          drawing60 = source('lestnica-lgr-60-6-7-seriya-1-450-3-7-94-06-', '*.jpg')
+
+          photo45.save(out / 'foto-45-lgr-awstroy.webp', 'WEBP', quality=94, method=6)
+          photo60.save(out / 'foto-60-lgr-awstroy.webp', 'WEBP', quality=94, method=6)
+
+          # The 45-degree source has its table on the right; retain only the
+          # actual drawing and step detail on the left.
+          drawing45.crop((0, 0, 560, 822)).save(
+              out / 'chertezh-lgr-45-awstroy.webp', 'WEBP', quality=96, method=6
+          )
+          # The 60-degree source table contains an incorrect 118.6 kg value.
+          # The official series table gives 118.0 kg, so retain the diagram only.
+          drawing60.crop((0, 0, 933, 390)).save(
+              out / 'chertezh-lgr-60-awstroy.webp', 'WEBP', quality=96, method=6
+          )
+
+          (out / 'lgr-awstroy-sources.txt').write_text(
+              'LGR photo and drawing assets\n'
+              'Source: existing AWStroy photo archive, GitHub Actions run 47083299420, artifact awstroy-photos-7.zip.\n'
+              '45-degree model: LGR 45-6.7; 60-degree model: LGR 60-6.7.\n'
+              'The 45-degree drawing is cropped to the construction drawing and step detail.\n'
+              'The 60-degree drawing is cropped to the construction diagrams because the source image table shows 118.6 kg for LGR 60-24.7; the official series 1.450.3-7.94, issue 2, KM1.2 table gives 118.0 kg.\n'
+              'Product masses in CSV remain aligned with the official series table.\n',
+              encoding='utf-8'
+          )
+          PY
+
+      - name: Commit prepared LGR assets
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add images/series-1-450-3-7-94/foto-45-lgr-awstroy.webp \
+                  images/series-1-450-3-7-94/foto-60-lgr-awstroy.webp \
+                  images/series-1-450-3-7-94/chertezh-lgr-45-awstroy.webp \
+                  images/series-1-450-3-7-94/chertezh-lgr-60-awstroy.webp \
+                  images/series-1-450-3-7-94/lgr-awstroy-sources.txt
+          git diff --cached --quiet && exit 0
+          git commit -m "assets: prepare LGR photos and drawings from existing archive"
+          git push origin HEAD:align-lgr-to-lgv
