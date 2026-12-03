@@ -1,297 +1,209 @@
 #!/usr/bin/env python3
-"""Сбор фотографий лестниц серии 1.450.3-7.94 с awstroy.ru.
-По умолчанию только поиск; для загрузки требуется --download.
-Зависимости: python -m pip install requests beautifulsoup4
+"""Browser-based photo collector for awstroy.ru, series 1.450.3-7.94.
+Requires: pip install playwright; playwright install chromium
 """
 from __future__ import annotations
-
-import argparse
-import csv
-import re
-import sys
-import time
+import argparse, csv, hashlib, json, re, sys, time
 from pathlib import Path
 from urllib.parse import urljoin, urlparse, urldefrag
 from urllib.robotparser import RobotFileParser
-
-import requests
-from bs4 import BeautifulSoup
+from playwright.sync_api import sync_playwright, TimeoutError as PlaywrightTimeoutError
 
 CATEGORY_URL = "https://awstroy.ru/category/lestnitsy-i-ograzhdeniya/"
 DOMAIN = "awstroy.ru"
-SERIES_TEXT = "1.450.3-7.94"
-SERIES_SLUG = "1-450-3-7-94"
+SERIES = ("1.450.3-7.94", "1-450-3-7-94")
 FAMILIES = ("LGF", "LGR", "LGV", "LHF", "LHR", "LHV")
-FAMILY_RE = re.compile(r"\b(" + "|".join(FAMILIES) + r")\b", re.I)
-IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp", ".avif"}
-HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; SeriesPhotoCollector/1.0; +https://stremyanki-dlya-kolodcev.ru/)"}
+FAMILY_RE = re.compile(r"(?<![A-Z])(" + "|".join(FAMILIES) + r")(?![A-Z])", re.I)
+IMAGE_RE = re.compile(r"\.(?:jpe?g|png|webp|avif|gif)(?:$|[?#])", re.I)
 
+def clean(url):
+    return urldefrag(url)[0].rstrip("/")
 
-def clean_url(url: str) -> str:
-    url, _ = urldefrag(url)
-    return url.rstrip("/")
-
-
-def same_site(url: str) -> bool:
-    host = (urlparse(url).hostname or "").lower()
+def same_site(url):
+    host=(urlparse(url).hostname or "").lower()
     return host == DOMAIN or host.endswith("." + DOMAIN)
 
+def family_of(text):
+    m=FAMILY_RE.search(text.upper())
+    return m.group(1).upper() if m else None
 
-def family_from_text(text: str) -> str | None:
-    match = FAMILY_RE.search(text.upper())
-    return match.group(1).upper() if match else None
+def robots_allowed(context):
+    response=context.request.get("https://awstroy.ru/robots.txt", timeout=30000)
+    if not response.ok:
+        raise RuntimeError(f"robots.txt returned HTTP {response.status}")
+    parser=RobotFileParser()
+    parser.parse(response.text().splitlines())
+    ua="Mozilla/5.0 SeriesPhotoCollector/2.0"
+    if not parser.can_fetch(ua, CATEGORY_URL):
+        raise RuntimeError("robots.txt disallows category crawling")
+    return True
 
-
-def make_session() -> requests.Session:
-    session = requests.Session()
-    session.headers.update(HEADERS)
-    return session
-
-
-def check_robots(session: requests.Session) -> bool:
-    parser = RobotFileParser()
-    try:
-        response = session.get("https://awstroy.ru/robots.txt", timeout=20)
-        response.raise_for_status()
-        parser.parse(response.text.splitlines())
-        return parser.can_fetch(HEADERS["User-Agent"], CATEGORY_URL)
-    except requests.RequestException as exc:
-        print(f"[СТОП] Не удалось проверить robots.txt: {exc}")
-        return False
-
-
-def get_soup(session: requests.Session, url: str) -> BeautifulSoup:
-    response = session.get(url, timeout=30)
-    response.raise_for_status()
-    response.encoding = response.apparent_encoding or response.encoding
-    return BeautifulSoup(response.text, "html.parser")
-
-
-def discover_products(session: requests.Session, delay: float, limit: int | None):
-    queue = [CATEGORY_URL]
-    visited: set[str] = set()
-    products: dict[str, dict[str, str]] = {}
-
+def product_links(page, limit):
+    queue=[CATEGORY_URL]; visited=set(); found={}
     while queue:
-        page_url = clean_url(queue.pop(0))
-        if page_url in visited:
-            continue
-        visited.add(page_url)
-        print(f"[КАТЕГОРИЯ] {page_url}")
-        soup = get_soup(session, page_url)
+        url=clean(queue.pop(0))
+        if url in visited: continue
+        visited.add(url)
+        print("[CATEGORY]",url,flush=True)
+        page.goto(url,wait_until="domcontentloaded",timeout=90000)
+        page.wait_for_timeout(1200)
+        data=page.locator("body").evaluate("""body => {
+          const links=[...body.querySelectorAll('a[href*="/product/"]')].map(a=>{
+            const im=a.querySelector('img');
+            return {url:a.href,text:[a.innerText,a.title,im?.alt].filter(Boolean).join(' ')};
+          });
+          const next=[...document.querySelectorAll('a.next.page-numbers[href],a[rel~="next"][href],.woocommerce-pagination a[href]')].map(a=>a.href);
+          return {links,next};
+        }""")
+        for item in data["links"]:
+            href=clean(item["url"])
+            if not same_site(href): continue
+            # Product slug often contains series; product page is checked again later.
+            family=family_of(item["text"]+" "+href)
+            if family and (any(s in item["text"] for s in SERIES) or any(s in href.lower() for s in SERIES) or "lestnica-" in href):
+                found.setdefault(href,{"url":href,"label":item["text"],"family":family})
+        for nxt in data["next"]:
+            nxt=clean(nxt)
+            if same_site(nxt) and "/category/" in nxt and nxt not in visited and nxt not in queue:
+                queue.append(nxt)
+        if limit and len(found)>=limit: break
+        time.sleep(1)
+    return list(found.values())[:limit] if limit else list(found.values())
 
-        for anchor in soup.select('a[href*="/product/"]'):
-            href = clean_url(urljoin(page_url, anchor.get("href", "")))
-            if not same_site(href):
-                continue
-            image = anchor.find("img")
-            label = " ".join(filter(None, [
-                anchor.get_text(" ", strip=True),
-                anchor.get("title", ""),
-                image.get("alt", "") if image else "",
-            ]))
-            series_match = SERIES_TEXT in label or SERIES_SLUG in href.lower()
-            family = family_from_text(label + " " + href)
-            if series_match and family:
-                products.setdefault(href, {
-                    "url": href,
-                    "label": label.strip() or href.rsplit("/", 1)[-1],
-                    "family": family,
-                })
-
-        next_links = soup.select(
-            'a.next.page-numbers[href], a[rel~="next"][href], .woocommerce-pagination a[href]'
-        )
-        for link in next_links:
-            href = clean_url(urljoin(page_url, link.get("href", "")))
-            if same_site(href) and "/category/" in href and href not in visited and href not in queue:
-                queue.append(href)
-
-        if limit and len(products) >= limit:
-            break
-        time.sleep(delay)
-
-    return list(products.values())[:limit]
-
-
-def largest_srcset(srcset: str) -> str | None:
-    choices = []
-    for item in srcset.split(","):
-        parts = item.strip().split()
-        if not parts:
-            continue
-        match = re.search(r"(\d+)(?:w|x)", parts[1]) if len(parts) > 1 else None
-        choices.append((int(match.group(1)) if match else 0, parts[0]))
-    return max(choices, default=(0, None))[1]
-
-
-def extract_product_images(soup: BeautifulSoup, page_url: str):
-    gallery = soup.select_one(
-        ".woocommerce-product-gallery, .product-gallery, .woocommerce-product-gallery__wrapper"
-    ) or soup
-    elements = []
-    for selector in (
-        ".woocommerce-product-gallery__image a",
-        ".woocommerce-product-gallery__image img",
-        "a[data-large_image]",
-        "img[data-large_image]",
-    ):
-        elements.extend(gallery.select(selector))
-
-    found = {}
-    for element in elements:
-        image = element if element.name == "img" else element.find("img")
-        candidates = [
-            element.get("data-large_image"), element.get("href"), element.get("data-src"),
-            image.get("data-large_image") if image else None,
-            image.get("data-src") if image else None,
-            largest_srcset(image.get("srcset", "")) if image else None,
-            image.get("src") if image else None,
-        ]
-        for raw in candidates:
-            if not raw:
-                continue
-            image_url = urljoin(page_url, raw.strip())
-            path = urlparse(image_url).path.lower()
-            if not same_site(image_url) or Path(path).suffix not in IMAGE_EXTENSIONS:
-                continue
-            if any(word in path for word in ("logo", "icon", "banner", "placeholder")):
-                continue
-            found.setdefault(image_url, {
-                "url": image_url,
-                "alt": image.get("alt", "") if image else "",
-            })
-            break
-    return list(found.values())
-
-
-def safe_name(value: str) -> str:
-    value = re.sub(r"[^a-zA-Z0-9._-]+", "-", value).strip("-._")
-    return value[:100] or "product"
-
-
-def extension_for(url: str, content_type: str) -> str:
-    suffix = Path(urlparse(url).path).suffix.lower()
-    if suffix in IMAGE_EXTENSIONS:
-        return ".jpg" if suffix == ".jpeg" else suffix
-    return {
-        "image/jpeg": ".jpg", "image/png": ".png",
-        "image/webp": ".webp", "image/avif": ".avif",
-    }.get(content_type.split(";")[0].lower(), ".jpg")
-
-
-def download_image(session: requests.Session, image_url: str, destination: Path):
-    response = session.get(image_url, timeout=45, stream=True)
-    response.raise_for_status()
-    content_type = response.headers.get("Content-Type", "").lower()
-    if not content_type.startswith("image/"):
-        return False, f"пропуск: Content-Type={content_type or 'не указан'}"
-    destination = destination.with_suffix(extension_for(image_url, content_type))
-    destination.parent.mkdir(parents=True, exist_ok=True)
-    if destination.exists() and destination.stat().st_size > 0:
-        return True, f"уже есть: {destination}"
-    total = 0
-    with destination.open("wb") as output:
-        for chunk in response.iter_content(chunk_size=65536):
-            if chunk:
-                output.write(chunk)
-                total += len(chunk)
-    if total < 2000:
-        destination.unlink(missing_ok=True)
-        return False, f"слишком маленький файл ({total} байт)"
-    return True, f"сохранено: {destination} ({total:,} байт)"
-
-
-def main() -> int:
-    parser = argparse.ArgumentParser(description="Скачать фото шести групп лестниц серии 1.450.3-7.94")
-    parser.add_argument("--download", action="store_true", help="действительно скачивать файлы")
-    parser.add_argument("--output", default="awstroy-photos", help="папка результата")
-    parser.add_argument("--delay", type=float, default=1.2, help="пауза между запросами")
-    parser.add_argument("--limit", type=int, default=None, help="ограничить число товаров для теста")
-    args = parser.parse_args()
-
-    session = make_session()
-    if not check_robots(session):
-        print("[СТОП] robots.txt не разрешает обход категории или его не удалось проверить.")
-        return 2
-
-    products = discover_products(session, max(args.delay, 0.5), args.limit)
-    if not products:
-        print("[РЕЗУЛЬТАТ] Товары серии не найдены; возможно, изменилась разметка сайта.")
-        return 1
-
-    print(f"\nНайдено товаров серии: {len(products)}")
-    output_dir = Path(args.output)
-    rows = []
-    downloaded = 0
-
-    for number, product in enumerate(products, start=1):
-        print(f"\n[{number}/{len(products)}] {product['family']} — {product['label']}")
-        time.sleep(max(args.delay, 0.5))
+def extract_images(page, product_url):
+    # Scroll to trigger lazy-loaded WooCommerce gallery and other deferred images.
+    page.evaluate("""async () => {
+      const pause=ms=>new Promise(r=>setTimeout(r,ms));
+      let last=0;
+      for(let i=0;i<10;i++){
+        window.scrollTo(0,document.body.scrollHeight);
+        await pause(350);
+        const h=document.body.scrollHeight;
+        if(h===last) break;
+        last=h;
+      }
+      window.scrollTo(0,0);
+    }""")
+    page.wait_for_timeout(700)
+    candidates=page.evaluate("""() => {
+      const out=[];
+      const add=(url,source,alt='')=>{
+        if(!url) return;
+        try { const u=new URL(url,location.href); if(!['http:','https:'].includes(u.protocol))return;
+          out.push({url:u.href,source,alt}); } catch {}
+      };
+      for(const root of document.querySelectorAll('.woocommerce-product-gallery,.woocommerce-product-gallery__wrapper,.product-gallery,[class*="gallery"]')){
+        for(const a of root.querySelectorAll('a[href]')){
+          add(a.href,'gallery-link',a.querySelector('img')?.alt||'');
+          add(a.dataset.large_image,'data-large-image');
+        }
+        for(const img of root.querySelectorAll('img')){
+          add(img.dataset.large_image,'img-large',img.alt);
+          add(img.dataset.src,'img-data-src',img.alt);
+          add(img.dataset.original,'img-original',img.alt);
+          add(img.currentSrc,'img-current',img.alt);
+          add(img.src,'img-src',img.alt);
+          if(img.srcset) for(const entry of img.srcset.split(',')) add(entry.trim().split(/\\s+/)[0],'srcset',img.alt);
+      }}
+      for(const script of document.querySelectorAll('script[type="application/ld+json"]')){
+        try { const walk=x=>{if(!x)return;if(Array.isArray(x))return x.forEach(walk);if(typeof x==='object'){if(x.image){const a=Array.isArray(x.image)?x.image:[x.image];a.forEach(v=>add(typeof v==='string'?v:v.url,'jsonld'));}Object.values(x).forEach(walk);}};walk(JSON.parse(script.textContent)); } catch {}
+      }
+      return out;
+    }""")
+    # Prefer full-size URLs and discard obvious thumbnails; verify natural dimensions in Chromium.
+    urls=[]
+    for item in candidates:
+        u=item["url"]
+        if not same_site(u) or not IMAGE_RE.search(u): continue
+        path=urlparse(u).path.lower()
+        if any(x in path for x in ("logo","icon","banner","placeholder","/thumb/")): continue
+        # WordPress generated sizes often append -300x300, -768x...; avoid them when full image exists.
+        if re.search(r"-\\d{2,4}x\\d{2,4}(?=\\.)",path): continue
+        if u not in [x["url"] for x in urls]: urls.append(item)
+    verified=[]
+    for item in urls:
         try:
-            soup = get_soup(session, product["url"])
-            heading = soup.select_one("h1.product_title, h1")
-            title = heading.get_text(" ", strip=True) if heading else product["label"]
-            images = extract_product_images(soup, product["url"])
-            if not images:
-                print("  [НЕТ ФОТО] Галерея не распознана.")
-                continue
+            dims=page.evaluate("""url=>new Promise(resolve=>{
+              const im=new Image(),t=setTimeout(()=>resolve({w:0,h:0}),10000);
+              im.onload=()=>{clearTimeout(t);resolve({w:im.naturalWidth,h:im.naturalHeight})};
+              im.onerror=()=>{clearTimeout(t);resolve({w:0,h:0})}; im.src=url;
+            })""",item["url"])
+            if dims["w"]>=500 and dims["h"]>=300:
+                item.update(width=dims["w"],height=dims["h"]); verified.append(item)
+        except Exception: pass
+    return verified
 
-            slug = safe_name(urlparse(product["url"]).path.strip("/").split("/")[-1])
-            for image_number, image in enumerate(images, start=1):
-                filename = f"{slug}-{image_number:02d}"
-                destination = output_dir / product["family"] / filename
-                saved_path = ""
-                status = "найдено (предварительный просмотр)"
-                if args.download:
+def save_image(context, item, destination, referer):
+    last=None
+    for attempt in range(1,4):
+        try:
+            response=context.request.get(item["url"],headers={"Referer":referer},timeout=60000)
+            if not response.ok: raise RuntimeError(f"HTTP {response.status}")
+            body=response.body(); ctype=response.headers.get("content-type","").lower()
+            if not ctype.startswith("image/"): raise RuntimeError("not image: "+ctype)
+            if len(body)<5000: raise RuntimeError(f"too small: {len(body)} bytes")
+            sig=body[:16]
+            ext=(".jpg" if sig.startswith(b"\\xff\\xd8\\xff") else ".png" if sig.startswith(b"\\x89PNG") else
+                 ".webp" if sig[8:12]==b"WEBP" else ".gif" if sig.startswith((b"GIF87a",b"GIF89a")) else
+                 ".avif" if b"ftypavif" in body[:32] else Path(urlparse(item["url"]).path).suffix.lower())
+            if ext not in (".jpg",".jpeg",".png",".webp",".gif",".avif"): raise RuntimeError("unknown image format")
+            digest=hashlib.sha256(body).hexdigest()[:12]
+            path=destination.with_name(destination.stem+"-"+digest+ext)
+            path.parent.mkdir(parents=True,exist_ok=True)
+            if not path.exists(): path.write_bytes(body)
+            return str(path),len(body),"saved"
+        except Exception as e:
+            last=e; time.sleep(attempt)
+    raise RuntimeError(str(last))
+
+def main():
+    ap=argparse.ArgumentParser()
+    ap.add_argument("--output",default="awstroy-photos")
+    ap.add_argument("--limit",type=int,default=0,help="test only first N products")
+    ap.add_argument("--delay",type=float,default=1.0)
+    args=ap.parse_args()
+    out=Path(args.output); out.mkdir(parents=True,exist_ok=True)
+    rows=[]; total=0; failed=[]
+    with sync_playwright() as p:
+        browser=p.chromium.launch(headless=True)
+        context=browser.new_context(viewport={"width":1440,"height":1000},user_agent="Mozilla/5.0 SeriesPhotoCollector/2.0")
+        page=context.new_page(); page.set_default_timeout(15000)
+        robots_allowed(context)
+        products=product_links(page,args.limit)
+        print(f"Discovered product pages: {len(products)}",flush=True)
+        for i,product in enumerate(products,1):
+            try:
+                page.goto(product["url"],wait_until="domcontentloaded",timeout=90000)
+                page.wait_for_timeout(1400)
+                title=page.locator("h1.product_title,h1").first.inner_text(timeout=5000)
+                body_text=page.locator("body").inner_text(timeout=5000)
+                family=family_of(title+" "+product["url"]+" "+body_text[:4000]) or product["family"]
+                if not any(s in body_text for s in SERIES) and not any(s in product["url"].lower() for s in SERIES):
+                    print("[SKIP non-series]",title,flush=True); continue
+                images=extract_images(page,product["url"])
+                print(f"[{i}/{len(products)}] {family} | {title} | originals: {len(images)}",flush=True)
+                slug=re.sub(r"[^a-zA-Z0-9_-]+","-",urlparse(product["url"]).path.strip("/").split("/")[-1])[:90]
+                for n,item in enumerate(images,1):
                     try:
-                        ok, status = download_image(session, image["url"], destination)
-                        if ok:
-                            saved_path = str(destination)
-                            downloaded += 1
-                    except requests.RequestException as exc:
-                        status = f"ошибка загрузки: {exc}"
-                print(f"  - {status}")
-                rows.append({
-                    "family": product["family"], "product": title,
-                    "product_url": product["url"], "image_url": image["url"],
-                    "alt": image["alt"], "saved_file": saved_path, "status": status,
-                })
-        except requests.RequestException as exc:
-            print(f"  [ОШИБКА СТРАНИЦЫ] {exc}")
-
-    output_dir.mkdir(parents=True, exist_ok=True)
-    manifest = output_dir / "manifest.csv"
-    with manifest.open("w", newline="", encoding="utf-8-sig") as file:
-        writer = csv.DictWriter(file, fieldnames=[
-            "family", "product", "product_url", "image_url", "alt", "saved_file", "status"
-        ])
-        writer.writeheader()
-        writer.writerows(rows)
-
-    (output_dir / "SOURCE.txt").write_text(
-        "Источник фотографий: АЛЬФАВОДОСТРОЙ\n"
-        "https://awstroy.ru/category/lestnitsy-i-ograzhdeniya/\n\n"
-        "Фотографии собраны со страниц товаров серии 1.450.3-7.94.\n"
-        "При использовании материалов указывать прямую ссылку на страницу "
-        "соответствующего товара на awstroy.ru.\n"
-        "Разрешение на использование фотографий подтверждено пользователем. "
-        "Ссылки на исходные страницы сохранены в manifest.csv.\n",
-        encoding="utf-8",
-    )
-    print("\n--- ИТОГО ---")
-    print(f"Товаров обработано: {len(products)}")
-    print(f"Фотографий в отчёте: {len(rows)}")
-    print(f"Скачано/уже имелось: {downloaded}")
-    print(f"Отчёт: {manifest}")
-    if not args.download:
-        print("Для загрузки файлов повторите запуск с --download.")
+                        saved,size,status=save_image(context,item,out/family/f"{slug}-{n:02d}",product["url"])
+                        total+=1
+                    except Exception as e:
+                        saved="";size=0;status="ERROR: "+str(e)
+                        failed.append({"product":product["url"],"image":item["url"],"error":str(e)})
+                    rows.append({"family":family,"product":title,"product_url":product["url"],"image_url":item["url"],
+                                 "width":item["width"],"height":item["height"],"bytes":size,"saved_file":saved,"status":status})
+                time.sleep(max(args.delay,0.5))
+            except Exception as e:
+                failed.append({"product":product["url"],"error":str(e)})
+                print("[PRODUCT ERROR]",product["url"],str(e),flush=True)
+        browser.close()
+    with (out/"manifest.csv").open("w",newline="",encoding="utf-8-sig") as f:
+        w=csv.DictWriter(f,fieldnames=["family","product","product_url","image_url","width","height","bytes","saved_file","status"])
+        w.writeheader();w.writerows(rows)
+    (out/"SOURCE.txt").write_text("Источник: АЛЬФАВОДОСТРОЙ https://awstroy.ru/category/lestnitsy-i-ograzhdeniya/\nФотографии товарных страниц серии 1.450.3-7.94. При использовании указывать ссылку на соответствующую страницу товара awstroy.ru.\n",encoding="utf-8")
+    (out/"errors.json").write_text(json.dumps(failed,ensure_ascii=False,indent=2),encoding="utf-8")
+    print(f"COMPLETE products={len(products)} images={len(rows)} downloaded={total} errors={len(failed)} output={out}",flush=True)
     return 0
-
-
-if __name__ == "__main__":
-    try:
-        raise SystemExit(main())
-    except KeyboardInterrupt:
-        print("\nОстановлено пользователем.", file=sys.stderr)
-        raise SystemExit(130)
+if __name__=="__main__":
+    try: raise SystemExit(main())
+    except KeyboardInterrupt: raise SystemExit(130)
