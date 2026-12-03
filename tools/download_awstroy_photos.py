@@ -118,7 +118,7 @@ def extract_images(page, product_url):
         path=urlparse(u).path.lower()
         if any(x in path for x in ("logo","icon","banner","placeholder","/thumb/")): continue
         # WordPress generated sizes often append -300x300, -768x...; avoid them when full image exists.
-        if re.search(r"-\\d{2,4}x\\d{2,4}(?=\\.)",path): continue
+        if re.search(r"-\d{2,4}x\d{2,4}(?=\.)",path): continue
         if u not in [x["url"] for x in urls]: urls.append(item)
     verified=[]
     for item in urls:
@@ -143,7 +143,7 @@ def save_image(context, item, destination, referer):
             if not ctype.startswith("image/"): raise RuntimeError("not image: "+ctype)
             if len(body)<5000: raise RuntimeError(f"too small: {len(body)} bytes")
             sig=body[:16]
-            ext=(".jpg" if sig.startswith(b"\\xff\\xd8\\xff") else ".png" if sig.startswith(b"\\x89PNG") else
+            ext=(".jpg" if sig.startswith(b"\xff\xd8\xff") else ".png" if sig.startswith(b"\x89PNG") else
                  ".webp" if sig[8:12]==b"WEBP" else ".gif" if sig.startswith((b"GIF87a",b"GIF89a")) else
                  ".avif" if b"ftypavif" in body[:32] else Path(urlparse(item["url"]).path).suffix.lower())
             if ext not in (".jpg",".jpeg",".png",".webp",".gif",".avif"): raise RuntimeError("unknown image format")
