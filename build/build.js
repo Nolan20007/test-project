@@ -140,6 +140,8 @@ const PAGES = [
 
   { html: 'ssg1.html', tables: [{ id: 'nomenclature-container', csv: 'data/ssg1-products.csv' }] },
   { html: 'lestnitsy-lgv-seriya-1-450-3-7-94.html', tables: [{ id: 'nomenclature-container', csv: 'data/lgv-products.csv', hidePrimaryDimension: true, extraDimensions: [{ field: 'height', label: 'Высота, см', divisor: 10 }, { field: 'width', label: 'Ширина, см' }], compactTable: true, hideAvailability: true, sortByAngle: true, cartLengthField: 'height', cartLengthDivisor: 10 }] },
+  { html: 'series/1-450-3-7-94/lestnicy-lgf.html', tables: [{ id: 'nomenclature-container', csv: 'data/lgf-products-seriya-1-450-3-7-94.csv', hidePrimaryDimension: true, extraDimensions: [{ field: 'angle', label: 'Угол наклона, °' }, { field: 'height', label: 'Высота, см', divisor: 10 }, { field: 'width', label: 'Габарит B, см' }], compactTable: true, hideAvailability: true, sortByAngle: true, rootRelativePaths: true }] },
+  { html: 'series/1-450-3-7-94/lestnicy-lgr.html', tables: [{ id: 'nomenclature-container', csv: 'data/lgr-products-seriya-1-450-3-7-94.csv', hidePrimaryDimension: true, extraDimensions: [{ field: 'angle', label: 'Угол наклона, °' }, { field: 'height', label: 'Высота, см', divisor: 10 }, { field: 'width', label: 'Габарит B, см' }], compactTable: true, hideAvailability: true, sortByAngle: true, rootRelativePaths: true }] },
   { html: 'ograzhdenie-osg-seriya-1-450-3-7-94.html', tables: [{ id: 'nomenclature-container', csv: 'data/osg-products.csv' }] },
   { html: 'ograzhdenie-oskh-seriya-1-450-3-7-94.html', tables: [{ id: 'nomenclature-container', csv: 'data/oskh-products.csv' }] },
   { html: 'nts-62-91-111a.html', tables: [{ id: 'nomenclature-nts-a', csv: 'data/nts-62-91-111a-products.csv' }] },
@@ -366,7 +368,8 @@ function buildTable(products, enableCollapse, dimensionHeaders, options = {}) {
     const id = esc(p.id), name = esc(p.name), length = esc(p.length), width = esc(p.width),
           cartLength = options.cartLengthField ? Number(p[options.cartLengthField]) / (Number(options.cartLengthDivisor) > 0 ? Number(options.cartLengthDivisor) : 1) : length,
           weight = esc(p.weight), unit = esc(p.unit),
-          img = esc(p.image || 'images/default-product.svg'),
+          imagePath = p.image || 'images/default-product.svg',
+          img = esc(options.rootRelativePaths && !imagePath.startsWith('/') ? '/' + imagePath : imagePath),
           price = parseFloat(p.price) || 0,
           anchor = safeAnchor(p.id);
     const imageHtml = img !== 'images/default-product.svg'
@@ -375,7 +378,7 @@ function buildTable(products, enableCollapse, dimensionHeaders, options = {}) {
 
     // Product detail URLs come only from the central registry.
     const registeredPath = getProductPathById(p.id);
-    const itemUrl = registeredPath ? registeredPath.slice(1) : '#';
+    const itemUrl = registeredPath ? (options.rootRelativePaths ? registeredPath : registeredPath.slice(1)) : '#';
 
     const hiddenStyle = (needCollapse && idx >= COLLAPSE_SHOW) ? ' style="display:none;" class="hidden-row"' : '';
 
