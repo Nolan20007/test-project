@@ -43,8 +43,8 @@ jobs:
           target.mkdir(parents=True, exist_ok=True)
 
           sources = {
-              "chertezh-lg-45-1.webp": "lestnica-lgf-45-6-7-seriya-1-450-3-7-94-06-b5c1fa36ea82.jpg",
-              "chertezh-lg-60-1.webp": "lestnica-lgf-60-6-7-seriya-1-450-3-7-94-06-929b87f3b882.jpg",
+              "chertezh-lgf-45-awstroy.webp": "lestnica-lgf-45-6-7-seriya-1-450-3-7-94-06-b5c1fa36ea82.jpg",
+              "chertezh-lgf-60-awstroy.webp": "lestnica-lgf-60-6-7-seriya-1-450-3-7-94-06-929b87f3b882.jpg",
           }
 
           for full_name, source_name in sources.items():
@@ -55,18 +55,33 @@ jobs:
               image.save(target / full_name, "WEBP", quality=88, method=6)
               thumb = image.copy()
               thumb.thumbnail((360, 360), Image.Resampling.LANCZOS)
-              thumb_name = full_name.replace("-1.webp", "-mini.webp")
+              thumb_name = full_name.replace("-awstroy.webp", "-mini-awstroy.webp")
               thumb.save(target / thumb_name, "WEBP", quality=82, method=6)
               print(f"{source_name}: {image.width}x{image.height} -> {full_name}")
               print(f"thumbnail -> {thumb_name}")
+
+          page = Path("series/1-450-3-7-94/lestnicy-lgf.html")
+          html = page.read_text(encoding="utf-8")
+          replacements = {
+              "chertezh-lg-45-1.webp": "chertezh-lgf-45-awstroy.webp",
+              "chertezh-lg-60-1.webp": "chertezh-lgf-60-awstroy.webp",
+              "chertezh-lg-45-mini.webp": "chertezh-lgf-45-mini-awstroy.webp",
+              "chertezh-lg-60-mini.webp": "chertezh-lgf-60-mini-awstroy.webp",
+          }
+          for old, new in replacements.items():
+              if old not in html:
+                  raise SystemExit(f"Ссылка {old} не найдена в HTML ЛГФ")
+              html = html.replace(old, new)
+          page.write_text(html, encoding="utf-8")
+          print("Updated only LGF HTML image references; shared LG/LGR assets remain unchanged.")
           PY
 
       - name: Commit only the four LGF drawing files
         run: |
-          git switch -c lgf-awstroy-original-drawings
+          git switch -c lgf-awstroy-drawings-isolated
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add images/series-1-450-3-7-94/chertezh-lg-45-1.webp images/series-1-450-3-7-94/chertezh-lg-45-mini.webp images/series-1-450-3-7-94/chertezh-lg-60-1.webp images/series-1-450-3-7-94/chertezh-lg-60-mini.webp
+          git add images/series-1-450-3-7-94/chertezh-lgf-45-awstroy.webp images/series-1-450-3-7-94/chertezh-lgf-45-mini-awstroy.webp images/series-1-450-3-7-94/chertezh-lgf-60-awstroy.webp images/series-1-450-3-7-94/chertezh-lgf-60-mini-awstroy.webp series/1-450-3-7-94/lestnicy-lgf.html
           git diff --cached --stat
-          git commit -m "Replace LGF drawings with original AWStroy diagrams"
+          git commit -m "Use isolated original AWStroy drawings on LGF only"
           git push origin lgf-awstroy-original-drawings
