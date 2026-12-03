@@ -643,6 +643,57 @@
 @media(min-width:768px) and (max-width:1023px){.series-grid,.series-product-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:767px){.series-catalog-page .content-area.container{width:calc(100% - 28px)}.series-releases{grid-template-columns:1fr;gap:10px}.series-release{padding:15px}.series-grid,.series-product-grid{grid-template-columns:1fr;gap:14px}.series-card-body{padding:15px}.series-card-art{aspect-ratio:16/9}.series-intro,.series-category-intro{margin-bottom:22px}}
 
+
+/* Номенклатурная таблица серии: единый вид с каталогом ЛГВ. */
+        .nomenclature-table { width:100%; border-collapse:collapse; margin-top:20px; font-size:14px; }
+        .nomenclature-table th, .nomenclature-table td { border:1px solid #eef2f6; padding:8px; text-align:center; vertical-align:middle; }
+        .nomenclature-table th { background-color:var(--primary-color); color:#fff; font-weight:500; }
+        .nomenclature-table tr:nth-child(even) { background-color:#f9f9f9; }
+        .nomenclature-table td:nth-child(2) { font-weight:500; color:var(--primary-color); }
+        .nomenclature-table td:nth-child(7) { font-weight:600; color:var(--primary-color); white-space:nowrap; }
+        #nomenclature-container { display:block; width:100%; max-width:100%; min-width:0; overflow-x:auto; overflow-y:hidden; box-sizing:border-box; -webkit-overflow-scrolling:touch; }
+        .nomenclature-table.nomenclature-table--compact { display:table; width:100%; min-width:1120px; max-width:none; margin:20px 0 0; table-layout:auto; }
+        .nomenclature-table.nomenclature-table--compact th, .nomenclature-table.nomenclature-table--compact td { white-space:nowrap; }
+        .nomenclature-table.nomenclature-table--compact th:nth-child(2), .nomenclature-table.nomenclature-table--compact td:nth-child(2) { min-width:270px; white-space:normal; }
+        .nomenclature-table.nomenclature-table--compact th:first-child, .nomenclature-table.nomenclature-table--compact td:first-child { min-width:68px; }
+        .nomenclature-table.nomenclature-table--compact td:nth-child(7) { font-weight:600; color:var(--primary-color); }
+        .nomenclature-table.nomenclature-table--compact td:nth-child(8) { font-weight:400; color:inherit; }
+        .angle-filter { display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin:0 0 14px; }
+        .angle-filter__label { color:var(--dark-color); font-size:14px; font-weight:500; margin-right:4px; }
+        .angle-filter__button { border:1px solid #d5e0e9; background:#fff; color:var(--dark-color); padding:8px 18px; border-radius:999px; cursor:pointer; font:inherit; font-size:14px; transition:background-color .2s, color .2s, border-color .2s; }
+        .angle-filter__button:hover:not(.active) { background:#eef2f6; }
+        .angle-filter__button.active { background:var(--primary-color); color:#fff; border-color:var(--primary-color); }
+        @media (max-width:900px) { .nomenclature-table { font-size:12px; } .nomenclature-table.nomenclature-table--compact { display:table; width:100%; min-width:1120px; } .nomenclature-table th, .nomenclature-table td { padding:6px 4px; font-size:11px; } }
+        @media (max-width:640px) { .angle-filter { gap:6px; } .angle-filter__button { padding:8px 14px; } }
+
+    
+        /* Общий информационный блок каталога лестниц серии 1.450.3-7.94 */
+        .ladder-overview { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(280px,.85fr); gap:24px; margin:0 0 32px; align-items:start; }
+        .ladder-overview__panel { background:#fff; border:1px solid #eef2f6; border-radius:var(--inputs-buttons-border-radius); padding:26px; }
+        .ladder-overview__panel h2 { margin:0 0 16px; color:var(--dark-color); font-size:1.45em; line-height:1.3; }
+        .ladder-overview__panel p { color:#555; line-height:1.65; margin:0 0 12px; }
+        .ladder-overview__panel p:last-child { margin-bottom:0; }
+        .ladder-overview__list { list-style:none; margin:0; padding:0; }
+        .ladder-overview__list li { display:flex; gap:10px; padding:9px 0; border-bottom:1px solid #eef2f6; color:#555; line-height:1.45; }
+        .ladder-overview__list li:last-child { border-bottom:0; }
+        .ladder-overview__list strong { flex:0 0 42%; color:var(--dark-color); font-weight:600; }
+        .ladder-marking { margin:0 0 28px; padding:22px 26px; background:var(--light-color); border-radius:var(--inputs-buttons-border-radius); }
+        .ladder-marking h2 { margin:0 0 10px; font-size:1.35em; color:var(--dark-color); }
+        .ladder-marking p { margin:0; color:#555; line-height:1.65; }
+        @media(max-width:760px) {
+          .ladder-overview { grid-template-columns:1fr; gap:14px; }
+          .ladder-overview__panel { padding:20px; }
+          .ladder-overview__list li { display:block; }
+          .ladder-overview__list strong { display:block; margin-bottom:3px; }
+          .ladder-marking { padding:20px; }
+        }
+
+        .ladder-drawing-previews { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin:14px 0 18px; }
+        .ladder-drawing-previews figure { margin:0; min-width:0; background:#f7f9fb; border:1px solid #e8edf2; border-radius:12px; padding:8px; }
+        .ladder-drawing-previews img { display:block; width:100%; height:180px; object-fit:contain; }
+        .ladder-drawing-previews figcaption { margin-top:6px; text-align:center; font-size:13px; font-weight:600; color:var(--dark-color); }
+        @media(max-width:760px) { .ladder-drawing-previews img { height:145px; } }
+
 </style>
     <script defer src="js/analytics.js"></script>
     
@@ -668,7 +719,7 @@
 
 <header class="header">
     <div class="container">
-        <h1>Лестницы ЛГ и ЛХ</h1>
+        <h1>Лестницы ЛХР серии 1.450.3-7.94</h1>
         <p>Лестницы, площадки, стремянки и ограждения для производственных зданий</p>
     </div>
 </header>
@@ -717,27 +768,44 @@
 
 <div class="content-area container">
 
-    <section id="catalog" class="catalog"><div class="series-category-intro"><h2>Лестницы ЛХР</h2><p>Наклонные стальные лестницы холодногнутых профилей. Исполнения с углом наклона 45° и 60°.</p><p style="margin-top:10px"><strong>Выпуск:</strong> 1 — холодногнутые профили</p><p style="margin-top:6px"><strong>Серия:</strong> 1.450.3-7.94</p></div><h2 class="series-section-title">Все типоразмеры — 21 исполнение</h2><div class="series-product-grid"><article class="series-product-card"><div class="series-card-art"><svg viewBox="0 0 640 420" role="img" aria-label="Техническая схема лестницы"><use href="/images/series-1-450-3-7-94/catalog-icons.svg#ladder"></use></svg></div><div class="series-card-body"><h3>Лестница ЛХР 45-6.7 — серия 1.450.3-7.94</h3><a class="series-product-action" href="/products/lestnicy-lxr-seriya-1-450-3-7-94/lestnica-lxr-45-6-7.html">Открыть изделие</a></div></article>
-<article class="series-product-card"><div class="series-card-art"><svg viewBox="0 0 640 420" role="img" aria-label="Техническая схема лестницы"><use href="/images/series-1-450-3-7-94/catalog-icons.svg#ladder"></use></svg></div><div class="series-card-body"><h3>Лестница ЛХР 45-6.9 — серия 1.450.3-7.94</h3><a class="series-product-action" href="/products/lestnicy-lxr-seriya-1-450-3-7-94/lestnica-lxr-45-6-9.html">Открыть изделие</a></div></article>
-<article class="series-product-card"><div class="series-card-art"><svg viewBox="0 0 640 420" role="img" aria-label="Техническая схема лестницы"><use href="/images/series-1-450-3-7-94/catalog-icons.svg#ladder"></use></svg></div><div class="series-card-body"><h3>Лестница ЛХР 45-12.7 — серия 1.450.3-7.94</h3><a class="series-product-action" href="/products/lestnicy-lxr-seriya-1-450-3-7-94/lestnica-lxr-45-12-7.html">Открыть изделие</a></div></article>
-<article class="series-product-card"><div class="series-card-art"><svg viewBox="0 0 640 420" role="img" aria-label="Техническая схема лестницы"><use href="/images/series-1-450-3-7-94/catalog-icons.svg#ladder"></use></svg></div><div class="series-card-body"><h3>Лестница ЛХР 45-12.9 — серия 1.450.3-7.94</h3><a class="series-product-action" href="/products/lestnicy-lxr-seriya-1-450-3-7-94/lestnica-lxr-45-12-9.html">Открыть изделие</a></div></article>
-<article class="series-product-card"><div class="series-card-art"><svg viewBox="0 0 640 420" role="img" aria-label="Техническая схема лестницы"><use href="/images/series-1-450-3-7-94/catalog-icons.svg#ladder"></use></svg></div><div class="series-card-body"><h3>Лестница ЛХР 45-18.7 — серия 1.450.3-7.94</h3><a class="series-product-action" href="/products/lestnicy-lxr-seriya-1-450-3-7-94/lestnica-lxr-45-18-7.html">Открыть изделие</a></div></article>
-<article class="series-product-card"><div class="series-card-art"><svg viewBox="0 0 640 420" role="img" aria-label="Техническая схема лестницы"><use href="/images/series-1-450-3-7-94/catalog-icons.svg#ladder"></use></svg></div><div class="series-card-body"><h3>Лестница ЛХР 45-18.9 — серия 1.450.3-7.94</h3><a class="series-product-action" href="/products/lestnicy-lxr-seriya-1-450-3-7-94/lestnica-lxr-45-18-9.html">Открыть изделие</a></div></article>
-<article class="series-product-card"><div class="series-card-art"><svg viewBox="0 0 640 420" role="img" aria-label="Техническая схема лестницы"><use href="/images/series-1-450-3-7-94/catalog-icons.svg#ladder"></use></svg></div><div class="series-card-body"><h3>Лестница ЛХР 45-24.7 — серия 1.450.3-7.94</h3><a class="series-product-action" href="/products/lestnicy-lxr-seriya-1-450-3-7-94/lestnica-lxr-45-24-7.html">Открыть изделие</a></div></article>
-<article class="series-product-card"><div class="series-card-art"><svg viewBox="0 0 640 420" role="img" aria-label="Техническая схема лестницы"><use href="/images/series-1-450-3-7-94/catalog-icons.svg#ladder"></use></svg></div><div class="series-card-body"><h3>Лестница ЛХР 45-24.9 — серия 1.450.3-7.94</h3><a class="series-product-action" href="/products/lestnicy-lxr-seriya-1-450-3-7-94/lestnica-lxr-45-24-9.html">Открыть изделие</a></div></article>
-<article class="series-product-card"><div class="series-card-art"><svg viewBox="0 0 640 420" role="img" aria-label="Техническая схема лестницы"><use href="/images/series-1-450-3-7-94/catalog-icons.svg#ladder"></use></svg></div><div class="series-card-body"><h3>Лестница ЛХР 45-30.7 — серия 1.450.3-7.94</h3><a class="series-product-action" href="/products/lestnicy-lxr-seriya-1-450-3-7-94/lestnica-lxr-45-30-7.html">Открыть изделие</a></div></article>
-<article class="series-product-card"><div class="series-card-art"><svg viewBox="0 0 640 420" role="img" aria-label="Техническая схема лестницы"><use href="/images/series-1-450-3-7-94/catalog-icons.svg#ladder"></use></svg></div><div class="series-card-body"><h3>Лестница ЛХР 45-30.9 — серия 1.450.3-7.94</h3><a class="series-product-action" href="/products/lestnicy-lxr-seriya-1-450-3-7-94/lestnica-lxr-45-30-9.html">Открыть изделие</a></div></article>
-<article class="series-product-card"><div class="series-card-art"><svg viewBox="0 0 640 420" role="img" aria-label="Техническая схема лестницы"><use href="/images/series-1-450-3-7-94/catalog-icons.svg#ladder"></use></svg></div><div class="series-card-body"><h3>Лестница ЛХР 45-36.7 — серия 1.450.3-7.94</h3><a class="series-product-action" href="/products/lestnicy-lxr-seriya-1-450-3-7-94/lestnica-lxr-45-36-7.html">Открыть изделие</a></div></article>
-<article class="series-product-card"><div class="series-card-art"><svg viewBox="0 0 640 420" role="img" aria-label="Техническая схема лестницы"><use href="/images/series-1-450-3-7-94/catalog-icons.svg#ladder"></use></svg></div><div class="series-card-body"><h3>Лестница ЛХР 45-36.9 — серия 1.450.3-7.94</h3><a class="series-product-action" href="/products/lestnicy-lxr-seriya-1-450-3-7-94/lestnica-lxr-45-36-9.html">Открыть изделие</a></div></article>
-<article class="series-product-card"><div class="series-card-art"><svg viewBox="0 0 640 420" role="img" aria-label="Техническая схема лестницы"><use href="/images/series-1-450-3-7-94/catalog-icons.svg#ladder"></use></svg></div><div class="series-card-body"><h3>Лестница ЛХР 45-42.7 — серия 1.450.3-7.94</h3><a class="series-product-action" href="/products/lestnicy-lxr-seriya-1-450-3-7-94/lestnica-lxr-45-42-7.html">Открыть изделие</a></div></article>
-<article class="series-product-card"><div class="series-card-art"><svg viewBox="0 0 640 420" role="img" aria-label="Техническая схема лестницы"><use href="/images/series-1-450-3-7-94/catalog-icons.svg#ladder"></use></svg></div><div class="series-card-body"><h3>Лестница ЛХР 45-42.9 — серия 1.450.3-7.94</h3><a class="series-product-action" href="/products/lestnicy-lxr-seriya-1-450-3-7-94/lestnica-lxr-45-42-9.html">Открыть изделие</a></div></article>
-<article class="series-product-card"><div class="series-card-art"><svg viewBox="0 0 640 420" role="img" aria-label="Техническая схема лестницы"><use href="/images/series-1-450-3-7-94/catalog-icons.svg#ladder"></use></svg></div><div class="series-card-body"><h3>Лестница ЛХР 60-6.7 — серия 1.450.3-7.94</h3><a class="series-product-action" href="/products/lestnicy-lxr-seriya-1-450-3-7-94/lestnica-lxr-60-6-7.html">Открыть изделие</a></div></article>
-<article class="series-product-card"><div class="series-card-art"><svg viewBox="0 0 640 420" role="img" aria-label="Техническая схема лестницы"><use href="/images/series-1-450-3-7-94/catalog-icons.svg#ladder"></use></svg></div><div class="series-card-body"><h3>Лестница ЛХР 60-12.7 — серия 1.450.3-7.94</h3><a class="series-product-action" href="/products/lestnicy-lxr-seriya-1-450-3-7-94/lestnica-lxr-60-12-7.html">Открыть изделие</a></div></article>
-<article class="series-product-card"><div class="series-card-art"><svg viewBox="0 0 640 420" role="img" aria-label="Техническая схема лестницы"><use href="/images/series-1-450-3-7-94/catalog-icons.svg#ladder"></use></svg></div><div class="series-card-body"><h3>Лестница ЛХР 60-18.7 — серия 1.450.3-7.94</h3><a class="series-product-action" href="/products/lestnicy-lxr-seriya-1-450-3-7-94/lestnica-lxr-60-18-7.html">Открыть изделие</a></div></article>
-<article class="series-product-card"><div class="series-card-art"><svg viewBox="0 0 640 420" role="img" aria-label="Техническая схема лестницы"><use href="/images/series-1-450-3-7-94/catalog-icons.svg#ladder"></use></svg></div><div class="series-card-body"><h3>Лестница ЛХР 60-24.7 — серия 1.450.3-7.94</h3><a class="series-product-action" href="/products/lestnicy-lxr-seriya-1-450-3-7-94/lestnica-lxr-60-24-7.html">Открыть изделие</a></div></article>
-<article class="series-product-card"><div class="series-card-art"><svg viewBox="0 0 640 420" role="img" aria-label="Техническая схема лестницы"><use href="/images/series-1-450-3-7-94/catalog-icons.svg#ladder"></use></svg></div><div class="series-card-body"><h3>Лестница ЛХР 60-30.7 — серия 1.450.3-7.94</h3><a class="series-product-action" href="/products/lestnicy-lxr-seriya-1-450-3-7-94/lestnica-lxr-60-30-7.html">Открыть изделие</a></div></article>
-<article class="series-product-card"><div class="series-card-art"><svg viewBox="0 0 640 420" role="img" aria-label="Техническая схема лестницы"><use href="/images/series-1-450-3-7-94/catalog-icons.svg#ladder"></use></svg></div><div class="series-card-body"><h3>Лестница ЛХР 60-36.7 — серия 1.450.3-7.94</h3><a class="series-product-action" href="/products/lestnicy-lxr-seriya-1-450-3-7-94/lestnica-lxr-60-36-7.html">Открыть изделие</a></div></article>
-<article class="series-product-card"><div class="series-card-art"><svg viewBox="0 0 640 420" role="img" aria-label="Техническая схема лестницы"><use href="/images/series-1-450-3-7-94/catalog-icons.svg#ladder"></use></svg></div><div class="series-card-body"><h3>Лестница ЛХР 60-42.7 — серия 1.450.3-7.94</h3><a class="series-product-action" href="/products/lestnicy-lxr-seriya-1-450-3-7-94/lestnica-lxr-60-42-7.html">Открыть изделие</a></div></article></div><div class="series-note">Масса, высота и габариты каждой модели приведены в отдельной карточке по номенклатуре соответствующего выпуска. Цена уточняется по запросу.</div><p class="series-note"><a href="/series/1-450-3-7-94/lestnicy.html">← Ко всем типам лестниц</a> · <a href="/seriya-1-450-3-7-94.html">К каталогу серии</a></p></section>
+    <section class="ladder-overview" aria-label="Общая информация о лестницы лхр серии 1.450.3-7.94">
+  <div class="ladder-overview__panel">
+    <h2>Общая информация и назначение</h2>
+    <p><strong>Лестницы ЛХР серии 1.450.3-7.94</strong> — наклонные стальные лестницы из холодногнутых профилей. Каталог включает исполнения с углами наклона 45° и 60° для подбора по высоте подъёма и номинальной ширине.</p>
+    <p>В номенклатуре представлены модели высотой от 600 до 4200 мм, номинальной шириной 700 или 900 мм. Горизонтальная проекция и масса зависят от выбранного типоразмера и приведены в таблице.</p>
+    <p>Лестницы выпуска 1 отличаются от исполнений выпуска 2 применением холодногнутых профилей. При подборе и монтаже ориентируйтесь на чертежи КМ именно выпуска 1.</p>
+  </div>
+  <div class="ladder-overview__panel">
+    <h2>Основные характеристики</h2>
+    <ul class="ladder-overview__list">
+      <li><strong>Типовой проект</strong><span>1.450.3-7.94, выпуск 1</span></li>
+      <li><strong>Тип конструкции</strong><span>Наклонная стальная лестница</span></li>
+      <li><strong>Несущие элементы</strong><span>Холодногнутые стальные профили</span></li>
+      <li><strong>Тип ступеней</strong><span>решётчатые ступени из полос, установленных на ребро, и круглой стали (настил типа ВИСП) по ТУ 36-2370-82</span></li>
+      <li><strong>Угол наклона</strong><span>45° или 60°</span></li>
+      <li><strong>Высота подъёма</strong><span>600–4200 мм</span></li>
+      <li><strong>Номинальная ширина</strong><span>700 или 900 мм</span></li>
+      <li><strong>Расчёт цены</strong><span>200 ₽/кг по массе изделия</span></li>
+    </ul>
+  </div>
+</section>
+<section class="ladder-marking" aria-label="Расшифровка маркировки ЛХР">
+  <h2>Как читать обозначение модели</h2>
+  <p>В маркировке, например <strong>ЛХР 45-12.7</strong>, первая буква Л означает лестницу, Х — холодногнутые профили, буква Р обозначает тип ступеней (решётчатые ступени из полос, установленных на ребро, и круглой стали (настил типа ВИСП) по ТУ 36-2370-82); число 45 — угол наклона в градусах; 12 — высоту подъёма в дециметрах (1200 мм); 7 — номинальную ширину в дециметрах (700 мм). Для ширины 900 мм используется обозначение 9.</p>
+</section>
+<section id="catalog" class="catalog">
+  <div class="series-category-intro"><h2>Лестницы ЛХР</h2><p>Наклонные стальные лестницы из холодногнутых профилей. Исполнения с углом наклона 45° и 60°.</p><p style="margin-top:10px"><strong>Выпуск:</strong> 1 — холодногнутые профили</p><p style="margin-top:6px"><strong>Серия:</strong> 1.450.3-7.94</p></div>
+  <h2 class="series-section-title">Номенклатура — 21 исполнение</h2>
+  <div class="angle-filter" role="group" aria-label="Фильтр по углу наклона">
+    <span class="angle-filter__label">Угол наклона:</span>
+    <button type="button" class="angle-filter__button active" data-angle-filter="" aria-pressed="true">Все</button>
+    <button type="button" class="angle-filter__button" data-angle-filter="45" aria-pressed="false">45°</button>
+    <button type="button" class="angle-filter__button" data-angle-filter="60" aria-pressed="false">60°</button>
+  </div>
+  <div id="nomenclature-container"><!-- NOMENCLATURE_START --><!-- NOMENCLATURE_END --></div>
+  <div class="series-note">Стоимость рассчитывается по массе изделия из расчёта 200 ₽/кг. Точные параметры и масса указаны в строке каждого исполнения; чертежи и монтажные узлы необходимо сверять с документацией выпуска 1.</div>
+  <p class="series-note"><a href="/series/1-450-3-7-94/lestnicy.html">← Ко всем типам лестниц</a> · <a href="/seriya-1-450-3-7-94.html">К каталогу серии</a></p>
+</section>
 
     <section id="advantages" class="advantages-section">
         <h2>Почему выбирают наше производство</h2>

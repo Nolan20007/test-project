@@ -278,7 +278,7 @@ function assertSeries1450LadderCatalog() {
     const rows = readCsv(family.csv);
     assert.strictEqual(rows.length, 21, family.code + ': expected 21 ladder models');
     const page = fs.readFileSync(path.join(root, family.page), 'utf8');
-    if (family.code === 'LGF' || family.code === 'LGR') {
+    if (['LGF', 'LGR', 'LXF', 'LXV', 'LXR'].includes(family.code)) {
       assert(page.includes('id="nomenclature-container"'), family.code + ': nomenclature table container is missing');
       assert(page.includes('Номенклатура — 21 исполнение'), family.code + ': nomenclature heading is missing');
       assert(page.includes('data-angle-filter="45"') && page.includes('data-angle-filter="60"'), family.code + ': angle filters are missing');
