@@ -36,6 +36,6 @@ render(3, "chertezh-lg-45-mini.webp", clip=(35, 40, 520, 780), scale=1.9)
 render(4, "chertezh-lg-60-mini.webp", clip=(35, 40, 520, 780), scale=1.9)
 # Issue 2, sheet 6: exact step details. Keep only the relevant type for each family.
 render(5, "chertezh-stupen-f.webp", clip=(115, 75, 510, 355), scale=2.0)
-render(5, "chertezh-stupen-r.webp", clip=(115, 525, 510, 775), scale=2.0)
+render(5, "chertezh-stupen-r.webp", clip=(115, 370, 510, 570), scale=2.0)
 
 doc.close()
