@@ -66,7 +66,8 @@ function renderMasterProduct(template, group, row, rows, relatedVariantGroups = 
   const angle = Number(row[group.angleField || 'angle']);
   const heightMm = Number(row[group.heightField || 'height']);
   const weight = Number(String(row.weight).replace(',', '.'));
-  const price = Number(String(row.price).replace(/[^\d.,-]/g, '').replace(',', '.'));
+  const csvPrice = Number(String(row.price || '').replace(/[^\d.,-]/g, '').replace(',', '.'));
+  const price = csvPrice > 0 ? csvPrice : (Number(group.pricePerKg) > 0 ? Math.round(weight * Number(group.pricePerKg)) : 0);
   const stepCount = Number(row.step_count);
   const hasStepCount = Number.isInteger(stepCount) && stepCount > 0;
   if (![widthMm, widthCm, lengthCm, weight].every(Number.isFinite) || widthMm <= 0 || lengthCm <= 0 || weight <= 0 || (row.step_count && !hasStepCount) || !group.construction.availableWidthsMm.includes(widthMm) || lengthCm * 10 < group.construction.lengthRangeMm[0] || lengthCm * 10 > group.construction.lengthRangeMm[1]) {
