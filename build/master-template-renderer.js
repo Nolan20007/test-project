@@ -265,6 +265,7 @@ function renderMasterProduct(template, group, row, rows, relatedVariantGroups = 
         stepLengthCm: Number(item[variantGroup.stepLengthField || 'length']),
         angle: Number(item[variantGroup.angleField || 'angle']),
         heightMm: Number(item[variantGroup.heightField || 'height']),
+        rowDescription: escapeHtml(item.description || variantGroup.rowDescriptionFallback || ''),
         project
       };
       const linkTemplate = variantGroup.id === group.id
