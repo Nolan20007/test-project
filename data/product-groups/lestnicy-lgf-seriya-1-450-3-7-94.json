@@ -49,7 +49,7 @@
   "schemaNameTemplate": "Лестница {model} по серии 1.450.3-7.94",
   "schemaDescriptionTemplate": "Лестница {model}, выпуск 2. Угол наклона {angle}°, высота {heightMm} мм, ширина {widthMm} мм, масса {weightFormatted} кг.",
   "schemaMpnTemplate": "{id}",
-  "schemaImage": "images/default-product.svg",
+  "schemaImage": "images/lgf/lgf-foto.webp",
   "schemaBrand": {
     "@type": "Brand",
     "name": "Лестницы и стремянки для колодцев"
@@ -80,5 +80,22 @@
   "buyButtonLabel": "Уточнить стоимость",
   "similarProducts": [],
   "expectedProductCount": 21,
-  "pricePerKg": 200
+  "pricePerKg": 200,
+  "gallery": [
+    {
+      "label": "Фото",
+      "webp": "../../images/lgf/lgf-foto.webp",
+      "alt": "Лестница ЛГФ серии 1.450.3-7.94 — фотография общего вида"
+    },
+    {
+      "label": "Чертёж 45°",
+      "webp": "../../images/series-1-450-3-7-94/chertezh-lg-45-1.webp",
+      "alt": "Лестница ЛГФ — оригинальный чертёж с углом наклона 45°"
+    },
+    {
+      "label": "Чертёж 60°",
+      "webp": "../../images/series-1-450-3-7-94/chertezh-lg-60-1.webp",
+      "alt": "Лестница ЛГФ — оригинальный чертёж с углом наклона 60°"
+    }
+  ]
 }
