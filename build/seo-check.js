@@ -296,8 +296,7 @@ function assertSeries1450LadderCatalog() {
       assert(html.includes('application/ld+json'), family.code + ': Product JSON-LD missing for ' + row.id);
       const product = jsonLdObjects(html, entry.path).find(item => item && item['@type'] === 'Product');
       assert(product, family.code + ': Product JSON-LD object missing for ' + row.id);
-      const csvPrice = Number(String(row.price || '').replace(/[^\\d.,-]/g, '').replace(',', '.'));
-      const csvPrice = Number(String(row.price || '').replace(/[^\\d.,-]/g, '').replace(',', '.'));
+      const csvPrice = Number(String(row.price || '').replace(/[^\d.,-]/g, '').replace(',', '.'));
       if (csvPrice > 0) {
         assert(product.offers, family.code + ': explicit CSV price Offer missing for ' + row.id);
         assert.strictEqual(Number(product.offers.price), csvPrice, family.code + ': Product JSON-LD price differs from CSV for ' + row.id);
