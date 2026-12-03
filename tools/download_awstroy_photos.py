@@ -12,7 +12,7 @@ from playwright.sync_api import sync_playwright, TimeoutError as PlaywrightTimeo
 CATEGORY_URL = "https://awstroy.ru/category/lestnitsy-i-ograzhdeniya/"
 DOMAIN = "awstroy.ru"
 SERIES = ("1.450.3-7.94", "1-450-3-7-94")
-FAMILIES = ("LGF", "LGR", "LGV", "LHF", "LHR", "LHV")
+FAMILIES = ("LGF", "LGR", "LHF", "LHR", "LHV")  # LGV is already populated; do not crawl or download it
 FAMILY_RE = re.compile(r"(?<![A-Z])(" + "|".join(FAMILIES) + r")(?![A-Z])", re.I)
 IMAGE_RE = re.compile(r"\.(?:jpe?g|png|webp|avif|gif)(?:$|[?#])", re.I)
 
