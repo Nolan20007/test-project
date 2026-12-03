@@ -1,0 +1,65 @@
+{
+  "id": "perehodnye-ploshchadki-seriya-1-450-3-7-94",
+  "status": "active",
+  "noindex": true,
+  "template": "templates/master-template.html",
+  "productFolder": "perehodnye-ploshchadki-seriya-1-450-3-7-94",
+  "catalogPage": "series/1-450-3-7-94/perehodnye-ploshchadki.html",
+  "catalogTitle": "Переходные площадки серии 1.450.3-7.94",
+  "groupTitle": "Переходные площадки серии 1.450.3-7.94",
+  "headerSubtitle": "Переход с наружной вертикальной лестницы на кровлю здания",
+  "project": "Серия 1.450.3-7.94",
+  "projectFromName": false,
+  "albumReference": "Серия 1.450.3-7.94, выпуски 1 и 2",
+  "csv": "data/perehodnye-ploshchadki-seriya-1-450-3-7-94.csv",
+  "productIds": [
+    "P1X-7",
+    "P1X-9",
+    "P2X-7",
+    "P2X-9",
+    "P1G-7",
+    "P1G-9",
+    "P2G-7",
+    "P2G-9"
+  ],
+  "productLengthField": "length",
+  "productLengthDivisor": 1,
+  "productNameTemplate": "Переходная площадка {model} по серии 1.450.3-7.94",
+  "headerTitleTemplate": "Переходная площадка {model} — серия 1.450.3-7.94",
+  "breadcrumbNameTemplate": "Площадка {model}",
+  "skuLineTemplate": "Марка: {model} | Ширина B: {widthMm} мм | {material}",
+  "cartItemNameTemplate": "Переходная площадка {model} по серии 1.450.3-7.94, ширина B {widthMm} мм",
+  "seoTitleTemplate": "Переходная площадка {model} серия 1.450.3-7.94 — характеристики",
+  "seoDescriptionTemplate": "Переходная площадка {model} серии 1.450.3-7.94. Ширина B {widthMm} мм, масса {weightFormatted} кг. {material}. {rowDescription}",
+  "schemaNameTemplate": "Переходная площадка {model} по серии 1.450.3-7.94",
+  "schemaDescriptionTemplate": "Переходная площадка {model} по серии 1.450.3-7.94. Ширина B {widthMm} мм, масса {weightFormatted} кг. {material}. {rowDescription}",
+  "schemaMpnTemplate": "{id}",
+  "schemaImage": "images/default-product.svg",
+  "schemaBrand": {
+    "@type": "Brand",
+    "name": "Переходные площадки серии 1.450.3-7.94"
+  },
+  "schemaItemCondition": "https://schema.org/NewCondition",
+  "schemaSeller": {
+    "@type": "Organization",
+    "name": "ИП Гневашева Кристина Дмитриевна"
+  },
+  "construction": {
+    "type": "Стальная переходная площадка",
+    "availableWidthsMm": [
+      700,
+      900
+    ],
+    "lengthRangeMm": [
+      330,
+      980
+    ]
+  },
+  "dimension1Label": "Габарит по выносу",
+  "dimension2Label": "Ширина B",
+  "groupContentTemplate": "templates/group-content/perehodnye-ploshchadki-seriya-1-450-3-7-94.html",
+  "cartLengthUnit": "cm",
+  "buyButtonLabel": "Уточнить стоимость",
+  "similarProducts": [],
+  "expectedProductCount": 8
+}

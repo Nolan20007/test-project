@@ -465,6 +465,7 @@ function renderMasterProduct(template, group, row, rows, relatedVariantGroups = 
   const extraContentHtml = groupContent ? readGroupHtmlField(groupContent, 'extraContent', values) : group.extraContentHtml || '';
   const replacements = {
     '{{PRODUCT_SEO_TITLE}}': escapeHtml(seoTitle),
+    '{{PRODUCT_ROBOTS}}': group.noindex ? 'noindex, follow' : 'index, follow',
     '{{PRODUCT_SEO_DESCRIPTION}}': escapeHtml(seoDescription),
     '{{GROUP_PRODUCT_FOLDER}}': escapeHtml(group.productFolder),
     '{{PRODUCT_SLUG}}': productSlug,
