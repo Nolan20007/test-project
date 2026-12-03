@@ -32,6 +32,8 @@ on:
       - 'build/seo-check.js'
       - 'build/download-fonts.js'
       - 'build/optimize-card-images.js'
+      - 'build/render-ladder-technical-drawings.py'
+      - 'files/**.pdf'
       - '.github/workflows/**'
       - 'css/**'
       - 'index.html'
