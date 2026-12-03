@@ -41,7 +41,8 @@ const PRODUCT_CSV_FILES = [
   'data/phr-products-seriya-1-450-3-7-94.csv',
   'data/pgf-products-seriya-1-450-3-7-94.csv',
   'data/pgv-products-seriya-1-450-3-7-94.csv',
-  'data/pgr-products-seriya-1-450-3-7-94.csv'
+  'data/pgr-products-seriya-1-450-3-7-94.csv',
+  'data/perehodnye-ploshchadki-seriya-1-450-3-7-94.csv'
 ];
 
 function parseCsvLine(line) {
@@ -118,7 +119,12 @@ function assertSitemap() {
 
   const sitemapProductPaths = urls.filter(url => new URL(url).pathname.startsWith('/products/'))
     .map(url => decodeURIComponent(new URL(url).pathname)).sort();
-  const registryProductPaths = getAllProductPaths().sort();
+  const registryProductPaths = getAllProductPaths().filter(productPath => {
+    const productFile = path.resolve(root, productPath.slice(1));
+    assert(fs.existsSync(productFile), 'product URL registry target is missing: ' + productPath);
+    const productHtml = fs.readFileSync(productFile, 'utf8');
+    return !/<meta\b[^>]*name=["']robots["'][^>]*content=["'][^"']*noindex/i.test(productHtml);
+  }).sort();
   assert.strictEqual(registryProductPaths.length, new Set(registryProductPaths).size, 'product URL registry contains duplicate paths');
   assert.deepStrictEqual(registryProductPaths, sitemapProductPaths, 'product URL registry must exactly match product URLs in sitemap.xml');
   for (const [legacyPath, targetPath] of Object.entries(productUrlRegistry.legacyAliases || {})) {
@@ -156,7 +162,9 @@ function assertCsvProducts() {
 
   for (const file of productFiles) {
     const html = fs.readFileSync(file, 'utf8');
-    if (/<meta\b[^>]*name=["']robots["'][^>]*content=["'][^"']*noindex/i.test(html)) continue;
+    const isNoindex = /<meta\b[^>]*name=["']robots["'][^>]*content=["'][^"']*noindex/i.test(html);
+    const isTransitionPlatformPage = file.includes(path.join('perehodnye-ploshchadki-seriya-1-450-3-7-94'));
+    if (isNoindex && !isTransitionPlatformPage) continue;
     for (const object of jsonLdObjects(html, path.relative(root, file))) {
       if (object && object['@type'] === 'Product' && object.sku) {
         assert(!productsBySku.has(String(object.sku)), 'duplicate Product JSON-LD sku: ' + object.sku);
@@ -186,23 +194,26 @@ function assertCsvProducts() {
       const firstLabel = String(row.dimension1_label || (isConnector ? 'Ширина' : isLgv ? 'Высота изделия' : 'Длина'));
       const secondLabel = String(row.dimension2_label || (isConnector ? 'Высота' : 'Ширина'));
       const isL1L2 = csvFile === 'data/l-1-l-2-sk-2201-88-35-products.csv';
-      const firstDimensionMatches = isLgv
-        ? object.description.includes('высота ' + Number(row.height) + ' мм') &&
-          object.description.includes('длина ступени ' + lengthCm + ' см') &&
-          object.description.includes('Угол наклона ' + Number(row.angle) + '°')
-        : isSeries1450Ladder
+      const isTransitionPlatform = csvFile === 'data/perehodnye-ploshchadki-seriya-1-450-3-7-94.csv';
+      const firstDimensionMatches = isTransitionPlatform
+        ? object.description.toLowerCase().includes('габарит по выносу ' + lengthCm + ' см')
+        : isLgv
           ? object.description.includes('высота ' + Number(row.height) + ' мм') &&
+            object.description.includes('длина ступени ' + lengthCm + ' см') &&
             object.description.includes('Угол наклона ' + Number(row.angle) + '°')
-        : isL1L2
-          ? object.description.includes('Габариты ' + Math.round(lengthCm * 10) + ' × ' + widthMm + ' мм')
-          : (isConnector || isSkoby)
-            ? object.description.includes(firstLabel + ' ' + lengthCm + ' см')
-            : object.description.includes('Длина ' + lengthCm + ' см') || object.description.includes('Высота ' + lengthCm + ' см');
+          : isSeries1450Ladder
+            ? object.description.includes('высота ' + Number(row.height) + ' мм') &&
+              object.description.includes('Угол наклона ' + Number(row.angle) + '°')
+            : isL1L2
+              ? object.description.includes('Габариты ' + Math.round(lengthCm * 10) + ' × ' + widthMm + ' мм')
+              : (isConnector || isSkoby)
+                ? object.description.includes(firstLabel + ' ' + lengthCm + ' см')
+                : object.description.includes('Длина ' + lengthCm + ' см') || object.description.includes('Высота ' + lengthCm + ' см');
       assert(firstDimensionMatches, csvFile + '/' + row.id + ': first dimension label/value differs from CSV');
       if (isL1L2) {
         assert(object.description.includes('Габариты ' + Math.round(lengthCm * 10) + ' × ' + widthMm + ' мм'), csvFile + '/' + row.id + ': combined dimensions differ from CSV');
       } else {
-        assert(object.description.includes(secondLabel.toLowerCase() + ' ' + widthMm + ' мм'), csvFile + '/' + row.id + ': second dimension label/value differs from CSV');
+        assert(object.description.toLowerCase().includes(secondLabel.toLowerCase() + ' ' + widthMm + ' мм'), csvFile + '/' + row.id + ': second dimension label/value differs from CSV');
       }
       if (isSkoby || isConnector) {
         assert(html.includes('<td>' + firstLabel + '</td><td>' + row.length + ' см</td>'), csvFile + '/' + row.id + ': visible first dimension differs from CSV');
@@ -247,21 +258,25 @@ function assertLlmsProductLinks() {
   assert(start !== -1 && end > start, 'llms.txt: product section markers are missing or invalid');
   const section = content.slice(start + startMarker.length, end);
   assert(!/\bundefined\b|null/i.test(section), 'llms.txt: product section contains undefined/null labels');
-  const links = [...section.matchAll(/^- \[([^\]]+)\]\((https?:\/\/[^)]+)\)$/gm)];
-  const expectedLinks = getAllProductPaths().length;
-  assert.strictEqual(links.length, expectedLinks, 'llms.txt: product link count must match the URL registry');
-  assert.strictEqual(new Set(links.map(match => match[2])).size, expectedLinks, 'llms.txt: duplicate product URLs');
-  const labels = new Set(links.map(match => match[1]));
-  let expected = 0;
+  const links = [...section.matchAll(/^- \[[^\]]+\]\((https?:\/\/[^)]+)\)$/gm)];
+  const expectedPaths = getAllProductPaths().filter(productPath => {
+    const productFile = path.resolve(root, productPath.slice(1));
+    assert(fs.existsSync(productFile), 'llms.txt: product URL registry target is missing: ' + productPath);
+    const productHtml = fs.readFileSync(productFile, 'utf8');
+    return !/<meta\b[^>]*name=["']robots["'][^>]*content=["'][^"']*noindex/i.test(productHtml);
+  });
+  const expectedUrls = expectedPaths.map(productPath => SITE_URL + productPath);
+  assert.strictEqual(links.length, expectedUrls.length, 'llms.txt: product link count must match indexable product pages');
+  const actualUrls = links.map(match => match[1]);
+  assert.strictEqual(new Set(actualUrls).size, expectedUrls.length, 'llms.txt: duplicate product URLs');
+  assert.deepStrictEqual([...actualUrls].sort(), [...expectedUrls].sort(), 'llms.txt: product URLs must match indexable pages');
+  const labels = new Set([...section.matchAll(/^- \[([^\]]+)\]\(https?:\/\/[^)]+\)$/gm)].map(match => match[1]));
+  const csvLabels = new Set();
   for (const csvFile of PRODUCT_CSV_FILES) {
-    for (const row of readCsv(csvFile)) {
-      expected += 1;
-      assert(labels.has(String(row.name || '').trim()), 'llms.txt: missing CSV product name for SKU ' + row.id);
-    }
+    for (const row of readCsv(csvFile)) csvLabels.add(String(row.name || '').trim());
   }
-  assert.strictEqual(expected, expectedLinks, 'llms.txt: CSV product inventory must match the URL registry');
+  for (const label of labels) assert(csvLabels.has(label), 'llms.txt: product label is not represented in CSV inventory: ' + label);
 }
-
 
 function assertSeries1450LadderCatalog() {
   const parentPath = 'series/1-450-3-7-94/lestnicy.html';
@@ -387,32 +402,35 @@ function assertSeries1450PlatformCatalog() {
 function assertSeries1450AdditionalNoindexCatalogs() {
   const sitemap = fs.readFileSync(path.join(root, 'sitemap.xml'), 'utf8');
   const catalogs = [
-    { file: 'series/1-450-3-7-94/perehodnye-ploshchadki.html', count: 6, label: 'transition platforms' },
+    { file: 'series/1-450-3-7-94/perehodnye-ploshchadki.html', count: 8, label: 'transition platforms', table: true },
     { file: 'series/1-450-3-7-94/kolonny.html', count: 24, label: 'columns' },
     { file: 'series/1-450-3-7-94/svyazi.html', count: 5, label: 'ties' }
   ];
-
   for (const catalog of catalogs) {
     const html = fs.readFileSync(path.join(root, catalog.file), 'utf8');
     assert(html.includes('name="robots" content="noindex, follow"'), catalog.label + ': category must remain noindex until source drawings are verified');
     assert(!sitemap.includes('/' + catalog.file), catalog.label + ': noindex category must not be in sitemap');
-
-    const cardStarts = [...html.matchAll(/<article\b[^>]*class=["'][^"']*series-product-card[^"']*["'][^>]*>/gi)];
-    assert.strictEqual(cardStarts.length, catalog.count, catalog.label + ': unexpected model card count');
-    const productPaths = cardStarts.map((match, index) => {
-      const cardEnd = cardStarts[index + 1]?.index ?? html.length;
-      const cardHtml = html.slice(match.index, cardEnd);
-      const links = [...cardHtml.matchAll(/href=["']([^"']+)["']/gi)].map(item => item[1]);
-      const productPath = links.find(href => href.startsWith('/products/'));
-      assert(productPath, catalog.label + ': product card ' + (index + 1) + ' has no product link');
-      return productPath;
-    });
+    let productPaths;
+    if (catalog.table) {
+      assert(html.includes('id="nomenclature-container"'), catalog.label + ': nomenclature table container is missing');
+      assert(html.includes('class="nomenclature-table nomenclature-table--compact"'), catalog.label + ': nomenclature table was not generated');
+      productPaths = [...html.matchAll(/href=["'](\/products\/[^"']+\.html)["']/gi)].map(item => item[1]);
+      assert.strictEqual(productPaths.length, catalog.count, catalog.label + ': unexpected nomenclature product link count');
+    } else {
+      const cardStarts = [...html.matchAll(/<article\b[^>]*class=["'][^"']*series-product-card[^"']*["'][^>]*>/gi)];
+      assert.strictEqual(cardStarts.length, catalog.count, catalog.label + ': unexpected model card count');
+      productPaths = cardStarts.map((match, index) => {
+        const cardEnd = cardStarts[index + 1]?.index ?? html.length;
+        const cardHtml = html.slice(match.index, cardEnd);
+        const links = [...cardHtml.matchAll(/href=["']([^"']+)["']/gi)].map(item => item[1]);
+        const productPath = links.find(href => href.startsWith('/products/'));
+        assert(productPath, catalog.label + ': product card ' + (index + 1) + ' has no product link');
+        return productPath;
+      });
+    }
     assert.strictEqual(new Set(productPaths).size, catalog.count, catalog.label + ': duplicate product links');
-
     for (const productPath of productPaths) {
-      assert(productPath.startsWith('/products/'), catalog.label + ': unexpected product URL ' + productPath);
-      const relative = productPath.slice(1);
-      const absolute = path.resolve(root, relative);
+      const absolute = path.resolve(root, productPath.slice(1));
       assert(absolute.startsWith(root + path.sep), catalog.label + ': product path escapes repository root');
       assert(fs.existsSync(absolute), catalog.label + ': product page is missing: ' + productPath);
       assert(!sitemap.includes(productPath), catalog.label + ': unverified product page must not be in sitemap: ' + productPath);

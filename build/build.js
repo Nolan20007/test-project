@@ -142,6 +142,7 @@ const PAGES = [
   { html: 'lestnitsy-lgv-seriya-1-450-3-7-94.html', tables: [{ id: 'nomenclature-container', csv: 'data/lgv-products.csv', hidePrimaryDimension: true, extraDimensions: [{ field: 'height', label: 'Высота, см', divisor: 10 }, { field: 'width', label: 'Ширина, см' }], compactTable: true, hideAvailability: true, sortByAngle: true, cartLengthField: 'height', cartLengthDivisor: 10 }] },
   { html: 'series/1-450-3-7-94/lestnicy-lgf.html', tables: [{ id: 'nomenclature-container', csv: 'data/lgf-products-seriya-1-450-3-7-94.csv', hidePrimaryDimension: true, extraDimensions: [{ field: 'angle', label: 'Угол наклона, °' }, { field: 'height', label: 'Высота, см', divisor: 10 }, { field: 'width', label: 'Габарит B, см' }], compactTable: true, hideAvailability: true, sortByAngle: true, rootRelativePaths: true, pricePerKg: 200 }] },
   { html: 'series/1-450-3-7-94/lestnicy-lgr.html', tables: [{ id: 'nomenclature-container', csv: 'data/lgr-products-seriya-1-450-3-7-94.csv', hidePrimaryDimension: true, extraDimensions: [{ field: 'angle', label: 'Угол наклона, °' }, { field: 'height', label: 'Высота, см', divisor: 10 }, { field: 'width', label: 'Габарит B, см' }], compactTable: true, hideAvailability: true, sortByAngle: true, rootRelativePaths: true, pricePerKg: 200 }] },
+  { html: 'series/1-450-3-7-94/perehodnye-ploshchadki.html', tables: [{ id: 'nomenclature-container', csv: 'data/perehodnye-ploshchadki-seriya-1-450-3-7-94.csv', hidePrimaryDimension: true, extraDimensions: [{ field: 'width', label: 'Ширина B, см' }, { field: 'length', label: 'Глубина, см' }, { field: 'material', label: 'Профиль' }, { field: 'release', label: 'Выпуск' }], compactTable: true, hideAvailability: true, rootRelativePaths: true }] },
   { html: 'series/1-450-3-7-94/lestnicy-lxv.html', tables: [{ id: 'nomenclature-container', csv: 'data/lxv-products-seriya-1-450-3-7-94.csv', hidePrimaryDimension: true, extraDimensions: [{ field: 'angle', label: 'Угол наклона, °' }, { field: 'height', label: 'Высота, см', divisor: 10 }, { field: 'width', label: 'Номинальная ширина, см' }], compactTable: true, hideAvailability: true, sortByAngle: true, rootRelativePaths: true, cartLengthField: 'height', cartLengthDivisor: 10, pricePerKg: 200 }] },
   { html: 'series/1-450-3-7-94/lestnicy-lxf.html', tables: [{ id: 'nomenclature-container', csv: 'data/lxf-products-seriya-1-450-3-7-94.csv', hidePrimaryDimension: true, extraDimensions: [{ field: 'angle', label: 'Угол наклона, °' }, { field: 'height', label: 'Высота, см', divisor: 10 }, { field: 'width', label: 'Номинальная ширина, см' }], compactTable: true, hideAvailability: true, sortByAngle: true, rootRelativePaths: true, cartLengthField: 'height', cartLengthDivisor: 10, pricePerKg: 200 }] },
   { html: 'series/1-450-3-7-94/lestnicy-lxr.html', tables: [{ id: 'nomenclature-container', csv: 'data/lxr-products-seriya-1-450-3-7-94.csv', hidePrimaryDimension: true, extraDimensions: [{ field: 'angle', label: 'Угол наклона, °' }, { field: 'height', label: 'Высота, см', divisor: 10 }, { field: 'width', label: 'Номинальная ширина, см' }], compactTable: true, hideAvailability: true, sortByAngle: true, rootRelativePaths: true, cartLengthField: 'height', cartLengthDivisor: 10, pricePerKg: 200 }] },
@@ -1336,6 +1337,7 @@ function updateLlmsProductLinks() {
   });
   const masterGroups = loadMasterTemplateGroups();
   masterGroups.forEach(({ group }) => {
+    if (group.noindex) return;
     const rows = parseCSV(fs.readFileSync(path.resolve(__dirname, '..', group.csv), 'utf8').replace(/^\uFEFF/, ''));
     lines.push('### ' + group.catalogTitle);
     rows.forEach(row => {
@@ -1347,7 +1349,7 @@ function updateLlmsProductLinks() {
   });
 
   const expectedProductLinks = CATEGORIES_TO_GENERATE.filter(category => !category.masterTemplate).reduce((total, category) => total + category.items.length, 0) +
-    masterGroups.reduce((total, entry) => total + parseCSV(fs.readFileSync(path.resolve(__dirname, '..', entry.group.csv), 'utf8').replace(/^\uFEFF/, '')).length, 0);
+    masterGroups.filter(({ group }) => !group.noindex).reduce((total, entry) => total + parseCSV(fs.readFileSync(path.resolve(__dirname, '..', entry.group.csv), 'utf8').replace(/^\uFEFF/, '')).length, 0);
   if (productLinkCount !== expectedProductLinks) {
     throw new Error('[llms.txt] Ожидалось ' + expectedProductLinks + ' товарных ссылок, сформировано: ' + productLinkCount);
   }
@@ -1365,7 +1367,10 @@ function buildSitemap(productPages) {
   const excludedPages = new Set(['404.html', 'cart.html']);
   const pages = [...new Set([
     ...ALL_HTML_FILES.filter(file => !excludedPages.has(file)),
-    ...productPages
+    ...productPages.filter(file => {
+      const productHtml = fs.readFileSync(path.resolve(__dirname, '..', file), 'utf8');
+      return !/<meta\b[^>]*name=["']robots["'][^>]*content=["'][^"']*noindex/i.test(productHtml);
+    })
   ])];
 
   const missingPages = pages.filter(file =>
