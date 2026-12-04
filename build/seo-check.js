@@ -450,8 +450,8 @@ function assertSeries1450ColumnsCatalog() {
   const sitemap = fs.readFileSync(path.join(root, 'sitemap.xml'), 'utf8');
   assert(html.includes('name="robots" content="index, follow"'), 'columns: verified catalog must be indexable');
   assert(sitemap.includes('/' + file), 'columns: verified catalog must be in sitemap');
-  assert.strictEqual((html.match(/<tr id="item-KG-\\d+">/g) || []).length, 12, 'columns: expected 12 KG rows');
-  assert.strictEqual((html.match(/<tr id="item-KX-\\d+">/g) || []).length, 12, 'columns: expected 12 KX rows');
+  assert.strictEqual((html.match(/<tr id="item-KG-\d+">/g) || []).length, 12, 'columns: expected 12 KG rows');
+  assert.strictEqual((html.match(/<tr id="item-KX-\d+">/g) || []).length, 12, 'columns: expected 12 KX rows');
   assert.strictEqual((html.match(/id="nomenclature-container"/g) || []).length, 1, 'columns: KG and KX must share one nomenclature table');
   assert(html.includes('data-kolonny-filter="all"') && html.includes('data-kolonny-filter="KG"') && html.includes('data-kolonny-filter="KX"'), 'columns: All/KG/KX filter buttons are missing');
   assert(html.indexOf('id="item-KG-12"') < html.indexOf('id="item-KX-12"'), 'columns: KG rows must precede KX rows');
