@@ -450,8 +450,8 @@ function assertSeries1450ColumnsCatalog() {
   const sitemap = fs.readFileSync(path.join(root, 'sitemap.xml'), 'utf8');
   assert(html.includes('name="robots" content="index, follow"'), 'columns: verified catalog must be indexable');
   assert(sitemap.includes('/' + file), 'columns: verified catalog must be in sitemap');
-  assert.strictEqual((html.match(/<tr id="item-KG-\\d+">/g) || []).length, 12, 'columns: expected 12 KG rows');
-  assert.strictEqual((html.match(/<tr id="item-KX-\\d+">/g) || []).length, 12, 'columns: expected 12 KX rows');
+  assert.strictEqual((html.match(/<tr id="item-KG-\d+">/g) || []).length, 12, 'columns: expected 12 KG rows');
+  assert.strictEqual((html.match(/<tr id="item-KX-\d+">/g) || []).length, 12, 'columns: expected 12 KX rows');
   assert(html.includes('images/kolonny/foto-1.webp'), 'columns: common photo is missing from catalog');
   const manifestPath = path.join(root, 'images/kolonny/manifest.csv');
   assert(fs.existsSync(manifestPath), 'columns: selected source manifest is missing');
