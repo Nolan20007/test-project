@@ -41,7 +41,9 @@ const PRODUCT_CSV_FILES = [
   'data/phr-products-seriya-1-450-3-7-94.csv',
   'data/pgf-products-seriya-1-450-3-7-94.csv',
   'data/pgv-products-seriya-1-450-3-7-94.csv',
-  'data/pgr-products-seriya-1-450-3-7-94.csv'
+  'data/pgr-products-seriya-1-450-3-7-94.csv',
+  'data/kolonny-kg-products-seriya-1-450-3-7-94.csv',
+  'data/kolonny-kx-products-seriya-1-450-3-7-94.csv'
 ];
 
 function parseCsvLine(line) {
@@ -174,11 +176,12 @@ function assertCsvProducts() {
       const object = entry.object;
       const html = entry.html;
       const isSeries1450Ladder = /^data\/l(?:gf|gr|xf|xv|xr)-products-seriya-1-450-3-7-94\.csv$/.test(csvFile);
-      const lengthCm = isSeries1450Ladder ? Number(row.height) / 10 : Number(row.length);
+      const isKolonny = /^data\/kolonny-(?:kg|kx)-products-seriya-1-450-3-7-94\.csv$/.test(csvFile);
+      const lengthCm = (isSeries1450Ladder || isKolonny) ? Number(row.height) / 10 : Number(row.length);
       const widthMm = Number(row.width) * 10;
       const weight = Number(row.weight).toFixed(2).replace('.', ',');
       assert(Number.isFinite(lengthCm) && lengthCm > 0, csvFile + '/' + row.id + ': invalid CSV length/height');
-      assert(Number.isFinite(widthMm) && widthMm > 0, csvFile + '/' + row.id + ': invalid CSV width');
+      if (!isKolonny) assert(Number.isFinite(widthMm) && widthMm > 0, csvFile + '/' + row.id + ': invalid CSV width');
       assert(Number.isFinite(Number(row.weight)) && Number(row.weight) > 0, csvFile + '/' + row.id + ': invalid CSV weight');
       const isConnector = csvFile === 'data/soedinitelnye-elementy-products.csv';
       const isSkoby = csvFile === 'data/skoby-dlya-kolodcev-products.csv';
@@ -186,7 +189,9 @@ function assertCsvProducts() {
       const firstLabel = String(row.dimension1_label || (isConnector ? 'Ширина' : isLgv ? 'Высота изделия' : 'Длина'));
       const secondLabel = String(row.dimension2_label || (isConnector ? 'Высота' : 'Ширина'));
       const isL1L2 = csvFile === 'data/l-1-l-2-sk-2201-88-35-products.csv';
-      const firstDimensionMatches = isLgv
+      const firstDimensionMatches = isKolonny
+        ? object.description.includes('Высота H ' + Number(row.height) + ' мм')
+        : isLgv
         ? object.description.includes('высота ' + Number(row.height) + ' мм') &&
           object.description.includes('длина ступени ' + lengthCm + ' см') &&
           object.description.includes('Угол наклона ' + Number(row.angle) + '°')
@@ -201,12 +206,18 @@ function assertCsvProducts() {
       assert(firstDimensionMatches, csvFile + '/' + row.id + ': first dimension label/value differs from CSV');
       if (isL1L2) {
         assert(object.description.includes('Габариты ' + Math.round(lengthCm * 10) + ' × ' + widthMm + ' мм'), csvFile + '/' + row.id + ': combined dimensions differ from CSV');
-      } else {
+      } else if (!isKolonny) {
         assert(object.description.includes(secondLabel.toLowerCase() + ' ' + widthMm + ' мм'), csvFile + '/' + row.id + ': second dimension label/value differs from CSV');
       }
       if (isSkoby || isConnector) {
         assert(html.includes('<td>' + firstLabel + '</td><td>' + row.length + ' см</td>'), csvFile + '/' + row.id + ': visible first dimension differs from CSV');
         assert(html.includes('<td>' + secondLabel + '</td><td>' + row.width + ' см</td>'), csvFile + '/' + row.id + ': visible second dimension differs from CSV');
+      }
+      if (isKolonny) {
+        assert(html.includes('<td>Высота H</td><td>' + row.height + ' мм</td>'), csvFile + '/' + row.id + ': visible column height differs from CSV');
+        assert(html.includes('<td>Масса</td><td>' + Number(row.weight).toFixed(2).replace('.', ',') + ' кг</td>'), csvFile + '/' + row.id + ': visible column weight differs from CSV');
+        const expectedCartCall = ',' + Number(row.price) + ',' + (Number(row.height) / 10) + ',' + Number(row.weight) + ')';
+        assert(html.includes(expectedCartCall), csvFile + '/' + row.id + ': cart must receive column height in centimetres');
       }
       if (isLgv) {
         assert(html.includes('<td>Высота изделия</td><td>' + row.height + ' мм (' + (Number(row.height) / 10) + ' см)</td>'), csvFile + '/' + row.id + ': visible product height differs from CSV');
