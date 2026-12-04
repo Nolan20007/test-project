@@ -44,7 +44,7 @@
   "breadcrumbNameTemplate": "Лестница {model}",
   "skuLineTemplate": "Марка: {model} | Угол наклона: {angle}°",
   "cartItemNameTemplate": "Лестница {model} по серии 1.450.3-7.94, высота {heightMm} мм",
-  "seoTitleTemplate": "Лестница {model} серия 1.450.3-7.94, высота {heightMm} мм — характеристики",
+  "seoTitleTemplate": "Лестница {model} серия 1.450.3-7.94, высота {heightMm} мм — купить",
   "seoDescriptionTemplate": "Лестница {model} по серии 1.450.3-7.94, выпуск 1. Угол наклона {angle}°, высота {heightMm} мм, ширина {widthMm} мм, масса {weightFormatted} кг.",
   "schemaNameTemplate": "Лестница {model} по серии 1.450.3-7.94",
   "schemaDescriptionTemplate": "Лестница {model}, выпуск 1. Угол наклона {angle}°, высота {heightMm} мм, ширина {widthMm} мм, масса {weightFormatted} кг.",
@@ -79,5 +79,7 @@
   "cartLengthUnit": "cm",
   "buyButtonLabel": "Уточнить стоимость",
   "similarProducts": [],
-  "expectedProductCount": 21
+  "expectedProductCount": 21,
+  "schemaImageFromMainImage": true,
+  "stockText": "Наличие и срок изготовления уточняйте при заказе"
 }

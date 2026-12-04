@@ -1,0 +1,18 @@
+ЛХВ (LXV), серия 1.450.3-7.94, выпуск 1 — источники изображений AWСтрой
+
+Фото изделия:
+Карточка AWСтрой: https://awstroy.ru/product/lestnica-lhv-45-6-7-seriya-1-450-3-7-94
+Исходный файл: https://awstroy.ru/wa-data/public/shop/products/51/58/215851/images/216817/216817.589.jpg
+Локальный файл: images/series-1-450-3-7-94/foto-lxv-awstroy.webp
+
+Чертёж 45°:
+Карточка AWСтрой: https://awstroy.ru/product/lestnica-lhv-45-6-7-seriya-1-450-3-7-94
+Исходный файл: https://awstroy.ru/wa-data/public/shop/img/lestnitsa-lkhv-45-6.7-42.7-seriya-1.450.3-7.94_skhema-12.jpeg
+Локальный файл: images/series-1-450-3-7-94/chertezh-lxv-45-awstroy.webp
+
+Чертёж 60°:
+Карточка AWСтрой: https://awstroy.ru/product/lestnica-lhv-60-6-7-seriya-1-450-3-7-94
+Исходный файл: https://awstroy.ru/wa-data/public/shop/img/lestnitsa-lkhv-60-6.7-42.7-seriya-1.450.3-7.94_skhema-13.jpeg
+Локальный файл: images/series-1-450-3-7-94/chertezh-lxv-60-awstroy.webp
+
+Исходники взяты из сохранённого GitHub Actions artifact awstroy-photos-7 (run 47083299420). Фотография общая для группы; чертежи разделены по углу наклона.
