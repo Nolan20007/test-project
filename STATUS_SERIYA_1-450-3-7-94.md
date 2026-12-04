@@ -28,7 +28,7 @@
   - `data/lgf-products-seriya-1-450-3-7-94.csv`
   - `data/lxf-products-seriya-1-450-3-7-94.csv`
   - `data/lxr-products-seriya-1-450-3-7-94.csv`
-- **Статус на момент записи:** CSV обновлены в рабочей ветке; PR, CI/build, Pages deploy и проверка в обычном браузере ещё не подтверждены. Следующий шаг — открыть PR, дождаться CI и проверить сборку трёх каталогов. Не считать цены опубликованными до успешного Pages deploy.
+- **Статус на момент записи:** PR #136 открыт: https://github.com/Nolan20007/test-project/pull/136. Build HTML from CSV run `47335264066` (#1662) — in progress. Pages deploy и проверка в обычном браузере ещё не выполнялись. Не считать цены опубликованными до успешного Pages deploy.
 
 ---
 
