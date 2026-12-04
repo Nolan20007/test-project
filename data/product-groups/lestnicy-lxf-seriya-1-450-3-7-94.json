@@ -49,7 +49,7 @@
   "schemaNameTemplate": "Лестница {model} по серии 1.450.3-7.94",
   "schemaDescriptionTemplate": "Лестница {model}, выпуск 1. Угол наклона {angle}°, высота {heightMm} мм, ширина {widthMm} мм, масса {weightFormatted} кг.",
   "schemaMpnTemplate": "{id}",
-  "schemaImage": "images/series-1-450-3-7-94/ladder-photo-lgf-lhf-lhv.webp",
+  "schemaImage": "images/default-product.svg",
   "schemaBrand": {
     "@type": "Brand",
     "name": "Лестницы и стремянки для колодцев"
@@ -79,6 +79,5 @@
   "cartLengthUnit": "cm",
   "buyButtonLabel": "Уточнить стоимость",
   "similarProducts": [],
-  "expectedProductCount": 21,
-  "schemaImageFromMainImage": true
+  "expectedProductCount": 21
 }
