@@ -629,7 +629,7 @@
   "itemListElement": [
     {"@type": "ListItem", "position": 1, "name": "Главная", "item": "https://stremyanki-dlya-kolodcev.ru/"},
     {"@type": "ListItem", "position": 2, "name": "Каталог", "item": "https://stremyanki-dlya-kolodcev.ru/#catalog"},
-    {"@type": "ListItem", "position": 3, "name": "Площадки ПХФ", "item": "https://stremyanki-dlya-kolodcev.ru/lestnitsy-lgv-seriya-1-450-3-7-94.html"}
+    {"@type": "ListItem", "position": 3, "name": "Площадки ПХФ", "item": "https://stremyanki-dlya-kolodcev.ru/series/1-450-3-7-94/ploshchadki-phf.html"}
   ]
 }
 </script>
@@ -637,7 +637,7 @@
 <header class="header">
     <div class="container">
         <h1>Площадки ПХФ серии 1.450.3-7.94</h1>
-        <p>Стальные лестницы для эвакуации по серии 1.450.3-7.94</p>
+        <p>Стальные промышленные площадки из холодногнутых профилей по серии 1.450.3-7.94</p>
     </div>
 </header>
 
@@ -1124,18 +1124,17 @@ function copyEmailToClipboard(btn) {
     <div class="modal-content" onclick="event.stopPropagation()">
         <h3 id="modalTitle" style="text-align: center; color: white; background-color: var(--primary-color); padding: 10px 0; margin: 0;">Просмотр изображений</h3>
         <div class="gallery-container" id="galleryContainer">
-            <div class="gallery-item"><img src="images/series-1-450-3-7-94/platform-photo-phf.webp" alt="Площадка ПХФ — общий вид" loading="lazy" decoding="async"></div>
+            <div class="gallery-item"><img src="images/series-1-450-3-7-94/platform-photo-phf.webp" alt="Площадка ПХФ — фотография изделия" loading="lazy" decoding="async"></div>
+            <div class="gallery-item"><img src="images/series-1-450-3-7-94/platform-drawing-phf.webp" alt="Площадка ПХФ — оригинальный чертёж" loading="lazy" decoding="async"></div>
+        </div>
             <div class="gallery-item"><img src="images/series-1-450-3-7-94/platform-drawing-phf.webp" alt="Площадка ПХФ — фотография 1" loading="lazy" decoding="async"></div>
             <div class="gallery-item"><img src="images/series-1-450-3-7-94/platform-drawing-phf.webp" alt="Площадка ПХФ — фотография 2" loading="lazy" decoding="async"></div>
             <div class="gallery-item"><img src="images/series-1-450-3-7-94/platform-drawing-phf.webp" alt="Чертёжный альбом ПХФ — лист 1" loading="lazy" decoding="async"></div>
             <div class="gallery-item"><img src="images/series-1-450-3-7-94/platform-drawing-phf.webp" alt="Чертёжный альбом ПХФ — лист 2" loading="lazy" decoding="async"></div>
         </div>
         <div class="modal-nav" id="modalNav">
-            <button data-slide="0" onclick="scrollToSlide(0)" class="active">Вид</button>
-            <button data-slide="1" onclick="scrollToSlide(1)">Фото 1</button>
-            <button data-slide="2" onclick="scrollToSlide(2)">Фото 2</button>
-            <button data-slide="3" onclick="scrollToSlide(3)">Альбом 1</button>
-            <button data-slide="4" onclick="scrollToSlide(4)">Альбом 2</button>
+            <button data-slide="0" onclick="scrollToSlide(0)" class="active">Фото</button>
+            <button data-slide="1" onclick="scrollToSlide(1)">Чертёж</button>
         </div>
     </div>
 </div>
