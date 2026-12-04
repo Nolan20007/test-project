@@ -67,6 +67,7 @@ jobs:
           retention-days: 14
 
 
+  # One shared product photo and drawing are sufficient for the PHF family.
   collect-phf:
     runs-on: ubuntu-latest
     timeout-minutes: 45
