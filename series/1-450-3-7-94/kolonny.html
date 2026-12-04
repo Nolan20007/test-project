@@ -870,8 +870,14 @@
         </div>
     </div>
 
-    <h2 class="lgv-pricing-title">Колонны КГ — выпуск 2</h2>
-    <div id="nomenclature-kg" class="nomenclature-container">
+    <h2 class="lgv-pricing-title">Номенклатура колонн КГ и КХ</h2>
+    <div class="angle-filter" id="kolonny-type-filter" role="group" aria-label="Фильтр по типу колонн">
+        <span class="angle-filter__label">Показать:</span>
+        <button type="button" class="angle-filter__button active" data-kolonny-filter="all" aria-pressed="true">Все</button>
+        <button type="button" class="angle-filter__button" data-kolonny-filter="KG" aria-pressed="false">КГ</button>
+        <button type="button" class="angle-filter__button" data-kolonny-filter="KX" aria-pressed="false">КХ</button>
+    </div>
+    <div id="nomenclature-container" class="nomenclature-container">
 <!-- NOMENCLATURE_START -->
 <table class="nomenclature-table nomenclature-table--compact"><thead><tr>
     <th>Фото</th><th>Изделие</th><th>Высота H, мм</th>
@@ -995,15 +1001,7 @@
       </div></td>
       <td><button type="button" class="cart-button" data-item-id="KG-78" data-item-name="Колонна КГ-78 по серии 1.450.3-7.94"
             data-item-length="780" data-item-weight="133.1">В корзину</button></td>
-    </tr></tbody></table>
-<!-- NOMENCLATURE_END -->
-</div>
-    <h2 class="lgv-pricing-title">Колонны КХ — выпуск 1</h2>
-    <div id="nomenclature-kx" class="nomenclature-container">
-<!-- NOMENCLATURE_START -->
-<table class="nomenclature-table nomenclature-table--compact"><thead><tr>
-    <th>Фото</th><th>Изделие</th><th>Высота H, мм</th>
-    <th>Масса, кг</th><th>Цена</th><th>ед. изм.</th><th>Количество</th><th>Корзина</th></tr></thead><tbody><tr id="item-KX-12">
+    </tr><tr id="item-KX-12">
       <td class="product-thumb-cell"><img src="/images/kolonny/foto-1.webp" alt="Колонна КХ-12 по серии 1.450.3-7.94" width="56" height="56" style="width:56px;height:56px;max-height:56px;object-fit:contain;" loading="lazy" decoding="async" ></td>
       <td><a href="/products/kolonny-seriya-1-450-3-7-94/kolonna-kx-12.html" style="color: var(--primary-color); text-decoration: underline;">Колонна КХ-12 по серии 1.450.3-7.94</a></td><td>1200</td><td>32.5</td>
       <td>от 6 500 руб.</td><td>шт</td><td class="cart-cell"><div class="quantity-control">
@@ -1125,7 +1123,7 @@
             data-item-length="780" data-item-weight="161.9">В корзину</button></td>
     </tr></tbody></table>
 <!-- NOMENCLATURE_END -->
-</div>
+    </div>
 
     <div class="price-description">
         <p>В каталоге представлены 12 исполнений колонн КГ выпуска 2 и 12 исполнений колонн КХ выпуска 1. Для каждой модели указаны высота H, масса и конечная цена.</p>
@@ -1431,6 +1429,27 @@ function copyEmailToClipboard(btn) {
                 modalA11y.open();
             });
         }
+    }
+
+    /* Фильтр общего списка колонн: Все / КГ / КХ */
+    const kolonnyFilter = document.getElementById('kolonny-type-filter');
+    const kolonnyTable = document.querySelector('#nomenclature-container table');
+    if (kolonnyFilter && kolonnyTable) {
+        const filterButtons = kolonnyFilter.querySelectorAll('[data-kolonny-filter]');
+        const productRows = kolonnyTable.querySelectorAll('tbody tr');
+        filterButtons.forEach(button => {
+            button.addEventListener('click', function () {
+                const selected = this.dataset.kolonnyFilter;
+                productRows.forEach(row => {
+                    row.hidden = selected !== 'all' && !row.id.startsWith('item-' + selected + '-');
+                });
+                filterButtons.forEach(item => {
+                    const active = item === this;
+                    item.classList.toggle('active', active);
+                    item.setAttribute('aria-pressed', active ? 'true' : 'false');
+                });
+            });
+        });
     }
 
     window.changeImage = changeImage;
