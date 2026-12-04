@@ -1,0 +1,72 @@
+name: Import saved AWStroy images for LXV
+
+on:
+  push:
+    branches:
+      - align-lxv-to-lgv
+    paths:
+      - .github/workflows/import-lxv-assets.yml
+
+permissions:
+  actions: read
+  contents: write
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout LXV work branch
+        uses: actions/checkout@v4
+        with:
+          ref: align-lxv-to-lgv
+
+      - name: Download the existing AWStroy artifact (no new source download)
+        uses: actions/download-artifact@v4
+        with:
+          name: awstroy-photos-7
+          path: ./tmp-awstroy
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          run-id: 47083299420
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Convert the selected original files to WebP
+        run: |
+          npm install --no-save --package-lock=false sharp
+          node <<'NODE'
+          const sharp = require('sharp');
+          const path = require('path');
+          const fs = require('fs');
+          const root = path.join(process.cwd(), 'tmp-awstroy', 'LHV');
+          const out = path.join(process.cwd(), 'images', 'series-1-450-3-7-94');
+          fs.mkdirSync(out, { recursive: true });
+          const files = [
+            ['lestnica-lhv-45-12-7-seriya-1-450-3-7-94-01-870ce7915344.jpg', 'foto-lxv-awstroy.webp', 88],
+            ['lestnica-lhv-45-12-7-seriya-1-450-3-7-94-06-1b8f1b416390.jpg', 'chertezh-lxv-45-awstroy.webp', 92],
+            ['lestnica-lhv-60-6-7-seriya-1-450-3-7-94-06-667946a96ffd.jpg', 'chertezh-lxv-60-awstroy.webp', 92]
+          ];
+          (async () => {
+            for (const [source, target, quality] of files) {
+              const input = path.join(root, source);
+              if (!fs.existsSync(input)) throw new Error('Missing saved AWStroy artifact file: ' + input);
+              const output = path.join(out, target);
+              await sharp(input).webp({ quality, effort: 6 }).toFile(output);
+              console.log(target + ': ' + fs.statSync(output).size + ' bytes');
+            }
+          })().catch(error => { console.error(error); process.exit(1); });
+          NODE
+
+      - name: Remove temporary workflow and commit only LXV assets
+        run: |
+          rm -rf tmp-awstroy node_modules
+          rm -f package-lock.json
+          rm .github/workflows/import-lxv-assets.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add images/series-1-450-3-7-94/foto-lxv-awstroy.webp images/series-1-450-3-7-94/chertezh-lxv-45-awstroy.webp images/series-1-450-3-7-94/chertezh-lxv-60-awstroy.webp .github/workflows/import-lxv-assets.yml
+          git commit -m "Add original AWStroy images for LXV"
+          git push origin HEAD:align-lxv-to-lgv
