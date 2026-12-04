@@ -84,5 +84,6 @@
   "cartLengthUnit": "cm",
   "buyButtonLabel": "Уточнить стоимость",
   "similarProducts": [],
-  "expectedProductCount": 24
+  "expectedProductCount": 24,
+  "schemaImageFromMainImage": true
 }
