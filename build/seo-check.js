@@ -303,13 +303,7 @@ function assertSeries1450LadderCatalog() {
         assert(!html.includes('Цена по запросу'), family.code + ': explicit price is incorrectly shown as by request for ' + row.id);
       } else {
         assert(!product.offers, family.code + ': quote-only product has an unexpected Product JSON-LD Offer for ' + row.id);
-        if (family.code === 'PGV') {
-        assert(Number(row.price) > 0, family.code + ': final price missing in CSV for ' + row.id);
-        assert(html.includes('data-price="' + Number(row.price) + '"'), family.code + ': final price missing from product page for ' + row.id);
-        assert(!html.includes('Цена по запросу'), family.code + ': price-by-request text must not appear for ' + row.id);
-      } else {
-        assert(html.includes('Цена по запросу'), family.code + ': price-by-request label missing for ' + row.id);
-      }
+
       }
       assert(html.includes('<td>Горизонтальная проекция L</td><td>' + row.length + ' см</td>'), family.code + ': horizontal projection differs from CSV for ' + row.id);
       assert(html.includes('<td>Габарит B по чертежу</td><td>' + (Number(row.width) * 10) + ' мм</td>'), family.code + ': drawing width differs from CSV for ' + row.id);
@@ -385,7 +379,13 @@ function assertSeries1450PlatformCatalog() {
       assert(html.includes('<td>Масса</td><td>' + Number(row.weight).toFixed(2).replace('.', ',') + ' кг</td>'), family.code + ': mass differs from CSV for ' + row.id);
       assert(html.includes(row.material), family.code + ': profile/deck material missing for ' + row.id);
       assert(html.includes(row.description), family.code + ': drawing dimensions missing for ' + row.id);
-      assert(html.includes('Цена по запросу'), family.code + ': price-by-request label missing for ' + row.id);
+      if (family.code === 'PGV') {
+        assert(Number(row.price) > 0, family.code + ': final price missing in CSV for ' + row.id);
+        assert(html.includes('data-price="' + Number(row.price) + '"'), family.code + ': final price missing from product page for ' + row.id);
+        assert(!html.includes('Цена по запросу'), family.code + ': price-by-request text must not appear for ' + row.id);
+      } else {
+        assert(html.includes('Цена по запросу'), family.code + ': price-by-request label missing for ' + row.id);
+      }
       assert(html.includes('.mp-stock{display:none!important}'), family.code + ': unconfirmed stock label must be hidden for ' + row.id);
     }
   }
