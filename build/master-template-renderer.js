@@ -57,7 +57,8 @@ function getProductModel(row, groupContent = '') {
 function renderMasterProduct(template, group, row, rows, relatedVariantGroups = [], groupContent = '', similarProductGroups = []) {
   if (!group || typeof group !== 'object') throw new Error('A product group configuration is required.');
   if (!row || !row.id || !row.name) throw new Error('Product row must contain id and name.');
-  const widthCm = Number(row.width);
+  const widthRaw = String(row.width == null ? '' : row.width).trim();
+  const widthCm = widthRaw ? Number(widthRaw) : (group.allowMissingWidth ? 0 : NaN);
   const widthMm = Math.round(widthCm * 10);
   const lengthSource = group.productLengthField ? row[group.productLengthField] : row.length;
   const lengthDivisor = Number(group.productLengthDivisor) > 0 ? Number(group.productLengthDivisor) : 1;
@@ -70,7 +71,10 @@ function renderMasterProduct(template, group, row, rows, relatedVariantGroups = 
   const price = csvPrice > 0 ? csvPrice : (Number(group.pricePerKg) > 0 ? Math.round(weight * Number(group.pricePerKg)) : 0);
   const stepCount = Number(row.step_count);
   const hasStepCount = Number.isInteger(stepCount) && stepCount > 0;
-  if (![widthMm, widthCm, lengthCm, weight].every(Number.isFinite) || widthMm <= 0 || lengthCm <= 0 || weight <= 0 || (row.step_count && !hasStepCount) || !group.construction.availableWidthsMm.includes(widthMm) || lengthCm * 10 < group.construction.lengthRangeMm[0] || lengthCm * 10 > group.construction.lengthRangeMm[1]) {
+  const invalidWidth = group.allowMissingWidth
+    ? Boolean(widthRaw) && (!Number.isFinite(widthCm) || widthCm <= 0)
+    : (!Number.isFinite(widthCm) || widthMm <= 0 || !group.construction.availableWidthsMm.includes(widthMm));
+  if (!Number.isFinite(lengthCm) || !Number.isFinite(weight) || invalidWidth || lengthCm <= 0 || weight <= 0 || (row.step_count && !hasStepCount) || lengthCm * 10 < group.construction.lengthRangeMm[0] || lengthCm * 10 > group.construction.lengthRangeMm[1]) {
     throw new Error('Invalid dimensions or weight for ' + row.id);
   }
 
@@ -162,7 +166,7 @@ function renderMasterProduct(template, group, row, rows, relatedVariantGroups = 
     '<div class="gallery-item"><img src="' + escapeHtml(item.src) + '" alt="' + escapeHtml(item.alt) + '" loading="lazy" decoding="async"></div>'
   ).join('\n            ');
 
-  const widthDisplay = group.widthDisplayUnit === 'both' ? widthMm + ' мм (' + widthCm + ' см)' : widthMm + ' мм';
+  const widthDisplay = group.allowMissingWidth ? 'не применяется' : group.widthDisplayUnit === 'both' ? widthMm + ' мм (' + widthCm + ' см)' : widthMm + ' мм';
   const specifications = Array.isArray(group.specifications)
     ? group.specifications.map(item => [item.label, formatProductTemplate(item.valueTemplate != null ? item.valueTemplate : item.value, values)])
     : [
@@ -475,7 +479,7 @@ function renderMasterProduct(template, group, row, rows, relatedVariantGroups = 
     '{{PRODUCT_SKU}}': escapeHtml(row.id),
     '{{PRODUCT_SCHEMA_IMAGE_URL}}': schemaImage,
     '{{PRODUCT_LENGTH_CM}}': String(lengthCm),
-    '{{PRODUCT_WIDTH_MM}}': String(widthMm),
+    '{{PRODUCT_WIDTH_MM}}': group.allowMissingWidth ? '' : String(widthMm),
     '{{PRODUCT_WEIGHT}}': String(weight),
 
     '{{PRODUCT_NAME}}': escapeHtml(productName),
