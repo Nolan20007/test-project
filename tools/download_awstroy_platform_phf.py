@@ -24,10 +24,8 @@ def check_robots(request):
 def collect_images(page):
     page.evaluate("""async () => {
       const wait=ms=>new Promise(r=>setTimeout(r,ms));
-      let last=0;
-      for(let i=0;i<12;i++){ window.scrollTo(0,document.body.scrollHeight); await wait(450);
-        const h=document.body.scrollHeight; if(h===last) break; last=h; }
-      window.scrollTo(0,0); await wait(500);
+      for(let i=0;i<5;i++){ window.scrollTo(0,document.body.scrollHeight); await wait(350); }
+      window.scrollTo(0,0); await wait(400);
     }""")
     raw = page.evaluate("""() => {
       const out=[];
@@ -36,27 +34,23 @@ def collect_images(page):
         if(!['http:','https:'].includes(u.protocol)) return;
         out.push({url:u.href,alt:alt||'',source});
       } catch {} };
-      const roots=[...document.querySelectorAll('main,#primary,.site-main,.woocommerce,.product,.product-page,[class*="product"]')];
-      const scope=[...new Set(roots.length?roots:[document.body])];
-      for(const root of scope){
-        for(const img of root.querySelectorAll('img')){
-          const alt=img.alt||img.title||'';
-          add(img.currentSrc,alt,'img-current'); add(img.src,alt,'img-src');
-          for(const attr of ['data-src','data-lazy-src','data-original','data-large_image','data-large-image','data-zoom-image','data-full','data-image'])
-            add(img.getAttribute(attr),alt,'img-'+attr);
-          if(img.srcset) for(const entry of img.srcset.split(',')) add(entry.trim().split(/\\s+/)[0],alt,'img-srcset');
-          const picture=img.closest('picture');
-          if(picture) for(const source of picture.querySelectorAll('source[srcset]'))
-            for(const entry of source.srcset.split(',')) add(entry.trim().split(/\\s+/)[0],alt,'picture-srcset');
-          const link=img.closest('a[href]'); if(link) add(link.href,alt,'image-link');
-        }
-        for(const a of root.querySelectorAll('a[href]')){
-          if(/\\.(?:jpe?g|png|webp|avif|gif)(?:$|[?#])/i.test(a.href)) add(a.href,a.title||a.innerText||'','linked-image');
-        }
-        for(const el of root.querySelectorAll('[style*="background"]')){
-          const bg=getComputedStyle(el).backgroundImage;
-          for(const match of bg.matchAll(/url\\(["']?(.*?)["']?\\)/g)) add(match[1],el.getAttribute('aria-label')||'','css-background');
-        }
+      const root=document.body;
+      for(const img of root.querySelectorAll('img')){
+        const alt=img.alt||img.title||'';
+        add(img.currentSrc,alt,'img-current'); add(img.src,alt,'img-src');
+        for(const attr of ['data-src','data-lazy-src','data-original','data-large_image','data-large-image','data-zoom-image','data-full','data-image'])
+          add(img.getAttribute(attr),alt,'img-'+attr);
+        if(img.srcset) for(const entry of img.srcset.split(',')) add(entry.trim().split(/\\s+/)[0],alt,'img-srcset');
+        const picture=img.closest('picture');
+        if(picture) for(const source of picture.querySelectorAll('source[srcset]'))
+          for(const entry of source.srcset.split(',')) add(entry.trim().split(/\\s+/)[0],alt,'picture-srcset');
+        const link=img.closest('a[href]'); if(link) add(link.href,alt,'image-link');
+      }
+      for(const a of root.querySelectorAll('a[href]'))
+        if(/\\.(?:jpe?g|png|webp|avif|gif)(?:$|[?#])/i.test(a.href)) add(a.href,a.title||a.innerText||'','linked-image');
+      for(const el of root.querySelectorAll('[style*="background"]')){
+        const bg=getComputedStyle(el).backgroundImage;
+        for(const match of bg.matchAll(/url\\(["']?(.*?)["']?\\)/g)) add(match[1],el.getAttribute('aria-label')||'','css-background');
       }
       for(const entry of performance.getEntriesByType('resource'))
         if(entry.initiatorType==='img') add(entry.name,'','performance-img');
@@ -69,15 +63,16 @@ def collect_images(page):
         if url in seen or not re.search(r"\\.(?:jpe?g|png|webp|avif|gif)(?:$|[?#])",url,re.I): continue
         path=urlparse(url).path.lower()
         if any(x in path for x in ("logo","icon","banner","placeholder","/thumb/","/avatar/")): continue
-        if re.search(r"-\\d{2,4}x\\d{2,4}(?=\\.)",path): continue
+        if item.get("alt") and not re.search(r"площадк|пхф",item["alt"],re.I) and item.get("source") not in ("performance-img","linked-image","image-link"): continue
         seen.add(url)
         try:
-            dims=page.evaluate("""url=>new Promise(resolve=>{const im=new Image(),t=setTimeout(()=>resolve([0,0]),12000);
+            dims=page.evaluate("""url=>new Promise(resolve=>{const im=new Image(),t=setTimeout(()=>resolve([0,0]),5000);
               im.onload=()=>{clearTimeout(t);resolve([im.naturalWidth,im.naturalHeight])};
               im.onerror=()=>{clearTimeout(t);resolve([0,0])}; im.src=url;})""",url)
-            if dims[0]>=300 and dims[1]>=200:
+            if dims[0]>=250 and dims[1]>=200:
                 item["width"],item["height"]=dims
                 result.append(item)
+                if len(result)>=12: break
         except Exception: pass
     if not result:
         print(f"[IMAGE DEBUG] document.images={raw['imageCount']} raw_candidates={len(candidates)} url={page.url}",flush=True)
@@ -95,7 +90,7 @@ def main():
         context=browser.new_context(viewport={"width":1440,"height":1000},user_agent=UA)
         check_robots(context.request)
         page=context.new_page()
-        products=[(l,w) for l in LENGTHS for w in WIDTHS]
+        products=[(21,7)]
         for i,(length,width) in enumerate(products,1):
             url=BASE.format(length=length,width=width)
             try:
