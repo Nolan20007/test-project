@@ -25,48 +25,63 @@ def collect_images(page):
     page.evaluate("""async () => {
       const wait=ms=>new Promise(r=>setTimeout(r,ms));
       let last=0;
-      for(let i=0;i<10;i++){ window.scrollTo(0,document.body.scrollHeight); await wait(350);
+      for(let i=0;i<12;i++){ window.scrollTo(0,document.body.scrollHeight); await wait(450);
         const h=document.body.scrollHeight; if(h===last) break; last=h; }
-      window.scrollTo(0,0); await wait(300);
+      window.scrollTo(0,0); await wait(500);
     }""")
     raw = page.evaluate("""() => {
       const out=[];
-      const add=(url,alt='',source='')=>{ if(!url) return; try {
-        const u=new URL(url,location.href); if(u.hostname!=='awstroy.ru' && !u.hostname.endsWith('.awstroy.ru')) return;
-        out.push({url:u.href,alt,source});
+      const add=(url,alt='',source='')=>{ if(!url || typeof url!=='string') return; try {
+        const u=new URL(url,location.href);
+        if(!['http:','https:'].includes(u.protocol)) return;
+        out.push({url:u.href,alt:alt||'',source});
       } catch {} };
-      const roots=[...document.querySelectorAll('.woocommerce-product-gallery, .product, main, #primary')];
-      const root=roots[0]||document.body;
-      for(const img of root.querySelectorAll('img')){
-        const alt=img.alt||img.title||'';
-        add(img.currentSrc,alt,'current'); add(img.src,alt,'src');
-        for(const a of ['data-src','data-large_image','data-large-image','data-zoom-image','data-full','data-original'])
-          add(img.getAttribute(a),alt,a);
-        if(img.srcset) for(const x of img.srcset.split(',')) add(x.trim().split(/\\s+/)[0],alt,'srcset');
-        const a=img.closest('a[href]'); if(a) add(a.href,alt,'anchor');
+      const roots=[...document.querySelectorAll('main,#primary,.site-main,.woocommerce,.product,.product-page,[class*="product"]')];
+      const scope=[...new Set(roots.length?roots:[document.body])];
+      for(const root of scope){
+        for(const img of root.querySelectorAll('img')){
+          const alt=img.alt||img.title||'';
+          add(img.currentSrc,alt,'img-current'); add(img.src,alt,'img-src');
+          for(const attr of ['data-src','data-lazy-src','data-original','data-large_image','data-large-image','data-zoom-image','data-full','data-image'])
+            add(img.getAttribute(attr),alt,'img-'+attr);
+          if(img.srcset) for(const entry of img.srcset.split(',')) add(entry.trim().split(/\\s+/)[0],alt,'img-srcset');
+          const picture=img.closest('picture');
+          if(picture) for(const source of picture.querySelectorAll('source[srcset]'))
+            for(const entry of source.srcset.split(',')) add(entry.trim().split(/\\s+/)[0],alt,'picture-srcset');
+          const link=img.closest('a[href]'); if(link) add(link.href,alt,'image-link');
+        }
+        for(const a of root.querySelectorAll('a[href]')){
+          if(/\\.(?:jpe?g|png|webp|avif|gif)(?:$|[?#])/i.test(a.href)) add(a.href,a.title||a.innerText||'','linked-image');
+        }
+        for(const el of root.querySelectorAll('[style*="background"]')){
+          const bg=getComputedStyle(el).backgroundImage;
+          for(const match of bg.matchAll(/url\\(["']?(.*?)["']?\\)/g)) add(match[1],el.getAttribute('aria-label')||'','css-background');
+        }
       }
-      for(const a of root.querySelectorAll('a[href]')){
-        if(/\\.(jpe?g|png|webp|avif)(?:$|[?#])/i.test(a.href)) add(a.href,a.title||a.innerText||'','linked');
-      }
-      for(const e of performance.getEntriesByType('resource')) if(e.initiatorType==='img') add(e.name,'','resource');
-      return out;
+      for(const entry of performance.getEntriesByType('resource'))
+        if(entry.initiatorType==='img') add(entry.name,'','performance-img');
+      return {images:out,imageCount:document.images.length};
     }""")
+    candidates=raw["images"]
     seen=set(); result=[]
-    for item in raw:
+    for item in candidates:
         url=item["url"]
-        if url in seen or not re.search(r"\\.(jpe?g|png|webp|avif)(?:$|[?#])",url,re.I): continue
+        if url in seen or not re.search(r"\\.(?:jpe?g|png|webp|avif|gif)(?:$|[?#])",url,re.I): continue
         path=urlparse(url).path.lower()
-        if any(x in path for x in ("logo","icon","banner","placeholder","/thumb/")): continue
+        if any(x in path for x in ("logo","icon","banner","placeholder","/thumb/","/avatar/")): continue
         if re.search(r"-\\d{2,4}x\\d{2,4}(?=\\.)",path): continue
         seen.add(url)
         try:
-            dims=page.evaluate("""url=>new Promise(resolve=>{const im=new Image(),t=setTimeout(()=>resolve([0,0]),10000);
+            dims=page.evaluate("""url=>new Promise(resolve=>{const im=new Image(),t=setTimeout(()=>resolve([0,0]),12000);
               im.onload=()=>{clearTimeout(t);resolve([im.naturalWidth,im.naturalHeight])};
               im.onerror=()=>{clearTimeout(t);resolve([0,0])}; im.src=url;})""",url)
-            if dims[0]>=500 and dims[1]>=300:
+            if dims[0]>=300 and dims[1]>=200:
                 item["width"],item["height"]=dims
                 result.append(item)
         except Exception: pass
+    if not result:
+        print(f"[IMAGE DEBUG] document.images={raw['imageCount']} raw_candidates={len(candidates)} url={page.url}",flush=True)
+        for item in candidates[:20]: print("[IMAGE CANDIDATE]",item.get("source"),item["url"],item.get("alt",""),flush=True)
     return result
 
 def main():
