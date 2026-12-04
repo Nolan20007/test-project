@@ -263,3 +263,5 @@
 - Страница `series/1-450-3-7-94/kolonny.html` содержит две таблицы по 12 исполнений; все 24 существующие товарные страницы сгенерированы по `templates/master-template.html`.
 - Build + SEO run `47393918194` — **success**. Проверка подтвердила 1289 URL sitemap, 1236 CSV-backed Product pages, две таблицы колонн, 24 Product JSON-LD и соответствие изображений CSV.
 - Текущий commit ветки: `eada0fde18653adaaca21c651a6344f3119b75f6`. Изменения остаются только в `kolonny-catalog-to-lgv`; merge, GitHub Pages deploy и визуальная проверка опубликованного сайта не выполнялись.
+
+- Draft PR **#146** открыт для проверки: https://github.com/Nolan20007/test-project/pull/146. PR не объединён; публикации и Pages deploy нет. После финальной правки описаний build + SEO branch workflow `47394655120` завершился success; сгенерированы все 24 карточки и две таблицы.
