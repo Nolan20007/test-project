@@ -495,3 +495,11 @@
 - Build + SEO run `47393918194` — **success**: 1289 URL sitemap, 1236 CSV-backed Product pages, таблицы и Product JSON-LD проверены.
 - Ветка: `kolonny-catalog-to-lgv`; commit `eada0fde18653adaaca21c651a6344f3119b75f6`. В `main` не объединено, публикации и Pages deploy нет. Обычная браузерная проверка на опубликованном сайте ещё не выполнялась.
 - Следующий шаг: открыть draft PR для просмотра изменений; не объединять и не публиковать без отдельного согласия пользователя.
+
+
+## Колонны КГ/КХ — draft PR для проверки (4 декабря 2026)
+
+- Открыт draft PR **#146**: https://github.com/Nolan20007/test-project/pull/146. PR открыт, не объединён.
+- После финальной правки описаний build + SEO branch workflow run `47394655120` — **success**; сборщик сформировал обе таблицы по 12 строк и все 24 индивидуальные карточки. SEO-проверка прошла: 1289 sitemap URLs, 1236 CSV-backed Product pages, Product JSON-LD.
+- Generated-output commit: `738afa1e1d9e91a4d66fea48b2d18c37a63e168c`. Все изменения остаются в ветке `kolonny-catalog-to-lgv`.
+- Публикации и GitHub Pages deploy нет. Не объединять PR без отдельного разрешения пользователя; обычная проверка живого сайта возможна только после отдельного решения о публикации.
