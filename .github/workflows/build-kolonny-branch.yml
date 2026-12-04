@@ -1,0 +1,47 @@
+name: Build column catalog pages on work branch
+
+on:
+  push:
+    branches: [kolonny-catalog-to-lgv]
+    paths:
+      - ".github/workflows/build-kolonny-branch.yml"
+      - "build/build.js"
+      - "build/master-template-renderer.js"
+      - "build/seo-check.js"
+      - "data/kolonny-*.csv"
+      - "data/product-groups/kolonny-*.json"
+      - "data/product-urls.json"
+      - "templates/group-content/kolonny-*.html"
+      - "series/1-450-3-7-94/kolonny.html"
+      - "images/kolonny/**"
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-commit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout catalog branch
+        uses: actions/checkout@v4
+        with:
+          ref: kolonny-catalog-to-lgv
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Generate all catalog HTML and product cards
+        run: node build/build.js
+      - name: Validate SEO, tables and Product JSON-LD
+        run: node build/seo-check.js
+      - name: Commit only the column catalog outputs
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add 'products/kolonny-seriya-1-450-3-7-94/' 'series/1-450-3-7-94/kolonny.html' sitemap.xml llms.txt
+          if git diff --cached --quiet; then
+            echo "Column catalog outputs already up to date"
+          else
+            git commit -m "Generate KG and KX column product pages"
+            git push origin HEAD:kolonny-catalog-to-lgv
+          fi

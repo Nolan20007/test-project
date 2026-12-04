@@ -1,0 +1,72 @@
+{
+  "id": "kolonny-kx-seriya-1-450-3-7-94",
+  "status": "active",
+  "template": "templates/master-template.html",
+  "productFolder": "kolonny-seriya-1-450-3-7-94",
+  "catalogPage": "series/1-450-3-7-94/kolonny.html",
+  "catalogTitle": "Колонны КГ и КХ серии 1.450.3-7.94",
+  "groupTitle": "Колонны КХ серии 1.450.3-7.94",
+  "headerSubtitle": "Колонны КХ выпуска 1 по спецификации КМ5",
+  "project": "Серия 1.450.3-7.94",
+  "projectFromName": false,
+  "albumReference": "Серия 1.450.3-7.94, выпуск 1",
+  "csv": "data/kolonny-kx-products-seriya-1-450-3-7-94.csv",
+  "productIds": [
+    "KX-12",
+    "KX-18",
+    "KX-24",
+    "KX-30",
+    "KX-36",
+    "KX-42",
+    "KX-48",
+    "KX-54",
+    "KX-60",
+    "KX-66",
+    "KX-72",
+    "KX-78"
+  ],
+  "productLengthField": "height",
+  "productLengthDivisor": 10,
+  "stepLengthField": "length",
+  "angleField": "angle",
+  "heightField": "height",
+  "allowMissingWidth": true,
+  "productNameTemplate": "Колонна {model} по серии 1.450.3-7.94",
+  "headerTitleTemplate": "Колонна {model} — серия 1.450.3-7.94, высота {heightMm} мм",
+  "breadcrumbNameTemplate": "Колонна {model}",
+  "skuLineTemplate": "Артикул: {model} | Высота H: {heightMm} мм",
+  "cartItemNameTemplate": "Колонна {model} по серии 1.450.3-7.94, высота {heightMm} мм",
+  "seoTitleTemplate": "Колонна {model} по серии 1.450.3-7.94, высота {heightMm} мм — характеристики",
+  "seoDescriptionTemplate": "Колонна {model} по серии 1.450.3-7.94, выпуск 1. Высота H {heightMm} мм, масса {weightFormatted} кг. Цена {priceFormatted} ₽.",
+  "schemaNameTemplate": "Колонна {model} по серии 1.450.3-7.94",
+  "schemaDescriptionTemplate": "Колонна {model}, серия 1.450.3-7.94, выпуск 1. Высота H {heightMm} мм, масса {weightFormatted} кг. {rowDescription}.",
+  "schemaMpnTemplate": "{id}",
+  "schemaImage": "images/default-product.svg",
+  "schemaBrand": {
+    "@type": "Brand",
+    "name": "Колонны серии 1.450.3-7.94"
+  },
+  "schemaItemCondition": "https://schema.org/NewCondition",
+  "schemaSeller": {
+    "@type": "Organization",
+    "name": "ИП Гневашева Кристина Дмитриевна"
+  },
+  "construction": {
+    "type": "Стальная колонна",
+    "availableWidthsMm": [],
+    "lengthRangeMm": [
+      1200,
+      7800
+    ]
+  },
+  "dimension1Label": "Высота H",
+  "dimension2Label": "не применяется",
+  "otherSizesLabel": "Колонны КХ серии 1.450.3-7.94",
+  "otherSizesLinkTextTemplate": "{model} — высота {heightMm} мм",
+  "groupContentTemplate": "templates/group-content/kolonny-kx-series-1-450-3-7-94.html",
+  "cartLengthUnit": "cm",
+  "buyButtonLabel": "Добавить в корзину",
+  "similarProducts": [],
+  "expectedProductCount": 12,
+  "schemaImageFromMainImage": true
+}

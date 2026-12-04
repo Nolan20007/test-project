@@ -140,6 +140,10 @@ const PAGES = [
 
   { html: 'ssg1.html', tables: [{ id: 'nomenclature-container', csv: 'data/ssg1-products.csv' }] },
   { html: 'lestnitsy-lgv-seriya-1-450-3-7-94.html', tables: [{ id: 'nomenclature-container', csv: 'data/lgv-products.csv', hidePrimaryDimension: true, extraDimensions: [{ field: 'height', label: 'Высота, см', divisor: 10 }, { field: 'width', label: 'Ширина, см' }], compactTable: true, hideAvailability: true, sortByAngle: true, cartLengthField: 'height', cartLengthDivisor: 10 }] },
+  { html: 'series/1-450-3-7-94/kolonny.html', tables: [
+      { id: 'nomenclature-kg', csv: 'data/kolonny-kg-products-seriya-1-450-3-7-94.csv', hidePrimaryDimension: true, extraDimensions: [{ field: 'height', label: 'Высота H, мм' }], compactTable: true, hideAvailability: true, rootRelativePaths: true, cartLengthField: 'height', cartLengthDivisor: 10 },
+      { id: 'nomenclature-kx', csv: 'data/kolonny-kx-products-seriya-1-450-3-7-94.csv', hidePrimaryDimension: true, extraDimensions: [{ field: 'height', label: 'Высота H, мм' }], compactTable: true, hideAvailability: true, rootRelativePaths: true, cartLengthField: 'height', cartLengthDivisor: 10 }
+  ] },
   { html: 'series/1-450-3-7-94/ploshchadki-pgv.html', tables: [{ id: 'nomenclature-container', csv: 'data/pgv-products-seriya-1-450-3-7-94.csv', dimensionHeaders: ['Длина, см', 'Ширина, см'], compactTable: true, hideAvailability: true, rootRelativePaths: true }] },
   { html: 'series/1-450-3-7-94/ploshchadki-pgr.html', tables: [{ id: 'nomenclature-container', csv: 'data/pgr-products-seriya-1-450-3-7-94.csv', dimensionHeaders: ['Длина, см', 'Ширина, см'], compactTable: true, hideAvailability: true, rootRelativePaths: true }] },
   { html: 'series/1-450-3-7-94/ploshchadki-pgf.html', tables: [{ id: 'nomenclature-container', csv: 'data/pgf-products-seriya-1-450-3-7-94.csv', dimensionHeaders: ['Длина, см', 'Ширина, см'], compactTable: true, hideAvailability: true, rootRelativePaths: true }] },
@@ -696,6 +700,7 @@ const ALL_HTML_FILES = [
   'series/1-450-3-7-94/ploshchadki-phv.html',
   'series/1-450-3-7-94/ploshchadki-phr.html',
   'series/1-450-3-7-94/ploshchadki-pgf.html',
+  'series/1-450-3-7-94/kolonny.html',
   'series/1-450-3-7-94/ploshchadki-pgv.html',
   'series/1-450-3-7-94/ploshchadki-pgr.html',
   'series/1-450-3-7-94/stremyanki-skh.html',

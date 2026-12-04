@@ -1,0 +1,13 @@
+id,name,length,width,weight,price,unit,available,image,material,description,images,height
+KX-12,"Колонна КХ-12 по серии 1.450.3-7.94",120,,32.5,6500,шт,по запросу,images/kolonny/foto-1.webp,"","Состав элементов по спецификации КМ5 выпуска 1",images/kolonny/foto-1.webp;images/kolonny/chertezh-kx-12.webp,1200
+KX-18,"Колонна КХ-18 по серии 1.450.3-7.94",180,,44.3,8860,шт,по запросу,images/kolonny/foto-1.webp,"","Состав элементов по спецификации КМ5 выпуска 1",images/kolonny/foto-1.webp;images/kolonny/chertezh-kx-18.webp,1800
+KX-24,"Колонна КХ-24 по серии 1.450.3-7.94",240,,56,11200,шт,по запросу,images/kolonny/foto-1.webp,"","Состав элементов по спецификации КМ5 выпуска 1",images/kolonny/foto-1.webp;images/kolonny/chertezh-kx-24.webp,2400
+KX-30,"Колонна КХ-30 по серии 1.450.3-7.94",300,,67.8,13560,шт,по запросу,images/kolonny/foto-1.webp,"","Состав элементов по спецификации КМ5 выпуска 1",images/kolonny/foto-1.webp;images/kolonny/chertezh-kx-30.webp,3000
+KX-36,"Колонна КХ-36 по серии 1.450.3-7.94",360,,79.6,15920,шт,по запросу,images/kolonny/foto-1.webp,"","Состав элементов по спецификации КМ5 выпуска 1",images/kolonny/foto-1.webp;images/kolonny/chertezh-kx-36.webp,3600
+KX-42,"Колонна КХ-42 по серии 1.450.3-7.94",420,,91.3,18260,шт,по запросу,images/kolonny/foto-1.webp,"","Состав элементов по спецификации КМ5 выпуска 1",images/kolonny/foto-1.webp;images/kolonny/chertezh-kx-42.webp,4200
+KX-48,"Колонна КХ-48 по серии 1.450.3-7.94",480,,103.1,20620,шт,по запросу,images/kolonny/foto-1.webp,"","Состав элементов по спецификации КМ5 выпуска 1",images/kolonny/foto-1.webp;images/kolonny/chertezh-kx-48.webp,4800
+KX-54,"Колонна КХ-54 по серии 1.450.3-7.94",540,,114.8,22960,шт,по запросу,images/kolonny/foto-1.webp,"","Состав элементов по спецификации КМ5 выпуска 1",images/kolonny/foto-1.webp;images/kolonny/chertezh-kx-54.webp,5400
+KX-60,"Колонна КХ-60 по серии 1.450.3-7.94",600,,126.6,25320,шт,по запросу,images/kolonny/foto-1.webp,"","Состав элементов по спецификации КМ5 выпуска 1",images/kolonny/foto-1.webp;images/kolonny/chertezh-kx-60.webp,6000
+KX-66,"Колонна КХ-66 по серии 1.450.3-7.94",660,,138.4,27680,шт,по запросу,images/kolonny/foto-1.webp,"","Состав элементов по спецификации КМ5 выпуска 1",images/kolonny/foto-1.webp;images/kolonny/chertezh-kx-66.webp,6600
+KX-72,"Колонна КХ-72 по серии 1.450.3-7.94",720,,150.1,30020,шт,по запросу,images/kolonny/foto-1.webp,"","Состав элементов по спецификации КМ5 выпуска 1",images/kolonny/foto-1.webp;images/kolonny/chertezh-kx-72.webp,7200
+KX-78,"Колонна КХ-78 по серии 1.450.3-7.94",780,,161.9,32380,шт,по запросу,images/kolonny/foto-1.webp,"","Состав элементов по спецификации КМ5 выпуска 1",images/kolonny/foto-1.webp;images/kolonny/chertezh-kx-78.webp,7800
