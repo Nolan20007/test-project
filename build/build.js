@@ -141,8 +141,7 @@ const PAGES = [
   { html: 'ssg1.html', tables: [{ id: 'nomenclature-container', csv: 'data/ssg1-products.csv' }] },
   { html: 'lestnitsy-lgv-seriya-1-450-3-7-94.html', tables: [{ id: 'nomenclature-container', csv: 'data/lgv-products.csv', hidePrimaryDimension: true, extraDimensions: [{ field: 'height', label: 'Высота, см', divisor: 10 }, { field: 'width', label: 'Ширина, см' }], compactTable: true, hideAvailability: true, sortByAngle: true, cartLengthField: 'height', cartLengthDivisor: 10 }] },
   { html: 'series/1-450-3-7-94/kolonny.html', tables: [
-      { id: 'nomenclature-kg', csv: 'data/kolonny-kg-products-seriya-1-450-3-7-94.csv', hidePrimaryDimension: true, extraDimensions: [{ field: 'height', label: 'Высота H, мм' }], compactTable: true, hideAvailability: true, rootRelativePaths: true, cartLengthField: 'height', cartLengthDivisor: 10 },
-      { id: 'nomenclature-kx', csv: 'data/kolonny-kx-products-seriya-1-450-3-7-94.csv', hidePrimaryDimension: true, extraDimensions: [{ field: 'height', label: 'Высота H, мм' }], compactTable: true, hideAvailability: true, rootRelativePaths: true, cartLengthField: 'height', cartLengthDivisor: 10 }
+      { id: 'nomenclature-container', csvs: ['data/kolonny-kg-products-seriya-1-450-3-7-94.csv', 'data/kolonny-kx-products-seriya-1-450-3-7-94.csv'], hidePrimaryDimension: true, extraDimensions: [{ field: 'height', label: 'Высота H, мм' }], compactTable: true, hideAvailability: true, rootRelativePaths: true, cartLengthField: 'height', cartLengthDivisor: 10 }
   ] },
   { html: 'series/1-450-3-7-94/ploshchadki-pgv.html', tables: [{ id: 'nomenclature-container', csv: 'data/pgv-products-seriya-1-450-3-7-94.csv', dimensionHeaders: ['Длина, см', 'Ширина, см'], compactTable: true, hideAvailability: true, rootRelativePaths: true }] },
   { html: 'series/1-450-3-7-94/ploshchadki-pgr.html', tables: [{ id: 'nomenclature-container', csv: 'data/pgr-products-seriya-1-450-3-7-94.csv', dimensionHeaders: ['Длина, см', 'Ширина, см'], compactTable: true, hideAvailability: true, rootRelativePaths: true }] },
@@ -1454,20 +1453,25 @@ function build() {
     const isPriceList = page.html === 'price-list.html';
 
     page.tables.forEach(t => {
-      const csvPath = path.resolve(__dirname, '..', t.csv);
-      if (!fs.existsSync(csvPath)) { console.warn(`  ⚠ Нет CSV: ${t.csv}`); return; }
-      const csv = fs.readFileSync(csvPath, 'utf8').replace(/^\uFEFF/, '');
-      let products = parseCSV(csv);
-      if (t.sortByAngle) {
-        products = products.slice().sort((a, b) => Number(a.angle) - Number(b.angle) || Number(a.height) - Number(b.height) || String(a.id).localeCompare(String(b.id), 'ru'));
+      const csvFiles = Array.isArray(t.csvs) ? t.csvs : [t.csv];
+      const products = [];
+      for (const csvRelPath of csvFiles) {
+        const csvPath = path.resolve(__dirname, '..', csvRelPath);
+        if (!fs.existsSync(csvPath)) {
+          console.warn(`  ⚠ Нет CSV: ${csvRelPath}`);
+          continue;
+        }
+        const csv = fs.readFileSync(csvPath, 'utf8').replace(/^\uFEFF/, '');
+        products.push(...parseCSV(csv));
       }
-
+      if (t.sortByAngle) {
+        products.sort((a, b) => Number(a.angle) - Number(b.angle) || Number(a.height) - Number(b.height) || String(a.id).localeCompare(String(b.id), 'ru'));
+      }
       if (!isPriceList) allProducts.push(...products);
-
       const newHtml = replaceContainer(html, t.id, buildTable(products, isPriceList, t.dimensionHeaders, t));
       if (newHtml !== html) {
         html = newHtml; changedThisPage = true;
-        console.log(`  ✅ ${page.html} → #${t.id} (${products.length} строк)`);
+        console.log(`  ✅ ${page.html} → #${t.id} (${products.length} строк из ${csvFiles.length} CSV)`);
       } else {
         console.log(`  · ${page.html} → #${t.id} без изменений`);
       }
