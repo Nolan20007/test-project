@@ -1,0 +1,43 @@
+name: Validate combined KG and KX catalog
+
+on:
+  push:
+    branches: [kolonny-type-filter]
+    paths:
+      - ".github/workflows/validate-kolonny-filter.yml"
+      - "build/build.js"
+      - "build/seo-check.js"
+      - "series/1-450-3-7-94/kolonny.html"
+      - "data/kolonny-*.csv"
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-validate:
+    if: "!contains(github.event.head_commit.message, 'Generate combined KG and KX nomenclature')"
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout filter branch
+        uses: actions/checkout@v4
+        with:
+          ref: kolonny-type-filter
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Generate catalog HTML
+        run: node build/build.js
+      - name: Validate catalog, SEO and Product JSON-LD
+        run: node build/seo-check.js
+      - name: Commit generated column catalog output
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add 'series/1-450-3-7-94/kolonny.html' sitemap.xml llms.txt
+          if git diff --cached --quiet; then
+            echo "Generated output already up to date"
+          else
+            git commit -m "Generate combined KG and KX nomenclature"
+            git push origin HEAD:kolonny-type-filter
+          fi
