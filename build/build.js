@@ -700,6 +700,7 @@ const ALL_HTML_FILES = [
   'series/1-450-3-7-94/ploshchadki-phv.html',
   'series/1-450-3-7-94/ploshchadki-phr.html',
   'series/1-450-3-7-94/ploshchadki-pgf.html',
+  'series/1-450-3-7-94/kolonny.html',
   'series/1-450-3-7-94/ploshchadki-pgv.html',
   'series/1-450-3-7-94/ploshchadki-pgr.html',
   'series/1-450-3-7-94/stremyanki-skh.html',
