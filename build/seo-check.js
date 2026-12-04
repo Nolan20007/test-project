@@ -410,7 +410,6 @@ function assertSeries1450AdditionalNoindexCatalogs() {
   const sitemap = fs.readFileSync(path.join(root, 'sitemap.xml'), 'utf8');
   const catalogs = [
     { file: 'series/1-450-3-7-94/perehodnye-ploshchadki.html', count: 6, label: 'transition platforms' },
-    { file: 'series/1-450-3-7-94/kolonny.html', count: 24, label: 'columns' },
     { file: 'series/1-450-3-7-94/svyazi.html', count: 5, label: 'ties' }
   ];
 
@@ -442,6 +441,49 @@ function assertSeries1450AdditionalNoindexCatalogs() {
       assert(/<meta\b[^>]*name=["']robots["'][^>]*content=["'][^"']*noindex/i.test(productHtml), catalog.label + ': unverified product page must remain noindex: ' + productPath);
     }
   }
+}
+
+
+function assertSeries1450ColumnsCatalog() {
+  const file = 'series/1-450-3-7-94/kolonny.html';
+  const html = fs.readFileSync(path.join(root, file), 'utf8');
+  const sitemap = fs.readFileSync(path.join(root, 'sitemap.xml'), 'utf8');
+  assert(html.includes('name="robots" content="index, follow"'), 'columns: verified catalog must be indexable');
+  assert(sitemap.includes('/' + file), 'columns: verified catalog must be in sitemap');
+  assert.strictEqual((html.match(/<tr id="item-KG-\\d+">/g) || []).length, 12, 'columns: expected 12 KG rows');
+  assert.strictEqual((html.match(/<tr id="item-KX-\\d+">/g) || []).length, 12, 'columns: expected 12 KX rows');
+  assert(html.includes('images/kolonny/foto-1.webp'), 'columns: common photo is missing from catalog');
+  const manifestPath = path.join(root, 'images/kolonny/manifest.csv');
+  assert(fs.existsSync(manifestPath), 'columns: selected source manifest is missing');
+  const manifest = readCsv('images/kolonny/manifest.csv');
+  assert.strictEqual(manifest.length, 25, 'columns: expected one photo and 24 drawings in the selected manifest');
+  const productGroups = [
+    { prefix: 'KG', family: 'КГ', csv: 'data/kolonny-kg-products-seriya-1-450-3-7-94.csv' },
+    { prefix: 'KX', family: 'КХ', csv: 'data/kolonny-kx-products-seriya-1-450-3-7-94.csv' }
+  ];
+  const links = [];
+  for (const group of productGroups) {
+    const rows = readCsv(group.csv);
+    assert.strictEqual(rows.length, 12, group.family + ': expected 12 CSV rows');
+    for (const row of rows) {
+      const productPath = '/products/kolonny-seriya-1-450-3-7-94/kolonna-' + group.prefix.toLowerCase() + '-' + row.height / 100 + '.html';
+      assert(html.includes('href="' + productPath + '"'), group.family + ': catalog link missing for ' + row.id);
+      links.push(productPath);
+      const absolute = path.join(root, productPath.slice(1));
+      assert(fs.existsSync(absolute), group.family + ': generated product page missing for ' + row.id);
+      assert(sitemap.includes(productPath), group.family + ': product page missing from sitemap for ' + row.id);
+      const productHtml = fs.readFileSync(absolute, 'utf8');
+      assert(!/name=["']robots["'][^>]*content=["'][^"']*noindex/i.test(productHtml), group.family + ': verified product page must be indexable for ' + row.id);
+      const images = String(row.images || '').split(';').map(value => value.trim()).filter(Boolean);
+      assert.strictEqual(images.length, 2, group.family + ': each product must have photo and drawing for ' + row.id);
+      for (const image of images) {
+        assert(fs.existsSync(path.join(root, image)), group.family + ': missing image ' + image);
+        assert(productHtml.includes('../../' + image), group.family + ': gallery image missing from product page ' + image);
+      }
+      assert(productHtml.includes('data-price="' + Number(row.price) + '"'), group.family + ': final price missing for ' + row.id);
+    }
+  }
+  assert.strictEqual(new Set(links).size, 24, 'columns: product links must be unique');
 }
 
 function assertSeries1450StandPages() {
@@ -627,6 +669,7 @@ assertSeries1450LadderCatalog();
 assertSeries1450ColdFormedStairCatalog();
 assertSeries1450PlatformCatalog();
 assertSeries1450AdditionalNoindexCatalogs();
+assertSeries1450ColumnsCatalog();
 
 
 
