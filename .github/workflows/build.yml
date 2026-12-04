@@ -4,6 +4,8 @@ on:
   push:
     paths:
       - 'data/**.csv'
+      - 'data/og.json'
+      - 'data/og.json'
       - 'data/product-groups/**.json'
       - 'build/build.js'
       - 'build/master-template-renderer.js'
