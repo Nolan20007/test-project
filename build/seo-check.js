@@ -359,16 +359,18 @@ function assertSeries1450PlatformCatalog() {
     const rows = readCsv(family.csv);
     assert.strictEqual(rows.length, family.count, family.code + ': unexpected platform model count');
     const page = fs.readFileSync(path.join(root, family.page), 'utf8');
-    const categoryModelCount = family.code === 'PGV'
-      ? (page.match(/id="item-PGV-/g) || []).length
-      : (page.match(/class="series-product-card"/g) || []).length;
-    assert.strictEqual(categoryModelCount, family.count, family.code + ': category page model count differs from CSV');
+    const categoryRows = page.match(new RegExp('<tr[^>]*id="item-' + family.code + '-', 'g')) || [];
+    assert.strictEqual(categoryRows.length, family.count, family.code + ': category table row count differs from CSV');
     assert(page.includes('name="robots" content="index, follow"'), family.code + ': platform category page must be indexable');
+    assert(page.includes('images/' + family.code.toLowerCase() + '/foto-1.png'), family.code + ': category photo is missing from page');
+    assert(page.includes('images/' + family.code.toLowerCase() + '/chertezh.png'), family.code + ': category drawing is missing from page');
     for (const row of rows) {
       const entry = productUrlRegistry.products[family.id] && productUrlRegistry.products[family.id][row.id];
       assert(entry && entry.path, family.code + ': URL registry entry missing for ' + row.id);
       assert(page.includes('href="' + entry.path + '"'), family.code + ': category page link missing for ' + row.id);
-      const htmlPath = path.join(root, entry.path.replace(/^\/+/, ''));
+      assert(page.includes('src="/' + row.image + '"'), family.code + ': catalog thumbnail missing for ' + row.id);
+      const relativePath = entry.path.startsWith('/') ? entry.path.slice(1) : entry.path;
+      const htmlPath = path.join(root, relativePath);
       assert(fs.existsSync(htmlPath), family.code + ': generated product page missing for ' + row.id);
       const html = fs.readFileSync(htmlPath, 'utf8');
       const model = row.name.split('Площадка ')[1].split(' серия')[0];
@@ -379,12 +381,14 @@ function assertSeries1450PlatformCatalog() {
       assert(html.includes('<td>Масса</td><td>' + Number(row.weight).toFixed(2).replace('.', ',') + ' кг</td>'), family.code + ': mass differs from CSV for ' + row.id);
       assert(html.includes(row.material), family.code + ': profile/deck material missing for ' + row.id);
       assert(html.includes(row.description), family.code + ': drawing dimensions missing for ' + row.id);
-      if (family.code === 'PGV') {
-        assert(Number(row.price) > 0, family.code + ': final price missing in CSV for ' + row.id);
-        assert(html.includes('data-price="' + Number(row.price) + '"'), family.code + ': final price missing from product page for ' + row.id);
-        assert(!html.includes('Цена по запросу'), family.code + ': price-by-request text must not appear for ' + row.id);
-      } else {
-        assert(html.includes('Цена по запросу'), family.code + ': price-by-request label missing for ' + row.id);
+      assert(Number(row.price) > 0, family.code + ': final price missing in CSV for ' + row.id);
+      assert(html.includes('data-price="' + Number(row.price) + '"'), family.code + ': final price missing from product page for ' + row.id);
+      assert(!html.includes('Цена по запросу'), family.code + ': price-by-request text must not appear for ' + row.id);
+      const images = String(row.images || row.image || '').split(';').map(value => value.trim()).filter(Boolean);
+      assert(images.length >= 2, family.code + ': photo and drawing must be configured for ' + row.id);
+      for (const image of images) {
+        assert(fs.existsSync(path.join(root, image)), family.code + ': missing product image ' + image);
+        assert(html.includes('../../' + image), family.code + ': product gallery does not use ' + image + ' for ' + row.id);
       }
       assert(html.includes('.mp-stock{display:none!important}'), family.code + ': unconfirmed stock label must be hidden for ' + row.id);
     }

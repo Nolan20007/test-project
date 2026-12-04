@@ -48,7 +48,7 @@
   "skuLineTemplate": "Марка: {model} | Размер: {lengthMm} × {widthMm} мм",
   "cartItemNameTemplate": "Площадка {model} по серии 1.450.3-7.94, размер {lengthMm} × {widthMm} мм",
   "seoTitleTemplate": "Площадка {model} серия 1.450.3-7.94, размер {lengthMm} × {widthMm} мм — характеристики",
-  "seoDescriptionTemplate": "Площадка {model} по серии 1.450.3-7.94, выпуск 1. Длина {lengthMm} мм, ширина {widthMm} мм, масса {weightFormatted} кг. Решётчатый настил по серии. Цена по запросу.",
+  "seoDescriptionTemplate": "Площадка {model} по серии 1.450.3-7.94, выпуск 1. Длина {lengthMm} мм, ширина {widthMm} мм, масса {weightFormatted} кг. Решётчатый настил по серии. Стоимость от {priceFormatted} ₽.",
   "schemaNameTemplate": "Площадка {model} по серии 1.450.3-7.94",
   "schemaDescriptionTemplate": "Площадка {model}, выпуск 1. Длина {lengthCm} см, ширина {widthMm} мм, масса {weightFormatted} кг. {material}.",
   "schemaMpnTemplate": "{id}",
@@ -82,5 +82,6 @@
   "cartLengthUnit": "cm",
   "buyButtonLabel": "Уточнить стоимость",
   "similarProducts": [],
-  "expectedProductCount": 24
+  "expectedProductCount": 24,
+  "schemaImageFromMainImage": true
 }
