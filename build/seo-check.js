@@ -303,7 +303,13 @@ function assertSeries1450LadderCatalog() {
         assert(!html.includes('Цена по запросу'), family.code + ': explicit price is incorrectly shown as by request for ' + row.id);
       } else {
         assert(!product.offers, family.code + ': quote-only product has an unexpected Product JSON-LD Offer for ' + row.id);
+        if (family.code === 'PGV') {
+        assert(Number(row.price) > 0, family.code + ': final price missing in CSV for ' + row.id);
+        assert(html.includes('data-price="' + Number(row.price) + '"'), family.code + ': final price missing from product page for ' + row.id);
+        assert(!html.includes('Цена по запросу'), family.code + ': price-by-request text must not appear for ' + row.id);
+      } else {
         assert(html.includes('Цена по запросу'), family.code + ': price-by-request label missing for ' + row.id);
+      }
       }
       assert(html.includes('<td>Горизонтальная проекция L</td><td>' + row.length + ' см</td>'), family.code + ': horizontal projection differs from CSV for ' + row.id);
       assert(html.includes('<td>Габарит B по чертежу</td><td>' + (Number(row.width) * 10) + ' мм</td>'), family.code + ': drawing width differs from CSV for ' + row.id);
@@ -359,7 +365,10 @@ function assertSeries1450PlatformCatalog() {
     const rows = readCsv(family.csv);
     assert.strictEqual(rows.length, family.count, family.code + ': unexpected platform model count');
     const page = fs.readFileSync(path.join(root, family.page), 'utf8');
-    assert.strictEqual((page.match(/class="series-product-card"/g) || []).length, family.count, family.code + ': category page model count differs from CSV');
+    const categoryModelCount = family.code === 'PGV'
+      ? (page.match(/id="item-PGV-/g) || []).length
+      : (page.match(/class="series-product-card"/g) || []).length;
+    assert.strictEqual(categoryModelCount, family.count, family.code + ': category page model count differs from CSV');
     assert(page.includes('name="robots" content="index, follow"'), family.code + ': platform category page must be indexable');
     for (const row of rows) {
       const entry = productUrlRegistry.products[family.id] && productUrlRegistry.products[family.id][row.id];
