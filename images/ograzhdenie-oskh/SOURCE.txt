@@ -1,0 +1,6 @@
+Источник чертежа ОСХ:
+Карточка AWСтрой: https://awstroy.ru/product/ograzhdenie-stremyanki-oskh-36-seriya-1-450-3-7-94/
+Прямой URL оригинального чертежа: https://awstroy.ru/wa-data/public/shop/products/90/60/216090/images/515208/515208.970.jpg
+Локальный файл: images/ograzhdenie-oskh/chertezh-1.webp
+
+Скрипт tools/download_awstroy_oskh.py извлекает полноразмерные оригиналы только из одной карточки ОСХ-36. Исходная выгрузка (artifact awstroy-oskh-source, workflow run 47507990545) содержит фотографию и чертёж; фотография из AWСтрой не используется. Для всех моделей повторно применяется утверждённое фото ОСГ: images/ograzhdenie-osg/vid-1.webp.
