@@ -184,7 +184,10 @@ def main():
     drawing_rows=[r for r in rows if r["role_candidate"]=="product-drawing" and r["status"]=="saved"]
     (out/"product-drawings-audit.json").write_text(json.dumps(drawing_rows,ensure_ascii=False,indent=2),encoding="utf-8")
     (out/"SOURCE.txt").write_text("Источник: "+CATEGORY+"\nТолько галереи карточек ограждений серии 1.450.3-7.94 (ОПБГ/ОПТГ/ОПБХ/ОПТХ).\nОдинаковые исходные URL переиспользуются без повторного скачивания. Повторяющиеся изображения отмечаются как кандидаты общей фотографии; уникальные — как кандидаты индивидуальных чертежей. Перед подключением в каталог проверить назначение визуально.\n",encoding="utf-8")
-    print(f"COMPLETE product_pages={len(products)} images={len(rows)} shared_photo_1={sum(r[\"role_candidate\"]==\"shared-photo-1\" for r in rows)} shared_photo_2={sum(r[\"role_candidate\"]==\"shared-photo-2\" for r in rows)} drawings={sum(r[\"role_candidate\"]==\"product-drawing\" for r in rows)} errors={len(failures)} output={out}",flush=True)
+    shared1=sum(r["role_candidate"]=="shared-photo-1" for r in rows)
+    shared2=sum(r["role_candidate"]=="shared-photo-2" for r in rows)
+    drawings=sum(r["role_candidate"]=="product-drawing" for r in rows)
+    print(f"COMPLETE product_pages={len(products)} images={len(rows)} shared_photo_1={shared1} shared_photo_2={shared2} drawings={drawings} errors={len(failures)} output={out}",flush=True)
     if not products or not rows: return 1
     if any(r["role_candidate"]=="unexpected-extra-image" for r in rows):
         print("WARNING: found extra gallery images; verify before wiring product pages",flush=True)
