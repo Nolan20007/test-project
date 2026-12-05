@@ -17,6 +17,7 @@ const PRODUCT_CSV_FILES = [
   'data/oskh-products.csv',
   'data/opbg-products.csv',
   'data/optg-products.csv',
+  'data/opbh-products.csv',
   'data/skoby-dlya-kolodcev-products.csv',
   'data/soedinitelnye-elementy-products.csv',
   'data/lestnica-podvesnaya-l-16.csv',
@@ -189,6 +190,7 @@ function assertCsvProducts() {
       const isSkoby = csvFile === 'data/skoby-dlya-kolodcev-products.csv';
       const isLgv = csvFile === 'data/lgv-products.csv';
       const isOPTG = csvFile === 'data/optg-products.csv';
+      const isOPBH = csvFile === 'data/opbh-products.csv';
       const firstLabel = String(row.dimension1_label || (isConnector ? 'Ширина' : isLgv ? 'Высота изделия' : 'Длина'));
       const secondLabel = String(row.dimension2_label || (isConnector ? 'Высота' : 'Ширина'));
       const isL1L2 = csvFile === 'data/l-1-l-2-sk-2201-88-35-products.csv';
@@ -200,6 +202,8 @@ function assertCsvProducts() {
           object.description.includes('Угол наклона ' + Number(row.angle) + '°')
         : isOPTG
           ? object.description.includes('Ширина B ' + Math.round(lengthCm * 10) + ' мм')
+        : isOPBH
+          ? object.description.includes('Длина L ' + Math.round(lengthCm * 10) + ' мм')
         : isSeries1450Ladder
           ? object.description.includes('высота ' + Number(row.height) + ' мм') &&
             object.description.includes('Угол наклона ' + Number(row.angle) + '°')
@@ -213,6 +217,8 @@ function assertCsvProducts() {
         assert(object.description.includes('Габариты ' + Math.round(lengthCm * 10) + ' × ' + widthMm + ' мм'), csvFile + '/' + row.id + ': combined dimensions differ from CSV');
       } else if (isOPTG) {
         assert(object.description.includes('высота H ' + widthMm + ' мм'), csvFile + '/' + row.id + ': OPTG height label/value differs from CSV');
+      } else if (isOPBH) {
+        assert(object.description.includes('высота H ' + widthMm + ' мм'), csvFile + '/' + row.id + ': OPBH height label/value differs from CSV');
       } else if (!isKolonny) {
         assert(object.description.includes(secondLabel.toLowerCase() + ' ' + widthMm + ' мм'), csvFile + '/' + row.id + ': second dimension label/value differs from CSV');
       }
@@ -784,6 +790,42 @@ function assertSeries1450OPBGCatalog() {
   }
 }
 
+function assertSeries1450OPBHCatalog() {
+  const csvFile = 'data/opbh-products.csv';
+  const pagePath = 'series/1-450-3-7-94/ograzhdeniya-opbh.html';
+  const groupId = 'ograzhdenie-opbh-seriya-14503-794';
+  const page = fs.readFileSync(path.join(root, pagePath), 'utf8');
+  const rows = readCsv(csvFile);
+
+  assert.strictEqual(rows.length, 24, 'ОПБХ: expected 24 product executions');
+  assert(page.includes('id="nomenclature-container"'), 'ОПБХ: LGV-style nomenclature container is missing');
+  assert.strictEqual((page.match(/<tr id="item-OPBH-/g) || []).length, 24, 'ОПБХ: nomenclature table must list 24 models');
+  assert(page.includes('id="mainImageWrapper"') && page.includes('class="characteristics-list"'), 'ОПБХ: LGV-style top information block is incomplete');
+  assert(page.includes('images/ograzhdenie-opbh/vid-1.jpg'), 'ОПБХ: shared cold-formed group photo is missing');
+  assert(page.includes('images/ograzhdenie-opbh/chertezh-10.jpg') && page.includes('images/ograzhdenie-opbh/chertezh-12.jpg'), 'ОПБХ: both original AWStroy drawings are required');
+  assert(!page.includes('angle-filter') && !page.includes('data-angle-filter'), 'ОПБХ: unrelated filters must not be present');
+  assert(!/рублей за килограмм|масса изделия\s*[×x*]\s*200|стоимость рассчитывается по массе/i.test(page), 'ОПБХ: confidential pricing method must not be public');
+
+  for (const row of rows) {
+    const entry = productUrlRegistry.products[groupId] && productUrlRegistry.products[groupId][row.id];
+    assert(entry && entry.path, 'ОПБХ URL registry entry missing for ' + row.id);
+    assert(page.includes('href="' + entry.path + '"'), 'ОПБХ group table link missing for ' + row.id);
+    const productPath = path.join(root, entry.path.replace(/^\/+/, ''));
+    assert(fs.existsSync(productPath), 'ОПБХ product page missing for ' + row.id);
+    const productHtml = fs.readFileSync(productPath, 'utf8');
+    const product = jsonLdObjects(productHtml, entry.path).find(item => item && item['@type'] === 'Product');
+    assert(product, 'ОПБХ Product JSON-LD missing for ' + row.id);
+    assert.strictEqual(String(product.sku), row.id, 'ОПБХ Product SKU differs from CSV for ' + row.id);
+    assert.strictEqual(Number(product.offers && product.offers.price), Number(row.price), 'ОПБХ Product JSON-LD price differs from CSV for ' + row.id);
+    const drawing = String(row.id).startsWith('OPBH-10-') ? '../../images/ograzhdenie-opbh/chertezh-10.webp' : '../../images/ograzhdenie-opbh/chertezh-12.webp';
+    assert(productHtml.includes('../../images/ograzhdenie-opbh/vid-1.webp'), 'ОПБХ shared photo missing for ' + row.id);
+    assert(productHtml.includes(drawing), 'ОПБХ correct original drawing missing for ' + row.id);
+    assert(productHtml.includes('<td>Высота H</td><td>' + row.height_mm + ' мм</td>'), 'ОПБХ height differs from CSV for ' + row.id);
+    assert(productHtml.includes('<td>Длина L</td><td>' + (Number(row.length) * 10) + ' мм</td>'), 'ОПБХ length differs from CSV for ' + row.id);
+    assert(!/рублей за килограмм|масса изделия\s*[×x*]\s*200|стоимость рассчитывается по массе/i.test(productHtml), 'ОПБХ: confidential pricing method must not be public for ' + row.id);
+  }
+}
+
 assertRobotsPolicy();
 assertLlmsProductLinks();
 const ntsFeedProducts = assertNtsFeedCoverage();
@@ -795,6 +837,7 @@ assertSeries1450LadderCatalog();
 assertSeries1450ColdFormedStairCatalog();
 assertSeries1450OSKHCatalog();
 assertSeries1450OPBGCatalog();
+assertSeries1450OPBHCatalog();
 assertSeries1450OPTGCatalog();
 assertSeries1450PlatformCatalog();
 assertSeries1450AdditionalNoindexCatalogs();
