@@ -90,7 +90,8 @@ def extract_gallery(page, product_url):
     }""")
 
 def download(context, item, target, referer, cache):
-    if item["url"] in cache:\n        return cache[item["url"]], 0\n    r=context.request.get(item["url"],headers={"Referer":referer},timeout=60000)
+    if item["url"] in cache:
+        return cache[item["url"]], 0\n    r=context.request.get(item["url"],headers={"Referer":referer},timeout=60000)
     if not r.ok: raise RuntimeError("HTTP "+str(r.status))
     ctype=r.headers.get("content-type","").lower()
     body=r.body()
@@ -102,6 +103,7 @@ def download(context, item, target, referer, cache):
     path=target.with_name(target.stem+"-"+digest+ext)
     path.parent.mkdir(parents=True,exist_ok=True)
     if not path.exists(): path.write_bytes(body)
+    cache[item["url"]]=str(path)
     return str(path),len(body)
 
 def main():
@@ -154,10 +156,16 @@ def main():
                 failures.append({"product_url":product["url"],"error":str(exc)})
                 print("[PRODUCT ERROR]",product["url"],str(exc),flush=True)
         browser.close()
+    from collections import Counter
+    url_counts=Counter(row["image_url"] for row in rows if row["status"]=="saved")
+    for row in rows:
+        row["role_candidate"]="shared-photo-candidate" if url_counts[row["image_url"]]>1 else "product-drawing-candidate"
     with (out/"manifest.csv").open("w",newline="",encoding="utf-8-sig") as f:
-        w=csv.DictWriter(f,fieldnames=["family","product","product_url","image_url","alt","source","saved_file","bytes","status"])
+        w=csv.DictWriter(f,fieldnames=["family","product","product_url","image_url","alt","source","saved_file","bytes","status","role_candidate"])
         w.writeheader();w.writerows(rows)
-    (out/"errors.json").write_text(json.dumps(failures,ensure_ascii=False,indent=2),encoding="utf-8")\n    shared=[{"image_url":u,"occurrences":n,"saved_file":next((r["saved_file"] for r in rows if r["image_url"]==u),"")} for u,n in url_counts.items() if n>1]\n    (out/"shared-photo-candidates.json").write_text(json.dumps(shared,ensure_ascii=False,indent=2),encoding="utf-8")
+    (out/"errors.json").write_text(json.dumps(failures,ensure_ascii=False,indent=2),encoding="utf-8")
+    shared=[{"image_url":u,"occurrences":n,"saved_file":next((r["saved_file"] for r in rows if r["image_url"]==u),"")} for u,n in url_counts.items() if n>1]
+    (out/"shared-photo-candidates.json").write_text(json.dumps(shared,ensure_ascii=False,indent=2),encoding="utf-8")
     (out/"SOURCE.txt").write_text("Источник: "+CATEGORY+"\nТолько галереи карточек ограждений серии 1.450.3-7.94 (ОПБГ/ОПТГ/ОПБХ/ОПТХ).\nОдинаковые исходные URL переиспользуются без повторного скачивания. Повторяющиеся изображения отмечаются как кандидаты общей фотографии; уникальные — как кандидаты индивидуальных чертежей. Перед подключением в каталог проверить назначение визуально.\n",encoding="utf-8")
     print(f"COMPLETE product_pages={len(products)} images={len(rows)} errors={len(failures)} output={out}",flush=True)
     if not products or not rows: return 1
