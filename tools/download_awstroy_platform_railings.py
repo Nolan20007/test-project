@@ -1,0 +1,166 @@
+#!/usr/bin/env python3
+"""Сбор оригинальных изображений товарных галерей ограждений площадок AWСтрой.
+Обходит только согласованную категорию, марки серии 1.450.3-7.94.
+Сначала сохраняет все найденные оригиналы и manifest; фото/чертёж размечаются после проверки.
+"""
+from __future__ import annotations
+import csv, hashlib, json, re, time
+from pathlib import Path
+from urllib.parse import urlparse, urldefrag
+from urllib.robotparser import RobotFileParser
+from playwright.sync_api import sync_playwright
+
+CATEGORY = "https://awstroy.ru/category/ograzhdeniya-dlya-ploshchadok/"
+DOMAIN = "awstroy.ru"
+SERIES = ("1.450.3-7.94", "1-450-3-7-94")
+FAMILY_RE = re.compile(r"(?<![A-Z])(OPBG|OPTG|OPBH|OPTH)(?![A-Z])", re.I)
+IMAGE_RE = re.compile(r"\.(?:jpe?g|png|webp|avif)(?:$|[?#])", re.I)
+
+def clean(url):
+    return urldefrag(url)[0].rstrip("/")
+
+def same_site(url):
+    host=(urlparse(url).hostname or "").lower()
+    return host == DOMAIN or host.endswith("." + DOMAIN)
+
+def robots_ok(context):
+    r=context.request.get("https://awstroy.ru/robots.txt", timeout=30000)
+    if not r.ok:
+        raise RuntimeError(f"robots.txt HTTP {r.status}")
+    rp=RobotFileParser(); rp.parse(r.text().splitlines())
+    ua="Mozilla/5.0 SeriesRailingsAssetCollector/1.0"
+    if not rp.can_fetch(ua, CATEGORY):
+        raise RuntimeError("robots.txt запрещает обход категории")
+    return True
+
+def discover(page):
+    queue=[CATEGORY]; visited=set(); products={}
+    while queue:
+        url=clean(queue.pop(0))
+        if url in visited: continue
+        visited.add(url)
+        print("[CATEGORY]",url,flush=True)
+        page.goto(url,wait_until="domcontentloaded",timeout=90000)
+        page.wait_for_timeout(1000)
+        data=page.locator("body").evaluate("""body => ({
+          links:[...body.querySelectorAll('a[href*="/product/"]')].map(a=>{
+            const im=a.querySelector('img');
+            return {url:a.href,label:[a.innerText,a.title,im?.alt].filter(Boolean).join(' ')};
+          }),
+          next:[...document.querySelectorAll('a.next.page-numbers[href],a[rel~="next"][href],.woocommerce-pagination a[href]')].map(a=>a.href)
+        })""")
+        for item in data["links"]:
+            href=clean(item["url"]); label=item["label"] or ""
+            if not same_site(href): continue
+            family=FAMILY_RE.search(label+" "+href)
+            if family and (any(s in label for s in SERIES) or any(s in href.lower() for s in SERIES) or "ograzhden" in href.lower()):
+                products.setdefault(href,{"url":href,"label":label,"family":family.group(1).upper()})
+        for nxt in data["next"]:
+            nxt=clean(nxt)
+            if same_site(nxt) and "/category/" in nxt and nxt not in visited and nxt not in queue:
+                queue.append(nxt)
+        time.sleep(1)
+    return list(products.values())
+
+def extract_gallery(page, product_url):
+    return page.locator("body").evaluate("""() => {
+      const out=[], seen=new Set();
+      const add=(raw,alt,source)=>{
+        if(!raw) return;
+        try {
+          const u=new URL(raw,location.href);
+          if(!/^https?:$/.test(u.protocol)) return;
+          const key=u.href.split('#')[0];
+          if(!seen.has(key)){seen.add(key);out.push({url:key,alt:alt||'',source});}
+        } catch {}
+      };
+      const roots=[...document.querySelectorAll('.woocommerce-product-gallery,.product-gallery,.product-images,.product,.product-page,[class*="gallery"]')];
+      const scope=roots.length?roots:[document.body];
+      for(const root of scope){
+        for(const img of root.querySelectorAll('img')){
+          const alt=img.alt||img.title||'';
+          const a=img.closest('a[href]');
+          if(a) add(a.href,alt,'gallery-link');
+          for(const attr of ['data-large_image','data-large-image','data-zoom-image','data-full','data-original','data-src']) add(img.getAttribute(attr),alt,'image-attr');
+          add(img.currentSrc||img.src,alt,'img-src');
+          if(img.srcset) for(const v of img.srcset.split(',')) add(v.trim().split(/\\s+/)[0],alt,'srcset');
+        }
+      }
+      return out;
+    }""")
+
+def download(context, item, target, referer):
+    r=context.request.get(item["url"],headers={"Referer":referer},timeout=60000)
+    if not r.ok: raise RuntimeError("HTTP "+str(r.status))
+    ctype=r.headers.get("content-type","").lower()
+    body=r.body()
+    if not ctype.startswith("image/") or len(body)<4000: raise RuntimeError("неполный/не image ответ")
+    ext=Path(urlparse(item["url"]).path).suffix.lower()
+    if ext not in (".jpg",".jpeg",".png",".webp",".avif"):
+        ext={ "image/jpeg":".jpg","image/png":".png","image/webp":".webp","image/avif":".avif" }.get(ctype.split(";")[0],".jpg")
+    digest=hashlib.sha256(body).hexdigest()[:12]
+    path=target.with_name(target.stem+"-"+digest+ext)
+    path.parent.mkdir(parents=True,exist_ok=True)
+    if not path.exists(): path.write_bytes(body)
+    return str(path),len(body)
+
+def main():
+    import argparse
+    ap=argparse.ArgumentParser()
+    ap.add_argument("--output",default="awstroy-platform-railings")
+    ap.add_argument("--limit",type=int,default=0)
+    args=ap.parse_args()
+    out=Path(args.output); out.mkdir(parents=True,exist_ok=True)
+    rows=[]; failures=[]
+    with sync_playwright() as p:
+        browser=p.chromium.launch(headless=True)
+        context=browser.new_context(viewport={"width":1440,"height":1000},user_agent="Mozilla/5.0 SeriesRailingsAssetCollector/1.0")
+        robots_ok(context)
+        page=context.new_page(); page.set_default_timeout(20000)
+        products=discover(page)
+        if args.limit: products=products[:args.limit]
+        print("PRODUCT_PAGES",len(products),flush=True)
+        for i,product in enumerate(products,1):
+            try:
+                page.goto(product["url"],wait_until="domcontentloaded",timeout=90000)
+                page.wait_for_timeout(1200)
+                title=page.locator("h1.product_title,h1").first.inner_text(timeout=8000)
+                body=page.locator("body").inner_text(timeout=8000)
+                family=FAMILY_RE.search(title+" "+product["url"]+" "+body[:5000])
+                if not family or not any(s in body for s in SERIES):
+                    print("[SKIP non-series]",product["url"],flush=True); continue
+                family=family.group(1).upper()
+                images=extract_gallery(page,product["url"])
+                images=[x for x in images if same_site(x["url"]) and IMAGE_RE.search(urlparse(x["url"]).path)]
+                # Keep linked/full originals; exclude obvious theme assets and generated thumbnails.
+                filtered=[]
+                for x in images:
+                    path=urlparse(x["url"]).path.lower()
+                    if any(v in path for v in ("logo","icon","banner","placeholder","/thumb/")): continue
+                    if re.search(r"-\\d{2,4}x\\d{2,4}(?=\\.)",path): continue
+                    filtered.append(x)
+                print(f"[{i}/{len(products)}] {family} | {title} | gallery candidates {len(filtered)}",flush=True)
+                slug=re.sub(r"[^a-zA-Z0-9_-]+","-",urlparse(product["url"]).path.strip("/").split("/")[-1])[:90]
+                for n,item in enumerate(filtered,1):
+                    try:
+                        saved,size=download(context,item,out/family/f"{slug}-{n:02d}",product["url"])
+                        status="saved"
+                    except Exception as exc:
+                        saved="";size=0;status="ERROR: "+str(exc)
+                        failures.append({"product_url":product["url"],"image_url":item["url"],"error":str(exc)})
+                    rows.append({"family":family,"product":title,"product_url":product["url"],"image_url":item["url"],"alt":item["alt"],"source":item["source"],"saved_file":saved,"bytes":size,"status":status})
+                time.sleep(1.2)
+            except Exception as exc:
+                failures.append({"product_url":product["url"],"error":str(exc)})
+                print("[PRODUCT ERROR]",product["url"],str(exc),flush=True)
+        browser.close()
+    with (out/"manifest.csv").open("w",newline="",encoding="utf-8-sig") as f:
+        w=csv.DictWriter(f,fieldnames=["family","product","product_url","image_url","alt","source","saved_file","bytes","status"])
+        w.writeheader();w.writerows(rows)
+    (out/"errors.json").write_text(json.dumps(failures,ensure_ascii=False,indent=2),encoding="utf-8")
+    (out/"SOURCE.txt").write_text("Источник: "+CATEGORY+"\nТолько галереи карточек ограждений серии 1.450.3-7.94 (ОПБГ/ОПТГ/ОПБХ/ОПТХ).\nНазначение фото/чертёж не определяется автоматически: проверяется отдельно по каждой карточке и изображению.\n",encoding="utf-8")
+    print(f"COMPLETE product_pages={len(products)} images={len(rows)} errors={len(failures)} output={out}",flush=True)
+    if not products or not rows: return 1
+    return 0
+if __name__=="__main__":
+    raise SystemExit(main())
