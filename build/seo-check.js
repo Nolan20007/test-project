@@ -667,6 +667,38 @@ function assertMetalCatalogsAndPages() {
   assert(skobyCatalog.includes('<th>Габарит 1, см</th><th>Габарит 2, см</th>'), 'skoby catalog must use neutral dimension headings for mixed product shapes');
   assert(skobyCatalog.includes('images/skoby-dlya-kolodcev/skoba-mn1-omega/vid-1.webp'), 'skoby catalog must use the full-resolution representative product image');
 }
+function assertSeries1450OSKHCatalog() {
+  const csvFile = 'data/oskh-products.csv';
+  const pagePath = 'series/1-450-3-7-94/ograzhdeniya-oskh.html';
+  const groupId = 'ograzhdenie-oskh-seriya-14503-794';
+  const page = fs.readFileSync(path.join(root, pagePath), 'utf8');
+  const rows = readCsv(csvFile);
+
+  assert.strictEqual(rows.length, 8, 'ОСХ: expected eight product sizes');
+  assert(page.includes('id="nomenclature-container"'), 'ОСХ: LGV-style nomenclature container is missing');
+  assert.strictEqual((page.match(/<tr id="item-OSX-/g) || []).length, 8, 'ОСХ: nomenclature table must list eight models');
+  assert(page.includes('id="mainImageWrapper"') && page.includes('class="characteristics-list"'), 'ОСХ: LGV-style top information block is incomplete');
+  assert(page.includes('images/ograzhdenie-osg/vid-1.webp'), 'ОСХ: approved ОСГ product photo is missing');
+  assert(page.includes('images/ograzhdenie-oskh/chertezh-1.webp'), 'ОСХ: original ОСХ drawing is missing');
+  assert(page.includes('data-oskh-filter="short"') && page.includes('data-oskh-filter="long"'), 'ОСХ: length filters are missing');
+  assert(!page.includes('data-angle-filter') && !page.includes('item-LGV-'), 'ОСХ: unrelated LGV angle filter or rows remain');
+  assert(!/рублей за килограмм|масса изделия\s*[×x*]\s*200|стоимость рассчитывается по массе/i.test(page), 'ОСХ: confidential pricing method must not be public');
+
+  for (const row of rows) {
+    const entry = productUrlRegistry.products[groupId] && productUrlRegistry.products[groupId][row.id];
+    assert(entry && entry.path, 'ОСХ URL registry entry missing for ' + row.id);
+    assert(page.includes('href="' + entry.path + '"'), 'ОСХ group table link missing for ' + row.id);
+    const productPath = path.join(root, entry.path.replace(/^\\/+/, ''));
+    assert(fs.existsSync(productPath), 'ОСХ product page missing for ' + row.id);
+    const productHtml = fs.readFileSync(productPath, 'utf8');
+    const product = jsonLdObjects(productHtml, entry.path).find(item => item && item['@type'] === 'Product');
+    assert(product, 'ОСХ Product JSON-LD missing for ' + row.id);
+    assert.strictEqual(String(product.sku), row.id, 'ОСХ Product SKU differs from CSV for ' + row.id);
+    assert(productHtml.includes('../../images/ograzhdenie-osg/vid-1.webp'), 'ОСХ product photo missing for ' + row.id);
+    assert(productHtml.includes('../../images/ograzhdenie-oskh/chertezh-1.webp'), 'ОСХ original drawing missing for ' + row.id);
+  }
+}
+
 assertRobotsPolicy();
 assertLlmsProductLinks();
 const ntsFeedProducts = assertNtsFeedCoverage();
@@ -676,6 +708,7 @@ assertTeplovyeSetiProductPages();
 assertMetalCatalogsAndPages();
 assertSeries1450LadderCatalog();
 assertSeries1450ColdFormedStairCatalog();
+assertSeries1450OSKHCatalog();
 assertSeries1450PlatformCatalog();
 assertSeries1450AdditionalNoindexCatalogs();
 assertSeries1450ColumnsCatalog();
