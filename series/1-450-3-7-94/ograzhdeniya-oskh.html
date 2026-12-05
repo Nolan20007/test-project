@@ -1098,9 +1098,8 @@ function copyEmailToClipboard(btn) {
             button.setAttribute('aria-pressed', active ? 'true' : 'false');
         });
         rows.forEach(row => {
-            const model = row.id.match(/^item-OSX-(\d+)$/);
-            const nominal = model ? Number(model[1]) : 0;
-            row.hidden = value === 'short' ? nominal > 30 : value === 'long' ? nominal <= 30 : false;
+            const lengthCm = Number((row.cells[2]?.textContent || '').trim());
+            row.hidden = value === 'short' ? lengthCm > 300 : value === 'long' ? lengthCm <= 300 : false;
         });
     }
     filter.addEventListener('click', event => {
