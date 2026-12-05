@@ -1,0 +1,56 @@
+name: Download AWStroy SX source images # v4 original image selector
+
+on:
+  push:
+    branches:
+      - download-awstroy-skh
+    paths:
+      - "tools/download_awstroy_skh.py"
+      - ".github/workflows/download-awstroy-skh.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  download-sx-only:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: python -m pip install requests beautifulsoup4 pillow
+
+      - name: Download only the SX product gallery
+        run: python tools/download_awstroy_skh.py --download --output awstroy-skh-source
+
+      - name: Upload SX source archive
+        uses: actions/upload-artifact@v4
+        with:
+          name: awstroy-skh-source
+          path: awstroy-skh-source/
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Convert the selected drawing to WebP and commit it to this working branch
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from PIL import Image
+          source = Path("awstroy-skh-source/SX/sx-awstroy-01.jpg")
+          target = Path("images/stremyanki-skh/chertezh-1.webp")
+          target.parent.mkdir(parents=True, exist_ok=True)
+          Image.open(source).convert("RGB").save(target, "WEBP", quality=88, method=6)
+          print(f"Saved {target} ({target.stat().st_size} bytes)")
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add images/stremyanki-skh/chertezh-1.webp
+          git commit -m "Add original AWStroy SX drawing"
+          git push origin HEAD:download-awstroy-skh
