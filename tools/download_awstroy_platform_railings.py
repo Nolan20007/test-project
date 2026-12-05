@@ -101,8 +101,8 @@ def extract_gallery(page, product_url):
     }""")
 
 def download(context, item, target, referer, url_cache, content_cache):
-    if item["url"] in cache:
-        return cache[item["url"]], 0
+    if item["url"] in url_cache:
+        return url_cache[item["url"]], 0
     r=context.request.get(item["url"],headers={"Referer":referer},timeout=60000)
     if not r.ok: raise RuntimeError("HTTP "+str(r.status))
     ctype=r.headers.get("content-type","").lower()
@@ -111,11 +111,15 @@ def download(context, item, target, referer, url_cache, content_cache):
     ext=Path(urlparse(item["url"]).path).suffix.lower()
     if ext not in (".jpg",".jpeg",".png",".webp",".avif"):
         ext={ "image/jpeg":".jpg","image/png":".png","image/webp":".webp","image/avif":".avif" }.get(ctype.split(";")[0],".jpg")
-    digest=hashlib.sha256(body).hexdigest()[:12]
-    path=target.with_name(target.stem+"-"+digest+ext)
-    path.parent.mkdir(parents=True,exist_ok=True)
-    if not path.exists(): path.write_bytes(body)
-    cache[item["url"]]=str(path)
+    digest=hashlib.sha256(body).hexdigest()
+    if digest in content_cache:
+        path=content_cache[digest]
+    else:
+        path=target.with_name(target.stem+"-"+digest[:12]+ext)
+        path.parent.mkdir(parents=True,exist_ok=True)
+        if not path.exists(): path.write_bytes(body)
+        content_cache[digest]=str(path)
+    url_cache[item["url"]]=str(path)
     return str(path),len(body)
 
 def main():
@@ -181,7 +185,9 @@ def main():
     (out/"product-drawings-audit.json").write_text(json.dumps(drawing_rows,ensure_ascii=False,indent=2),encoding="utf-8")
     (out/"SOURCE.txt").write_text("Источник: "+CATEGORY+"\nТолько галереи карточек ограждений серии 1.450.3-7.94 (ОПБГ/ОПТГ/ОПБХ/ОПТХ).\nОдинаковые исходные URL переиспользуются без повторного скачивания. Повторяющиеся изображения отмечаются как кандидаты общей фотографии; уникальные — как кандидаты индивидуальных чертежей. Перед подключением в каталог проверить назначение визуально.\n",encoding="utf-8")
     print(f"COMPLETE product_pages={len(products)} images={len(rows)} shared_photo_1={sum(r[\"role_candidate\"]==\"shared-photo-1\" for r in rows)} shared_photo_2={sum(r[\"role_candidate\"]==\"shared-photo-2\" for r in rows)} drawings={sum(r[\"role_candidate\"]==\"product-drawing\" for r in rows)} errors={len(failures)} output={out}",flush=True)
-    if not products or not rows: return 1\n    if any(r["role_candidate"]=="unexpected-extra-image" for r in rows):\n        print("WARNING: found extra gallery images; verify before wiring product pages",flush=True)
+    if not products or not rows: return 1
+    if any(r["role_candidate"]=="unexpected-extra-image" for r in rows):
+        print("WARNING: found extra gallery images; verify before wiring product pages",flush=True)
     return 0
 if __name__=="__main__":
     raise SystemExit(main())
