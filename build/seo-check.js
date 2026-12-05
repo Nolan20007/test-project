@@ -817,8 +817,8 @@ function assertSeries1450OPBHCatalog() {
     assert(product, 'ОПБХ Product JSON-LD missing for ' + row.id);
     assert.strictEqual(String(product.sku), row.id, 'ОПБХ Product SKU differs from CSV for ' + row.id);
     assert.strictEqual(Number(product.offers && product.offers.price), Number(row.price), 'ОПБХ Product JSON-LD price differs from CSV for ' + row.id);
-    const drawing = String(row.id).startsWith('OPBH-10-') ? '../../images/ograzhdenie-opbh/chertezh-10.jpg' : '../../images/ograzhdenie-opbh/chertezh-12.jpg';
-    assert(productHtml.includes('../../images/ograzhdenie-opbh/vid-1.jpg'), 'ОПБХ shared photo missing for ' + row.id);
+    const drawing = String(row.id).startsWith('OPBH-10-') ? '../../images/ograzhdenie-opbh/chertezh-10.webp' : '../../images/ograzhdenie-opbh/chertezh-12.webp';
+    assert(productHtml.includes('../../images/ograzhdenie-opbh/vid-1.webp'), 'ОПБХ shared photo missing for ' + row.id);
     assert(productHtml.includes(drawing), 'ОПБХ correct original drawing missing for ' + row.id);
     assert(productHtml.includes('<td>Высота H</td><td>' + row.height_mm + ' мм</td>'), 'ОПБХ height differs from CSV for ' + row.id);
     assert(productHtml.includes('<td>Длина L</td><td>' + (Number(row.length) * 10) + ' мм</td>'), 'ОПБХ length differs from CSV for ' + row.id);
