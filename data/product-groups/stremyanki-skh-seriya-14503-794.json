@@ -4,9 +4,9 @@
   "template": "templates/master-template.html",
   "productFolder": "stremyanki-skh-seriya-14503-794",
   "catalogPage": "series/1-450-3-7-94/stremyanki-skh.html",
-  "catalogTitle": "Стремянки СХ — серия 1.450.3-7.94",
-  "groupTitle": "Стремянки СХ серии 1.450.3-7.94",
-  "headerSubtitle": "Стальные стремянки из холодногнутых профилей",
+  "catalogTitle": "Пожарные стремянки СХ — серия 1.450.3-7.94",
+  "groupTitle": "Пожарные стремянки СХ серии 1.450.3-7.94",
+  "headerSubtitle": "Пожарные стремянки из холодногнутых стальных профилей",
   "project": "Серия 1.450.3-7.94",
   "projectFromName": false,
   "albumReference": "Серия 1.450.3-7.94",
@@ -24,19 +24,19 @@
     "SX-70",
     "SX-82"
   ],
-  "productNameTemplate": "Стремянка {model}, высота {lengthCm} см",
-  "headerTitleTemplate": "Стремянка {model} — серия 1.450.3-7.94 ({lengthCm} см)",
-  "breadcrumbNameTemplate": "Стремянка {model}",
+  "productNameTemplate": "Пожарная стремянка {model}, высота {lengthCm} см",
+  "headerTitleTemplate": "Пожарная стремянка {model} — серия 1.450.3-7.94 ({lengthCm} см)",
+  "breadcrumbNameTemplate": "Пожарная стремянка {model}",
   "skuLineTemplate": "Артикул: {displayId} | Высота: {lengthMm} мм",
-  "cartItemNameTemplate": "Стремянка {model} по серии 1.450.3-7.94, высота {lengthMm} мм",
+  "cartItemNameTemplate": "Пожарная стремянка {model} по серии 1.450.3-7.94, высота {lengthMm} мм",
   "cartLengthUnit": "cm",
-  "buyButtonLabel": "Добавить в запрос",
-  "seoTitleTemplate": "Стремянка {model} по серии 1.450.3-7.94, {lengthCm} см — купить",
-  "seoDescriptionTemplate": "Стальная стремянка {model} из холодногнутого профиля по серии 1.450.3-7.94. Высота {lengthCm} см, ширина {widthMm} мм, масса {weightFormatted} кг. Стоимость по запросу.",
-  "schemaNameTemplate": "Стремянка {model} серия 1.450.3-7.94",
-  "schemaDescriptionTemplate": "Стремянка {model} по серии 1.450.3-7.94. Высота {lengthCm} см, ширина {widthMm} мм, масса {weightFormatted} кг.",
+  "buyButtonLabel": "Добавить в корзину",
+  "seoTitleTemplate": "Пожарная стремянка {model} по серии 1.450.3-7.94, {lengthCm} см — купить",
+  "seoDescriptionTemplate": "Пожарная стремянка {model} из холодногнутого стального профиля по серии 1.450.3-7.94. Высота {lengthCm} см, ширина {widthMm} мм, масса {weightFormatted} кг.",
+  "schemaNameTemplate": "Пожарная стремянка {model} серия 1.450.3-7.94",
+  "schemaDescriptionTemplate": "Пожарная стремянка {model} по серии 1.450.3-7.94. Высота {lengthCm} см, ширина {widthMm} мм, масса {weightFormatted} кг.",
   "schemaMpnTemplate": "{id}",
-  "schemaImage": "images/default-product.svg",
+  "schemaImage": "images/ssg1/foto-1.webp",
   "schemaBrand": {
     "@type": "Brand",
     "name": "Лестницы и стремянки для колодцев"
@@ -47,7 +47,7 @@
     "name": "ИП Гневашева Кристина Дмитриевна"
   },
   "construction": {
-    "type": "Стремянка из холодногнутого стального профиля",
+    "type": "Вертикальная пожарная стремянка из холодногнутого стального профиля",
     "availableWidthsMm": [
       700
     ],
@@ -81,10 +81,10 @@
   "otherSizesLinkTextTemplate": "{model} — {lengthCm} см",
   "similarProductLabelTemplate": "{model} — {lengthCm} см",
   "notes": [
-    "Параметры подтверждены оригинальными листами 1.450.3-7.94.1-КМ4 и 1.450.3-7.94.1-КМ4.1: общий чертёж, ведомость деталей и номенклатура.",
-    "Для всех десяти типоразмеров подтверждены высота, ширина 700 мм, число ступеней, масса и основные элементы конструкции.",
+    "Параметры подтверждены оригинальными листами серии 1.450.3-7.94.1, выпуск 1: высоты, ширина 700 мм, массы, число ступеней и основные элементы конструкции.",
     "Основные продольные элементы: 2 × L80×80×5; ступени: круглая сталь Ø18 мм. Число ступеней по типоразмерам указано в construction.rungCountByModel.",
-    "Источники: https://szzmk.ru/docs/skan/lestnicy-ograzhdeniya/1-450-3-7-94/kholodnognytyy/streamyanki-ograzhdeniy/1.png ; https://szzmk.ru/docs/skan/lestnicy-ograzhdeniya/1-450-3-7-94/kholodnognytyy/streamyanki-ograzhdeniy/2.png ; https://szzmk.ru/docs/skan/lestnicy-ograzhdeniya/1-450-3-7-94/kholodnognytyy/streamyanki-ograzhdeniy/4.png"
+    "Общая фотография повторно не скачивается: используется уже имеющаяся фотография пожарных стремянок СГ. Оригинальный чертёж СХ-28 загружен с карточки AWСтрой и используется как общий чертёж группы."
   ],
-  "stockText": "Наличие уточняется при заказе"
+  "stockText": "Наличие уточняется при заказе",
+  "priceDisplayTemplate": "от {priceFormatted} ₽"
 }
