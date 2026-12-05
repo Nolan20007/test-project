@@ -538,15 +538,6 @@
             font-weight: 400;
             color: inherit;
         }
-        .angle-filter { width: 100%; justify-content: flex-start; box-sizing: border-box; }
-        .lgv-pricing-title { text-align: left; }
-
-        .angle-filter { display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin:0 0 14px; }
-        .angle-filter__label { color:var(--dark-color); font-size:14px; font-weight:500; margin-right:4px; }
-        .angle-filter__button { border:1px solid #d5e0e9; background:#fff; color:var(--dark-color); padding:8px 18px; border-radius:999px; cursor:pointer; font:inherit; font-size:14px; transition:background-color .2s, color .2s, border-color .2s; }
-        .angle-filter__button:hover:not(.active) { background:#eef2f6; }
-        .angle-filter__button.active { background:var(--primary-color); color:#fff; border-color:var(--primary-color); }
-        @media (max-width:640px) { .angle-filter { gap:6px; } .angle-filter__button { padding:8px 14px; } }
 
 
         .quantity-control { display: flex; align-items: center; justify-content: center; }
@@ -820,14 +811,6 @@
         </div>
 
     <h2 class="lgv-pricing-title">Номенклатура ограждений ОСХ — 8 исполнений</h2>
-
-    <div class="angle-filter" role="group" aria-label="Фильтр по длине ограждения ОСХ">
-        <span class="angle-filter__label">Длина ограждения:</span>
-        <button type="button" class="angle-filter__button active" data-oskh-filter="all" aria-pressed="true">Все</button>
-        <button type="button" class="angle-filter__button" data-oskh-filter="short" aria-pressed="false">До 300 см</button>
-        <button type="button" class="angle-filter__button" data-oskh-filter="long" aria-pressed="false">Свыше 300 см</button>
-    </div>
-
     <div id="nomenclature-container">
 <!-- NOMENCLATURE_START -->
 <table class="nomenclature-table nomenclature-table--compact"><thead><tr>
@@ -1229,32 +1212,6 @@ function copyEmailToClipboard(btn) {
 </script>
 
 
-<script>
-(function () {
-    const filter = document.querySelector('.angle-filter');
-    const tableBody = document.querySelector('#nomenclature-container .nomenclature-table tbody');
-    if (!filter || !tableBody) return;
-    const rows = Array.from(tableBody.querySelectorAll('tr[id^="item-OSX-"]'));
-    const buttons = Array.from(filter.querySelectorAll('[data-oskh-filter]'));
-
-    function applyFilter(value) {
-        buttons.forEach(button => {
-            const active = button.dataset.oskhFilter === value;
-            button.classList.toggle('active', active);
-            button.setAttribute('aria-pressed', active ? 'true' : 'false');
-        });
-        rows.forEach(row => {
-            const lengthCm = Number((row.cells[2]?.textContent || '').trim());
-            row.hidden = value === 'short' ? lengthCm > 300 : value === 'long' ? lengthCm <= 300 : false;
-        });
-    }
-    filter.addEventListener('click', event => {
-        const button = event.target.closest('[data-oskh-filter]');
-        if (button) applyFilter(button.dataset.oskhFilter);
-    });
-    applyFilter('all');
-})();
-</script>
 
 </body>
 </html>
