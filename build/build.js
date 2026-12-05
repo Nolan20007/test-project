@@ -140,6 +140,7 @@ const PAGES = [
 
   { html: 'ssg1.html', tables: [{ id: 'nomenclature-container', csv: 'data/ssg1-products.csv' }] },
   { html: 'lestnitsy-lgv-seriya-1-450-3-7-94.html', tables: [{ id: 'nomenclature-container', csv: 'data/lgv-products.csv', hidePrimaryDimension: true, extraDimensions: [{ field: 'height', label: 'Высота, см', divisor: 10 }, { field: 'width', label: 'Ширина, см' }], compactTable: true, hideAvailability: true, sortByAngle: true, cartLengthField: 'height', cartLengthDivisor: 10 }] },
+  { html: 'series/1-450-3-7-94/stremyanki-skh.html', tables: [{ id: 'nomenclature-container', csv: 'data/sx-products-seriya-1-450-3-7-94.csv', dimensionHeaders: ['Высота, см', 'Ширина, см'], compactTable: true, hideAvailability: true, rootRelativePaths: true }] },
   { html: 'series/1-450-3-7-94/kolonny.html', tables: [
       { id: 'nomenclature-container', csvs: ['data/kolonny-kg-products-seriya-1-450-3-7-94.csv', 'data/kolonny-kx-products-seriya-1-450-3-7-94.csv'], hidePrimaryDimension: true, extraDimensions: [{ field: 'height', label: 'Высота H, мм' }], compactTable: true, hideAvailability: true, rootRelativePaths: true, cartLengthField: 'height', cartLengthDivisor: 10 }
   ] },

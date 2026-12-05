@@ -1,13 +1,13 @@
 <!--
-  Типовая группа стремянок СХ. Параметры сверены с оригинальными листами
-  1.450.3-7.94.1-КМ4 и 1.450.3-7.94.1-КМ4.1.
+  Группа пожарных стремянок СХ. Технические параметры сверены с оригинальными листами
+  серии 1.450.3-7.94.1, выпуск 1. Фото общее с группой СГ; чертёж СХ-28 взят с AWСтрой.
 -->
 <!-- GROUP_FIELD:modelPattern:START -->
 СХ-\d+
 <!-- GROUP_FIELD:modelPattern:END -->
 
 <!-- GROUP_FIELD:otherSizesTitle:START -->
-Другие типоразмеры стремянок СХ
+Другие типоразмеры пожарных стремянок СХ
 <!-- GROUP_FIELD:otherSizesTitle:END -->
 
 <!-- GROUP_FIELD:otherSizesLinkTextTemplate:START -->
@@ -15,12 +15,12 @@
 <!-- GROUP_FIELD:otherSizesLinkTextTemplate:END -->
 
 <!-- GROUP_FIELD:shortDescription:START -->
-Стремянка {model} — типовая стальная конструкция из холодногнутых профилей по серии 1.450.3-7.94, выпуск 1. Высота {lengthMm} мм, ширина 700 мм, масса {weightFormatted} кг. Число ступеней определяется типоразмером.
+Пожарная стремянка {model} — стальная конструкция из холодногнутых профилей по серии 1.450.3-7.94, выпуск 1. Высота {lengthMm} мм, ширина 700 мм, масса {weightFormatted} кг. Число ступеней зависит от типоразмера.
 <!-- GROUP_FIELD:shortDescription:END -->
 
 <!-- GROUP_FIELD:specifications:START -->
 <table class="mp-specs-table"><tbody>
-<tr><td>Типовой проект</td><td>Серия 1.450.3-7.94, выпуск 1, листы КМ4 и КМ4.1</td></tr>
+<tr><td>Типовой проект</td><td>Серия 1.450.3-7.94, выпуск 1</td></tr>
 <tr><td>Марка</td><td>{model}</td></tr>
 <tr><td>Исполнение</td><td>Холодногнутые стальные профили</td></tr>
 <tr><td>Основные продольные элементы</td><td>2 × L80×80×5</td></tr>
@@ -32,32 +32,7 @@
 <!-- GROUP_FIELD:specifications:END -->
 
 <!-- GROUP_FIELD:description:START -->
-<p>СХ — типовая стремянка из холодногнутого профиля. Марка содержит высоту конструкции в дециметрах. Основные продольные элементы выполнены из двух уголков L80×80×5, ступени — из круглой стали Ø18 мм; эти элементы показаны в ведомости деталей выпуска 1.</p>
-<h2>Типоразмеры и число ступеней</h2>
-<table class="mp-specs-table"><tbody>
-<tr><td>СХ-22</td><td>2200 мм — 3 ступени</td></tr>
-<tr><td>СХ-28</td><td>2800 мм — 5 ступеней</td></tr>
-<tr><td>СХ-34</td><td>3400 мм — 7 ступеней</td></tr>
-<tr><td>СХ-40</td><td>4000 мм — 9 ступеней</td></tr>
-<tr><td>СХ-46</td><td>4600 мм — 11 ступеней</td></tr>
-<tr><td>СХ-52</td><td>5200 мм — 13 ступеней</td></tr>
-<tr><td>СХ-58</td><td>5800 мм — 15 ступеней</td></tr>
-<tr><td>СХ-64</td><td>6400 мм — 17 ступеней</td></tr>
-<tr><td>СХ-70</td><td>7000 мм — 19 ступеней</td></tr>
-<tr><td>СХ-82</td><td>8200 мм — 23 ступени</td></tr>
-</tbody></table>
-<p>Размеры, конструктивные элементы и массы приведены по типовой номенклатуре и ведомости деталей. При изготовлении следует руководствоваться полным комплектом чертежей серии.</p>
+<p>Пожарная стремянка {model} выполнена из холодногнутых стальных профилей. Основные продольные элементы — два уголка L80×80×5, ступени — из круглой стали Ø18 мм. Ширина типового исполнения составляет 700 мм.</p>
+<p>Маркировка СХ означает стремянку из холодногнутого профиля; число в обозначении указывает высоту в дециметрах. Например, СХ-28 соответствует высоте 2800 мм.</p>
+<p>Для применения в качестве эвакуационной или пожарной лестницы способ установки, крепления и соответствие нормативным требованиям проверяются по проекту конкретного объекта.</p>
 <!-- GROUP_FIELD:description:END -->
-
-<!-- GROUP_FIELD:extraContent:START -->
-<section class="series-drawings" aria-labelledby="sx-drawings-title">
-<h2 id="sx-drawings-title">Оригинальные типовые чертежи СХ</h2>
-<p>Листы КМ4 и КМ4.1 серии 1.450.3-7.94, выпуск 1: общий чертёж, ведомость деталей и номенклатура.</p>
-<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px">
-<figure><a href="https://szzmk.ru/docs/skan/lestnicy-ograzhdeniya/1-450-3-7-94/kholodnognytyy/streamyanki-ograzhdeniy/1.png" target="_blank" rel="noopener"><img src="https://szzmk.ru/docs/skan/lestnicy-ograzhdeniya/1-450-3-7-94/kholodnognytyy/streamyanki-ograzhdeniy/1.png" alt="Типовой чертёж стремянки СХ и ограждения, лист 1" loading="lazy" style="width:100%;height:auto"></a><figcaption>Лист 1 — конструкция стремянки и ограждения</figcaption></figure>
-<figure><a href="https://szzmk.ru/docs/skan/lestnicy-ograzhdeniya/1-450-3-7-94/kholodnognytyy/streamyanki-ograzhdeniy/2.png" target="_blank" rel="noopener"><img src="https://szzmk.ru/docs/skan/lestnicy-ograzhdeniya/1-450-3-7-94/kholodnognytyy/streamyanki-ograzhdeniy/2.png" alt="Ведомость деталей стремянок СХ, лист 2" loading="lazy" style="width:100%;height:auto"></a><figcaption>Лист 2 — ведомость деталей СХ</figcaption></figure>
-<figure><a href="https://szzmk.ru/docs/skan/lestnicy-ograzhdeniya/1-450-3-7-94/kholodnognytyy/streamyanki-ograzhdeniy/4.png" target="_blank" rel="noopener"><img src="https://szzmk.ru/docs/skan/lestnicy-ograzhdeniya/1-450-3-7-94/kholodnognytyy/streamyanki-ograzhdeniy/4.png" alt="Номенклатура типоразмеров СХ и ОСХ, лист 4" loading="lazy" style="width:100%;height:auto"></a><figcaption>Лист 4 — номенклатура, размеры и массы</figcaption></figure>
-</div>
-<p><a href="https://ipk-temp.ru/uploads/snip/%D0%A1%D0%B5%D1%80%D0%B8%D1%8F%201.450.3-7.94%20%D0%92%D1%8B%D0%BF%D1%83%D1%81%D0%BA%201.pdf" target="_blank" rel="noopener">Открыть полный выпуск 1 (PDF)</a></p>
-</section>
-<!-- GROUP_FIELD:extraContent:END -->
