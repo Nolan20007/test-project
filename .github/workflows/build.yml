@@ -138,17 +138,3 @@ jobs:
             echo "Не удалось записать результат сборки в main после 3 попыток" >&2
             exit 1
           fi
-
-      - name: Сохранение сгенерированных карточек СХ в рабочую ветку
-        if: github.ref == 'refs/heads/sx-fire-stair-catalog'
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add -u
-          git ls-files --others --exclude-standard -z | xargs -0 -r git add --
-          if git diff --staged --quiet; then
-            echo "Нет новых сгенерированных файлов СХ"
-          else
-            git commit -m "auto: rebuild SX catalog from CSV [skip ci]"
-            git push origin HEAD:sx-fire-stair-catalog
-          fi
