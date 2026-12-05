@@ -18,6 +18,7 @@ const PRODUCT_CSV_FILES = [
   'data/opbg-products.csv',
   'data/optg-products.csv',
   'data/opbh-products.csv',
+  'data/opth-products.csv',
   'data/skoby-dlya-kolodcev-products.csv',
   'data/soedinitelnye-elementy-products.csv',
   'data/lestnica-podvesnaya-l-16.csv',
@@ -191,6 +192,7 @@ function assertCsvProducts() {
       const isLgv = csvFile === 'data/lgv-products.csv';
       const isOPTG = csvFile === 'data/optg-products.csv';
       const isOPBH = csvFile === 'data/opbh-products.csv';
+      const isOPTH = csvFile === 'data/opth-products.csv';
       const firstLabel = String(row.dimension1_label || (isConnector ? 'Ширина' : isLgv ? 'Высота изделия' : 'Длина'));
       const secondLabel = String(row.dimension2_label || (isConnector ? 'Высота' : 'Ширина'));
       const isL1L2 = csvFile === 'data/l-1-l-2-sk-2201-88-35-products.csv';
@@ -200,7 +202,7 @@ function assertCsvProducts() {
         ? object.description.includes('высота ' + Number(row.height) + ' мм') &&
           object.description.includes('длина ступени ' + lengthCm + ' см') &&
           object.description.includes('Угол наклона ' + Number(row.angle) + '°')
-        : isOPTG
+        : (isOPTG || isOPTH)
           ? object.description.includes('Ширина B ' + Math.round(lengthCm * 10) + ' мм')
         : isOPBH
           ? object.description.includes('Длина L ' + Math.round(lengthCm * 10) + ' мм')
@@ -215,7 +217,7 @@ function assertCsvProducts() {
       assert(firstDimensionMatches, csvFile + '/' + row.id + ': first dimension label/value differs from CSV');
       if (isL1L2) {
         assert(object.description.includes('Габариты ' + Math.round(lengthCm * 10) + ' × ' + widthMm + ' мм'), csvFile + '/' + row.id + ': combined dimensions differ from CSV');
-      } else if (isOPTG) {
+      } else if (isOPTG || isOPTH) {
         assert(object.description.includes('высота H ' + widthMm + ' мм'), csvFile + '/' + row.id + ': OPTG height label/value differs from CSV');
       } else if (isOPBH) {
         assert(object.description.includes('высота H ' + widthMm + ' мм'), csvFile + '/' + row.id + ': OPBH height label/value differs from CSV');
@@ -413,6 +415,49 @@ function assertSeries1450OPTGCatalog() {
     for (const image of images) {
       assert(fs.existsSync(path.join(root, image)), 'ОПТГ missing product image ' + image);
       assert(html.includes('../../' + image), 'ОПТГ product gallery does not use ' + image + ' for ' + row.id);
+    }
+  }
+}
+
+function assertSeries1450OPTHCatalog() {
+  const csvFile = 'data/opth-products.csv';
+  const pagePath = 'series/1-450-3-7-94/ograzhdeniya-opth.html';
+  const groupId = 'ograzhdenie-opth-seriya-14503-794';
+  const page = fs.readFileSync(path.join(root, pagePath), 'utf8');
+  const rows = readCsv(csvFile);
+  assert.strictEqual(rows.length, 4, 'ОПТХ: expected four product executions');
+  assert(page.includes('id="nomenclature-container"'), 'ОПТХ: nomenclature container is missing');
+  assert.strictEqual((page.match(/<tr id="item-OPTH-/g) || []).length, 4, 'ОПТХ: table must list four models');
+  assert(page.includes('id="mainImageWrapper"') && page.includes('class="characteristics-list"'), 'ОПТХ: top information block is incomplete');
+  assert(page.includes('images/ograzhdenie-opth/vid-1.webp') && page.includes('images/ograzhdenie-opth/chertezh.webp'), 'ОПТХ: photo or original drawing is missing');
+  assert(page.includes('Ширина B') && page.includes('Высота H'), 'ОПТХ: width/height labels are missing');
+  assert(page.includes('холодногнутого') && page.includes('50 × 2,5 мм'), 'ОПТХ: cold-formed profile specifications are missing');
+  assert(!/рублей за килограмм|масса изделия\s*[×x*]\s*200|стоимость рассчитывается по массе/i.test(page), 'ОПТХ: confidential pricing method must not be public');
+  for (const row of rows) {
+    const entry = productUrlRegistry.products[groupId] && productUrlRegistry.products[groupId][row.id];
+    assert(entry && entry.path, 'ОПТХ URL registry entry missing for ' + row.id);
+    assert(page.includes('href="' + entry.path + '"'), 'ОПТХ group table link missing for ' + row.id);
+    const productPath = path.join(root, entry.path.replace(/^\/+/, ''));
+    assert(fs.existsSync(productPath), 'ОПТХ product page missing for ' + row.id);
+    const html = fs.readFileSync(productPath, 'utf8');
+    const product = jsonLdObjects(html, entry.path).find(item => item && item['@type'] === 'Product');
+    assert(product, 'ОПТХ Product JSON-LD missing for ' + row.id);
+    assert.strictEqual(String(product.sku), row.id, 'ОПТХ Product SKU differs from CSV for ' + row.id);
+    assert.strictEqual(Number(product.offers && product.offers.price), Number(row.price), 'ОПТХ Product JSON-LD price differs from CSV for ' + row.id);
+    assert(html.includes('../../images/ograzhdenie-opth/vid-1.webp') && html.includes('../../images/ograzhdenie-opth/chertezh.webp'), 'ОПТХ product gallery is incomplete for ' + row.id);
+    assert(html.includes('<td>Ширина B</td><td>' + (Number(row.length) * 10) + ' мм</td>'), 'ОПТХ width differs from CSV for ' + row.id);
+    assert(html.includes('<td>Высота H</td><td>' + row.height_mm + ' мм</td>'), 'ОПТХ height differs from CSV for ' + row.id);
+    assert(html.includes('<td>Масса</td><td>' + Number(row.weight).toFixed(2).replace('.', ',') + ' кг</td>'), 'ОПТХ mass differs from CSV for ' + row.id);
+    assert(html.includes(row.material) && html.includes(row.description), 'ОПТХ material/dimensions missing for ' + row.id);
+    assert(html.includes('<h3>Монтаж</h3>'), 'ОПТХ installation section missing for ' + row.id);
+    assert(Number(row.price) > 0 && html.includes('data-price="' + Number(row.price) + '"'), 'ОПТХ final price missing for ' + row.id);
+    assert(!html.includes('Цена по запросу'), 'ОПТХ price-by-request text must not appear for ' + row.id);
+    assert(!/рублей за килограмм|масса изделия\s*[×x*]\s*200|стоимость рассчитывается по массе/i.test(html), 'ОПТХ confidential pricing method must not be public');
+    const images = String(row.images || row.image || '').split(';').map(value => value.trim()).filter(Boolean);
+    assert.strictEqual(images.length, 2, 'ОПТХ must use one photo and one drawing for ' + row.id);
+    for (const image of images) {
+      assert(fs.existsSync(path.join(root, image)), 'ОПТХ missing product image ' + image);
+      assert(html.includes('../../' + image), 'ОПТХ product gallery does not use ' + image + ' for ' + row.id);
     }
   }
 }
@@ -839,6 +884,7 @@ assertSeries1450OSKHCatalog();
 assertSeries1450OPBGCatalog();
 assertSeries1450OPBHCatalog();
 assertSeries1450OPTGCatalog();
+assertSeries1450OPTHCatalog();
 assertSeries1450PlatformCatalog();
 assertSeries1450AdditionalNoindexCatalogs();
 assertSeries1450ColumnsCatalog();
