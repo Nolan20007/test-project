@@ -34,5 +34,7 @@ jobs:
             echo "OPTH assets already imported"
           else
             git commit -m "Import archived AWStroy assets for OPTH catalog"
+            git fetch origin opth-catalog-lgv
+            git rebase origin/opth-catalog-lgv
             git push origin HEAD:opth-catalog-lgv
           fi
