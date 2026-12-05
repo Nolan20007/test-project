@@ -79,7 +79,6 @@
       "alt": "Оригинальный чертёж ограждения стремянки {model} серии 1.450.3-7.94"
     }
   ],
-  "groupContentTemplate": "templates/group-content/ograzhdenie-oskh.html",
   "expectedProductCount": 8,
   "productIdPrefix": "OSX-",
   "otherSizesLabel": "Ограждения стремянок ОСХ серии 1.450.3-7.94",
