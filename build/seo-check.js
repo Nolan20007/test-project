@@ -688,7 +688,7 @@ function assertSeries1450OSKHCatalog() {
     const entry = productUrlRegistry.products[groupId] && productUrlRegistry.products[groupId][row.id];
     assert(entry && entry.path, 'ОСХ URL registry entry missing for ' + row.id);
     assert(page.includes('href="' + entry.path + '"'), 'ОСХ group table link missing for ' + row.id);
-    const productPath = path.join(root, entry.path.replace(/^\\/+/, ''));
+    const productPath = path.join(root, entry.path.replace(/^\/+/, ''));
     assert(fs.existsSync(productPath), 'ОСХ product page missing for ' + row.id);
     const productHtml = fs.readFileSync(productPath, 'utf8');
     const product = jsonLdObjects(productHtml, entry.path).find(item => item && item['@type'] === 'Product');
