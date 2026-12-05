@@ -55,7 +55,7 @@
   "schemaNameTemplate": "Ограждение площадки {model} серия 1.450.3-7.94",
   "schemaDescriptionTemplate": "Боковое ограждение площадки {model} из холодногнутого профиля. Длина L {lengthMm} мм, высота H {heightMm} мм, масса {weightFormatted} кг.",
   "schemaMpnTemplate": "{id}",
-  "schemaImage": "images/ograzhdenie-opbh/vid-1.webp",
+  "schemaImage": "images/ograzhdenie-opbh/vid-1.jpg",
   "schemaBrand": {
     "@type": "Brand",
     "name": "Лестницы и стремянки для колодцев"
