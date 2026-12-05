@@ -1,5 +1,4 @@
-name: Download AWStroy SX source images
-# Only the exact SX source page is processed; no category crawl. # v4 original image selector
+name: Download AWStroy SX source images # v4 original image selector
 
 on:
   push:
