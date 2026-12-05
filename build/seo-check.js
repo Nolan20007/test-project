@@ -15,6 +15,7 @@ const PRODUCT_CSV_FILES = [
   'data/sx-products-seriya-1-450-3-7-94.csv',
   'data/osg-products.csv',
   'data/oskh-products.csv',
+  'data/opbg-products.csv',
   'data/skoby-dlya-kolodcev-products.csv',
   'data/soedinitelnye-elementy-products.csv',
   'data/lestnica-podvesnaya-l-16.csv',
@@ -700,6 +701,40 @@ function assertSeries1450OSKHCatalog() {
   }
 }
 
+function assertSeries1450OPBGCatalog() {
+  const csvFile = 'data/opbg-products.csv';
+  const pagePath = 'series/1-450-3-7-94/ograzhdeniya-opbg.html';
+  const groupId = 'ograzhdenie-opbg-seriya-14503-794';
+  const page = fs.readFileSync(path.join(root, pagePath), 'utf8');
+  const rows = readCsv(csvFile);
+
+  assert.strictEqual(rows.length, 24, 'ОПБГ: expected 24 product executions');
+  assert(page.includes('id="nomenclature-container"'), 'ОПБГ: LGV-style nomenclature container is missing');
+  assert.strictEqual((page.match(/<tr id="item-OPBG-/g) || []).length, 24, 'ОПБГ: nomenclature table must list 24 models');
+  assert(page.includes('id="mainImageWrapper"') && page.includes('class="characteristics-list"'), 'ОПБГ: LGV-style top information block is incomplete');
+  assert(page.includes('images/ograzhdenie-opbg/vid-1.webp'), 'ОПБГ: shared hot-bent group photo is missing');
+  assert(page.includes('images/ograzhdenie-opbg/chertezh-10.webp') && page.includes('images/ograzhdenie-opbg/chertezh-12.webp'), 'ОПБГ: both original AWStroy drawings are required');
+  assert(!page.includes('angle-filter') && !page.includes('data-angle-filter'), 'ОПБГ: unrelated filters must not be present');
+  assert(!/рублей за килограмм|масса изделия\s*[×x*]\s*200|стоимость рассчитывается по массе/i.test(page), 'ОПБГ: confidential pricing method must not be public');
+
+  for (const row of rows) {
+    const entry = productUrlRegistry.products[groupId] && productUrlRegistry.products[groupId][row.id];
+    assert(entry && entry.path, 'ОПБГ URL registry entry missing for ' + row.id);
+    assert(page.includes('href="' + entry.path + '"'), 'ОПБГ group table link missing for ' + row.id);
+    const productPath = path.join(root, entry.path.replace(/^\/+/, ''));
+    assert(fs.existsSync(productPath), 'ОПБГ product page missing for ' + row.id);
+    const productHtml = fs.readFileSync(productPath, 'utf8');
+    const product = jsonLdObjects(productHtml, entry.path).find(item => item && item['@type'] === 'Product');
+    assert(product, 'ОПБГ Product JSON-LD missing for ' + row.id);
+    assert.strictEqual(String(product.sku), row.id, 'ОПБГ Product SKU differs from CSV for ' + row.id);
+    assert.strictEqual(Number(product.offers && product.offers.price), Number(row.price), 'ОПБГ Product JSON-LD price differs from CSV for ' + row.id);
+    const drawing = String(row.id).startsWith('OPBG-10-') ? '../../images/ograzhdenie-opbg/chertezh-10.webp' : '../../images/ograzhdenie-opbg/chertezh-12.webp';
+    assert(productHtml.includes('../../images/ograzhdenie-opbg/vid-1.webp'), 'ОПБГ shared photo missing for ' + row.id);
+    assert(productHtml.includes(drawing), 'ОПБГ correct original drawing missing for ' + row.id);
+    assert(!/рублей за килограмм|масса изделия\s*[×x*]\s*200|стоимость рассчитывается по массе/i.test(productHtml), 'ОПБГ: confidential pricing method must not be public for ' + row.id);
+  }
+}
+
 assertRobotsPolicy();
 assertLlmsProductLinks();
 const ntsFeedProducts = assertNtsFeedCoverage();
@@ -710,6 +745,7 @@ assertMetalCatalogsAndPages();
 assertSeries1450LadderCatalog();
 assertSeries1450ColdFormedStairCatalog();
 assertSeries1450OSKHCatalog();
+assertSeries1450OPBGCatalog();
 assertSeries1450PlatformCatalog();
 assertSeries1450AdditionalNoindexCatalogs();
 assertSeries1450ColumnsCatalog();

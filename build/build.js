@@ -144,6 +144,7 @@ const PAGES = [
   { html: 'series/1-450-3-7-94/stremyanki-skh.html', tables: [{ id: 'nomenclature-container', csv: 'data/sx-products-seriya-1-450-3-7-94.csv', dimensionHeaders: ['Высота, см', 'Ширина, см'], compactTable: true, hideAvailability: true, rootRelativePaths: true, cartLengthField: 'length' }] },
   // ОСХ: номенклатура группы формируется из отдельного CSV, каркас страницы — по эталону ЛГВ.
   { html: 'series/1-450-3-7-94/ograzhdeniya-oskh.html', tables: [{ id: 'nomenclature-container', csv: 'data/oskh-products.csv', dimensionHeaders: ['Длина, см', 'Ширина, см'], compactTable: true, hideAvailability: true, rootRelativePaths: true, cartLengthField: 'length' }] },
+  { html: 'series/1-450-3-7-94/ograzhdeniya-opbg.html', tables: [{ id: 'nomenclature-container', csv: 'data/opbg-products.csv', dimensionHeaders: ['Длина L, см', 'Высота H, см'], extraDimensions: [{ field: 'l1', label: 'L1, мм' }, { field: 'n', label: 'n, шт' }], compactTable: true, hideAvailability: true, rootRelativePaths: true, cartLengthField: 'length' }] },
   { html: 'series/1-450-3-7-94/kolonny.html', tables: [
       { id: 'nomenclature-container', csvs: ['data/kolonny-kg-products-seriya-1-450-3-7-94.csv', 'data/kolonny-kx-products-seriya-1-450-3-7-94.csv'], hidePrimaryDimension: true, extraDimensions: [{ field: 'height', label: 'Высота H, мм' }], compactTable: true, hideAvailability: true, rootRelativePaths: true, cartLengthField: 'height', cartLengthDivisor: 10 }
   ] },
