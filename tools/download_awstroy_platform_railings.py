@@ -47,7 +47,12 @@ def discover(page):
             const im=a.querySelector('img');
             return {url:a.href,label:[a.innerText,a.title,im?.alt].filter(Boolean).join(' ')};
           }),
-          next:[...document.querySelectorAll('a.next.page-numbers[href],a[rel~="next"][href],.woocommerce-pagination a[href]')].map(a=>a.href)
+          next:[...document.querySelectorAll('a[href]')].map(a=>({href:a.href,rel:a.rel||''})).filter(x=>{
+            const u=new URL(x.href,location.href);
+            const sameCategory=u.origin===location.origin &&
+              u.pathname.replace(/\\/+$/,'')===location.pathname.replace(/\\/+$/,'');
+            return sameCategory && (/[?&]page=\\d+/i.test(u.search) || /(?:^|\\s)next(?:\\s|$)/i.test(x.rel));
+          }).map(x=>x.href)
         })""")
         for item in data["links"]:
             href=clean(item["url"]); label=item["label"] or ""
