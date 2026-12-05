@@ -104,7 +104,7 @@ def main() -> int:
         writer = csv.DictWriter(f, fieldnames=["product","product_url","image_url","alt","saved_file","status"])
         writer.writeheader(); writer.writerows(rows)
     (root / "SOURCE.txt").write_text("Источник: одна карточка ОСХ-36 на AWСтрой.\n" + PRODUCT_URL + "\nСохранены только полноразмерные оригиналы галереи. Назначение изображений (фото/чертёж) определяется после визуальной проверки; ничего автоматически не публикуется.\n", encoding="utf-8")
-    print(f"Найдено оригиналов: {len(rows)}")
+    print(f"Найдено оригиналов галереи ОСХ-36: {len(rows)}; фотографии и чертежи пока не разделяются автоматически.")
     return 0
 
 if __name__ == "__main__":
