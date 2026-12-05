@@ -36,7 +36,7 @@
   "schemaNameTemplate": "Пожарная стремянка {model} серия 1.450.3-7.94",
   "schemaDescriptionTemplate": "Пожарная стремянка {model} по серии 1.450.3-7.94. Высота {lengthCm} см, ширина {widthMm} мм, масса {weightFormatted} кг.",
   "schemaMpnTemplate": "{id}",
-  "schemaImage": "images/ssg1/foto-1.webp",
+  "schemaImage": "images/ssg1/vid-1.webp",
   "schemaBrand": {
     "@type": "Brand",
     "name": "Лестницы и стремянки для колодцев"
