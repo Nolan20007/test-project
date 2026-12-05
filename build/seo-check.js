@@ -683,6 +683,14 @@ function assertSeries1450OSKHCatalog() {
   assert(!page.includes('angle-filter') && !page.includes('data-oskh-filter'), 'ОСХ: unnecessary length filter must not be present');
   assert(!page.includes('data-angle-filter') && !page.includes('item-LGV-'), 'ОСХ: unrelated LGV angle filter or rows remain');
   assert(!/рублей за килограмм|масса изделия\s*[×x*]\s*200|стоимость рассчитывается по массе/i.test(page), 'ОСХ: confidential pricing method must not be public');
+  const legacyCatalogPath = 'ograzhdenie-oskh-seriya-1-450-3-7-94.html';
+  const legacyCatalog = fs.readFileSync(path.join(root, legacyCatalogPath), 'utf8');
+  assert(legacyCatalog.includes('id="mainImageWrapper"') && legacyCatalog.includes('class="characteristics-list"'), 'ОСХ legacy catalog: LGV-style layout is missing');
+  assert.strictEqual((legacyCatalog.match(/<tr id="item-OSX-/g) || []).length, 8, 'ОСХ legacy catalog: expected eight CSV-backed rows');
+  assert(legacyCatalog.includes('images/ograzhdenie-osg/vid-1.webp') && legacyCatalog.includes('images/ograzhdenie-oskh/chertezh-1.webp'), 'ОСХ legacy catalog: approved photo/drawing gallery is incomplete');
+  assert(!legacyCatalog.includes('angle-filter') && !legacyCatalog.includes('data-oskh-filter'), 'ОСХ legacy catalog: unnecessary length filter must not be present');
+  assert(!/для вертикальных стремянок СГ/i.test(legacyCatalog), 'ОСХ legacy catalog: incorrect СГ subtitle remains');
+  assert(!/рублей за килограмм|масса изделия\s*[×x*]\s*200|стоимость рассчитывается по массе/i.test(legacyCatalog), 'ОСХ legacy catalog: confidential pricing method must not be public');
 
   for (const row of rows) {
     const entry = productUrlRegistry.products[groupId] && productUrlRegistry.products[groupId][row.id];
