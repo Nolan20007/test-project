@@ -1,0 +1,67 @@
+{
+  "id": "ograzhdenie-optg-seriya-14503-794",
+  "status": "active",
+  "template": "templates/master-template.html",
+  "productFolder": "ograzhdenie-optg-seriya-14503-794",
+  "catalogPage": "series/1-450-3-7-94/ograzhdeniya-optg.html",
+  "catalogTitle": "Ограждения площадок ОПТГ серия 1.450.3-7.94",
+  "groupTitle": "Ограждения площадок ОПТГ серия 1.450.3-7.94",
+  "headerSubtitle": "Торцевые ограждения площадок из горячекатаных профилей",
+  "project": "Серия 1.450.3-7.94",
+  "projectFromName": false,
+  "albumReference": "Серия 1.450.3-7.94",
+  "csv": "data/optg-products.csv",
+  "productIds": [
+    "OPTG-10-7",
+    "OPTG-10-9",
+    "OPTG-12-7",
+    "OPTG-12-9"
+  ],
+  "productLengthField": "length",
+  "productLengthDivisor": 1,
+  "heightField": "height_mm",
+  "dimension1Label": "Ширина B",
+  "dimension2Label": "Высота H",
+  "widthDisplayUnit": "both",
+  "productNameTemplate": "Ограждение площадки {model} серия 1.450.3-7.94",
+  "headerTitleTemplate": "Ограждение площадки {model} — серия 1.450.3-7.94",
+  "breadcrumbNameTemplate": "Ограждение площадки {model}",
+  "skuLineTemplate": "Артикул: {id} | Ширина B: {lengthMm} мм | Высота H: {heightMm} мм",
+  "cartItemNameTemplate": "Ограждение площадки {model} по серии 1.450.3-7.94, ширина B {lengthMm} мм, высота H {heightMm} мм",
+  "cartLengthUnit": "mm",
+  "buyButtonLabel": "Добавить в корзину",
+  "seoTitleTemplate": "Ограждение площадки {model} по серии 1.450.3-7.94, ширина B {lengthMm} мм — купить",
+  "seoDescriptionTemplate": "Ограждение площадки {model} по серии 1.450.3-7.94. Ширина B {lengthMm} мм, высота H {heightMm} мм, масса {weightFormatted} кг.",
+  "schemaNameTemplate": "Ограждение площадки {model} серия 1.450.3-7.94",
+  "schemaDescriptionTemplate": "Торцевое ограждение площадки {model} из горячекатаного профиля. Ширина B {lengthMm} мм, высота H {heightMm} мм, масса {weightFormatted} кг.",
+  "schemaMpnTemplate": "{id}",
+  "schemaImage": "images/ograzhdenie-opbg/vid-1.webp",
+  "schemaBrand": {
+    "@type": "Brand",
+    "name": "Лестницы и стремянки для колодцев"
+  },
+  "schemaItemCondition": "https://schema.org/NewCondition",
+  "schemaSeller": {
+    "@type": "Organization",
+    "name": "ИП Гневашева Кристина Дмитриевна"
+  },
+  "construction": {
+    "type": "Торцевое ограждение площадки ОПТГ из горячекатаных стальных профилей",
+    "availableWidthsMm": [
+      1000,
+      1200
+    ],
+    "lengthRangeMm": [
+      700,
+      900
+    ],
+    "material": "Горячекатаный профиль, сталь Ст3",
+    "finish": "Антикоррозийное покрытие"
+  },
+  "groupContentTemplate": "templates/group-content/ograzhdenie-optg.html",
+  "expectedProductCount": 4,
+  "productIdPrefix": "OPTG-",
+  "otherSizesLabel": "Ограждения площадок ОПТГ серии 1.450.3-7.94",
+  "otherSizesLinkTextTemplate": "{model} — B {lengthMm} мм, H {heightMm} мм",
+  "stockText": "Наличие уточняется"
+}
