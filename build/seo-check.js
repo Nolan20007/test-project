@@ -335,8 +335,10 @@ function assertSeries1450ColdFormedStairCatalog() {
   assert.strictEqual(rows.length, 10, 'СХ: expected ten standard sizes');
   assert(page.includes('name="robots" content="index, follow"'), 'СХ category must be indexable');
   assert(page.includes('https://stremyanki-dlya-kolodcev.ru/' + pagePath), 'СХ category canonical URL is missing');
-  assert.strictEqual((page.match(/class="series-product-card"/g) || []).length, 10, 'СХ category must list ten models');
-  assert(!/пожарных стремянок СГ|модели СГ/.test(page), 'СХ category must not retain СГ copy');
+  assert.strictEqual((page.match(/<tr id="item-SX-/g) || []).length, 10, 'СХ category table must list ten models');
+  assert(page.includes('images/ssg1/foto-1.webp'), 'СХ category must reuse the approved SG product photo');
+  assert(page.includes('images/stremyanki-skh/chertezh-1.webp'), 'СХ category must include the original AWStroy drawing');
+  assert(!/пожарных стремянок СГ|модели СГ/.test(page), 'СХ category must not retain SG copy');
 
   for (const row of rows) {
     const entry = productUrlRegistry.products[groupId] && productUrlRegistry.products[groupId][row.id];
@@ -349,9 +351,13 @@ function assertSeries1450ColdFormedStairCatalog() {
     const product = jsonLdObjects(html, entry.path).find(item => item && item['@type'] === 'Product');
     assert(product, 'СХ Product JSON-LD missing for ' + row.id);
     assert.strictEqual(String(product.sku), row.id, 'СХ Product SKU differs from CSV for ' + row.id);
-    assert(html.includes('Стремянка СХ-' + row.id.slice(3)), 'СХ model label missing for ' + row.id);
+    assert(html.includes('Пожарная стремянка СХ-' + row.id.slice(3)), 'СХ model label missing for ' + row.id);
     assert(html.includes('Наличие уточняется при заказе'), 'СХ availability must not be presented as confirmed stock');
-    assert(html.includes('Цена по запросу'), 'СХ price must remain by request until confirmed');
+    assert(html.includes('images/ssg1/foto-1.webp'), 'СХ product page must reuse the SG product photo for ' + row.id);
+    assert(html.includes('images/stremyanki-skh/chertezh-1.webp'), 'СХ product page must include the AWStroy drawing for ' + row.id);
+    const offers = Array.isArray(product.offers) ? product.offers[0] : product.offers;
+    assert.strictEqual(Number(offers && offers.price), Number(row.price), 'СХ Product price differs from CSV for ' + row.id);
+    assert(!/200\s*руб\s*\/\s*кг|масса\s*\*\s*200/i.test(html), 'Internal pricing formula must not appear on the SX product page');
   }
 }
 
