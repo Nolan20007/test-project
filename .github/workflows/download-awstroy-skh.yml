@@ -49,8 +49,10 @@ jobs:
           Image.open(source).convert("RGB").save(target, "WEBP", quality=88, method=6)
           print(f"Saved {target} ({target.stat().st_size} bytes)")
           PY
+          git fetch origin download-awstroy-skh
+          git checkout -B download-awstroy-skh origin/download-awstroy-skh
           git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config user.email "41898282+users.noreply.github.com"
           git add images/stremyanki-skh/chertezh-1.webp
           git commit -m "Add original AWStroy SX drawing"
-          git push origin HEAD:download-awstroy-skh
+          git push origin download-awstroy-skh
