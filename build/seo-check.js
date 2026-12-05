@@ -190,6 +190,7 @@ function assertCsvProducts() {
       const isSkoby = csvFile === 'data/skoby-dlya-kolodcev-products.csv';
       const isLgv = csvFile === 'data/lgv-products.csv';
       const isOPTG = csvFile === 'data/optg-products.csv';
+      const isOPBH = csvFile === 'data/opbh-products.csv';
       const firstLabel = String(row.dimension1_label || (isConnector ? 'Ширина' : isLgv ? 'Высота изделия' : 'Длина'));
       const secondLabel = String(row.dimension2_label || (isConnector ? 'Высота' : 'Ширина'));
       const isL1L2 = csvFile === 'data/l-1-l-2-sk-2201-88-35-products.csv';
@@ -201,6 +202,8 @@ function assertCsvProducts() {
           object.description.includes('Угол наклона ' + Number(row.angle) + '°')
         : isOPTG
           ? object.description.includes('Ширина B ' + Math.round(lengthCm * 10) + ' мм')
+        : isOPBH
+          ? object.description.includes('Длина L ' + Math.round(lengthCm * 10) + ' мм')
         : isSeries1450Ladder
           ? object.description.includes('высота ' + Number(row.height) + ' мм') &&
             object.description.includes('Угол наклона ' + Number(row.angle) + '°')
@@ -214,6 +217,8 @@ function assertCsvProducts() {
         assert(object.description.includes('Габариты ' + Math.round(lengthCm * 10) + ' × ' + widthMm + ' мм'), csvFile + '/' + row.id + ': combined dimensions differ from CSV');
       } else if (isOPTG) {
         assert(object.description.includes('высота H ' + widthMm + ' мм'), csvFile + '/' + row.id + ': OPTG height label/value differs from CSV');
+      } else if (isOPBH) {
+        assert(object.description.includes('высота H ' + widthMm + ' мм'), csvFile + '/' + row.id + ': OPBH height label/value differs from CSV');
       } else if (!isKolonny) {
         assert(object.description.includes(secondLabel.toLowerCase() + ' ' + widthMm + ' мм'), csvFile + '/' + row.id + ': second dimension label/value differs from CSV');
       }
