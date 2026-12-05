@@ -93,6 +93,8 @@ function renderMasterProduct(template, group, row, rows, relatedVariantGroups = 
     dimension2Label: escapeHtml(row.dimension2_label || group.dimension2Label || 'Ширина'),
     dimension2LabelLower: escapeHtml(String(row.dimension2_label || group.dimension2Label || 'Ширина').toLowerCase()),
     rowDescription: escapeHtml(row.description || group.rowDescriptionFallback || ''),
+    l1: escapeHtml(row.l1 || '—'),
+    n: escapeHtml(row.n || '—'),
     material: escapeHtml(row.material || ''),
     rodDiameter: escapeHtml(row.rod_diameter || ''),
     blankLengthMm: escapeHtml(row.blank_length_mm || ''),
