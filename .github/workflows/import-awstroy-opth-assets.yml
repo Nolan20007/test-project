@@ -1,0 +1,38 @@
+name: Import archived AWStroy OPTH photo and drawing
+
+on:
+  push:
+    branches: [opth-catalog-lgv]
+    paths:
+      - ".github/workflows/import-awstroy-opth-assets.yml"
+      - "tools/import_awstroy_opth_assets.py"
+
+permissions:
+  contents: write
+
+jobs:
+  import-verified-assets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: opth-catalog-lgv
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Convert only original files already archived from AWStroy
+        run: |
+          python -m pip install --disable-pip-version-check pillow
+          python tools/import_awstroy_opth_assets.py
+      - name: Commit OPTH WebP assets and source manifest
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add images/ograzhdenie-opth/
+          if git diff --cached --quiet; then
+            echo "OPTH assets already imported"
+          else
+            git commit -m "Import archived AWStroy assets for OPTH catalog"
+            git push origin HEAD:opth-catalog-lgv
+          fi
