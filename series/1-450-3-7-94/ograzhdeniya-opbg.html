@@ -840,6 +840,14 @@
         }
         .angle-filter { width: 100%; justify-content: flex-start; box-sizing: border-box; }
         .lgv-pricing-title { text-align: left; }
+        /* ОПБГ: сохраняем ту же таблицу ЛГВ, учитывая дополнительные столбцы L1, n и H. */
+        .nomenclature-table.nomenclature-table--compact td:nth-child(6) { font-weight: 400; color: inherit; }
+        .nomenclature-table.nomenclature-table--compact td:nth-child(8) { font-weight: 600; color: var(--primary-color); white-space: nowrap; }
+        .nomenclature-table.nomenclature-table--compact th:nth-child(10),
+        .nomenclature-table.nomenclature-table--compact td:nth-child(10) { min-width: 126px; }
+        .nomenclature-table.nomenclature-table--compact th:nth-child(11),
+        .nomenclature-table.nomenclature-table--compact td:nth-child(11) { min-width: 112px; }
+
 
         .angle-filter { display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin:0 0 14px; }
         .angle-filter__label { color:var(--dark-color); font-size:14px; font-weight:500; margin-right:4px; }
