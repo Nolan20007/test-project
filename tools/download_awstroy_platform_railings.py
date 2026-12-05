@@ -63,33 +63,44 @@ def discover(page):
     return list(products.values())
 
 def extract_gallery(page, product_url):
+    # One record per physical gallery slide. Prefer the original linked/zoom image;
+    # do not add thumbnail, srcset and full-size variants as separate slides.
     return page.locator("body").evaluate("""() => {
-      const out=[], seen=new Set();
-      const add=(raw,alt,source)=>{
-        if(!raw) return;
-        try {
-          const u=new URL(raw,location.href);
-          if(!/^https?:$/.test(u.protocol)) return;
-          const key=u.href.split('#')[0];
-          if(!seen.has(key)){seen.add(key);out.push({url:key,alt:alt||'',source});}
-        } catch {}
-      };
-      const roots=[...document.querySelectorAll('.woocommerce-product-gallery,.product-gallery,.product-images,.product,.product-page,[class*="gallery"]')];
-      const scope=roots.length?roots:[document.body];
-      for(const root of scope){
-        for(const img of root.querySelectorAll('img')){
-          const alt=img.alt||img.title||'';
-          const a=img.closest('a[href]');
-          if(a) add(a.href,alt,'gallery-link');
-          for(const attr of ['data-large_image','data-large-image','data-zoom-image','data-full','data-original','data-src']) add(img.getAttribute(attr),alt,'image-attr');
-          add(img.currentSrc||img.src,alt,'img-src');
-          if(img.srcset) for(const v of img.srcset.split(',')) add(v.trim().split(/\\s+/)[0],alt,'srcset');
+      const selectors = '.woocommerce-product-gallery, .product-gallery, .product-images, [class*="product-gallery"]';
+      const root = document.querySelector(selectors) || document.body;
+      const out = [], seen = new Set();
+      for (const img of root.querySelectorAll('img')) {
+        const a = img.closest('a[href]');
+        const candidates = [
+          a?.href,
+          img.getAttribute('data-large_image'),
+          img.getAttribute('data-large-image'),
+          img.getAttribute('data-zoom-image'),
+          img.getAttribute('data-full'),
+          img.getAttribute('data-original'),
+          img.getAttribute('data-src'),
+          img.currentSrc,
+          img.src
+        ];
+        let url = '';
+        for (const raw of candidates) {
+          if (!raw) continue;
+          try {
+            const u = new URL(raw, location.href);
+            if (/^https?:$/.test(u.protocol) && /\\.(jpe?g|png|webp|avif)(?:$|[?#])/i.test(u.pathname)) {
+              url = u.href.split('#')[0];
+              break;
+            }
+          } catch {}
         }
+        if (!url || seen.has(url)) continue;
+        seen.add(url);
+        out.push({url, alt: img.alt || img.title || '', source: 'gallery-slide'});
       }
       return out;
     }""")
 
-def download(context, item, target, referer, cache):
+def download(context, item, target, referer, url_cache, content_cache):
     if item["url"] in cache:
         return cache[item["url"]], 0
     r=context.request.get(item["url"],headers={"Referer":referer},timeout=60000)
@@ -114,7 +125,7 @@ def main():
     ap.add_argument("--limit",type=int,default=0)
     args=ap.parse_args()
     out=Path(args.output); out.mkdir(parents=True,exist_ok=True)
-    rows=[]; failures=[]; downloaded_url_cache={}
+    rows=[]; failures=[]; downloaded_url_cache={}; downloaded_content_cache={}
     with sync_playwright() as p:
         browser=p.chromium.launch(headless=True)
         context=browser.new_context(viewport={"width":1440,"height":1000},user_agent="Mozilla/5.0 SeriesRailingsAssetCollector/1.0")
@@ -146,30 +157,31 @@ def main():
                 slug=re.sub(r"[^a-zA-Z0-9_-]+","-",urlparse(product["url"]).path.strip("/").split("/")[-1])[:90]
                 for n,item in enumerate(filtered,1):
                     try:
-                        saved,size=download(context,item,out/"assets"/f"{family}-{slug}-{n:02d}",product["url"],downloaded_url_cache)
+                        saved,size=download(context,item,out/"assets"/f"{family}-{slug}-{n:02d}",product["url"],downloaded_url_cache,downloaded_content_cache)
                         status="saved"
                     except Exception as exc:
                         saved="";size=0;status="ERROR: "+str(exc)
                         failures.append({"product_url":product["url"],"image_url":item["url"],"error":str(exc)})
-                    rows.append({"family":family,"product":title,"product_url":product["url"],"image_url":item["url"],"alt":item["alt"],"source":item["source"],"saved_file":saved,"bytes":size,"status":status,"role_candidate":"shared-photo-or-product-drawing"})
+                    rows.append({"family":family,"product":title,"product_url":product["url"],"image_url":item["url"],"alt":item["alt"],"source":item["source"],"saved_file":saved,"bytes":size,"status":status,"gallery_position":n,"role_candidate":("shared-photo-1" if n==1 else "shared-photo-2" if n==2 else "product-drawing" if n==3 else "unexpected-extra-image")})
                 time.sleep(1.2)
             except Exception as exc:
                 failures.append({"product_url":product["url"],"error":str(exc)})
                 print("[PRODUCT ERROR]",product["url"],str(exc),flush=True)
         browser.close()
-    from collections import Counter
-    url_counts=Counter(row["image_url"] for row in rows if row["status"]=="saved")
-    for row in rows:
-        row["role_candidate"]="shared-photo-candidate" if url_counts[row["image_url"]]>1 else "product-drawing-candidate"
     with (out/"manifest.csv").open("w",newline="",encoding="utf-8-sig") as f:
-        w=csv.DictWriter(f,fieldnames=["family","product","product_url","image_url","alt","source","saved_file","bytes","status","role_candidate"])
+        w=csv.DictWriter(f,fieldnames=["family","product","product_url","image_url","alt","source","saved_file","bytes","status","gallery_position","role_candidate"])
         w.writeheader();w.writerows(rows)
     (out/"errors.json").write_text(json.dumps(failures,ensure_ascii=False,indent=2),encoding="utf-8")
-    shared=[{"image_url":u,"occurrences":n,"saved_file":next((r["saved_file"] for r in rows if r["image_url"]==u),"")} for u,n in url_counts.items() if n>1]
-    (out/"shared-photo-candidates.json").write_text(json.dumps(shared,ensure_ascii=False,indent=2),encoding="utf-8")
+    shared=[]
+    for role in ("shared-photo-1","shared-photo-2"):
+        candidates=[r for r in rows if r["role_candidate"]==role and r["status"]=="saved"]
+        shared.append({"role":role,"source_urls":sorted({r["image_url"] for r in candidates}),"content_files":sorted({r["saved_file"] for r in candidates})})
+    (out/"shared-photos-audit.json").write_text(json.dumps(shared,ensure_ascii=False,indent=2),encoding="utf-8")
+    drawing_rows=[r for r in rows if r["role_candidate"]=="product-drawing" and r["status"]=="saved"]
+    (out/"product-drawings-audit.json").write_text(json.dumps(drawing_rows,ensure_ascii=False,indent=2),encoding="utf-8")
     (out/"SOURCE.txt").write_text("Источник: "+CATEGORY+"\nТолько галереи карточек ограждений серии 1.450.3-7.94 (ОПБГ/ОПТГ/ОПБХ/ОПТХ).\nОдинаковые исходные URL переиспользуются без повторного скачивания. Повторяющиеся изображения отмечаются как кандидаты общей фотографии; уникальные — как кандидаты индивидуальных чертежей. Перед подключением в каталог проверить назначение визуально.\n",encoding="utf-8")
-    print(f"COMPLETE product_pages={len(products)} images={len(rows)} errors={len(failures)} output={out}",flush=True)
-    if not products or not rows: return 1
+    print(f"COMPLETE product_pages={len(products)} images={len(rows)} shared_photo_1={sum(r[\"role_candidate\"]==\"shared-photo-1\" for r in rows)} shared_photo_2={sum(r[\"role_candidate\"]==\"shared-photo-2\" for r in rows)} drawings={sum(r[\"role_candidate\"]==\"product-drawing\" for r in rows)} errors={len(failures)} output={out}",flush=True)
+    if not products or not rows: return 1\n    if any(r["role_candidate"]=="unexpected-extra-image" for r in rows):\n        print("WARNING: found extra gallery images; verify before wiring product pages",flush=True)
     return 0
 if __name__=="__main__":
     raise SystemExit(main())
