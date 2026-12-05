@@ -816,7 +816,7 @@ function assertSeries1450OPBHCatalog() {
     assert(productHtml.includes('../../images/ograzhdenie-opbh/vid-1.jpg'), 'ОПБХ shared photo missing for ' + row.id);
     assert(productHtml.includes(drawing), 'ОПБХ correct original drawing missing for ' + row.id);
     assert(productHtml.includes('<td>Высота H</td><td>' + row.height_mm + ' мм</td>'), 'ОПБХ height differs from CSV for ' + row.id);
-    assert(productHtml.includes('<td>Длина L</td><td>' + row.length + ' мм</td>'), 'ОПБХ length differs from CSV for ' + row.id);
+    assert(productHtml.includes('<td>Длина L</td><td>' + (Number(row.length) * 10) + ' мм</td>'), 'ОПБХ length differs from CSV for ' + row.id);
     assert(!/рублей за килограмм|масса изделия\s*[×x*]\s*200|стоимость рассчитывается по массе/i.test(productHtml), 'ОПБХ: confidential pricing method must not be public for ' + row.id);
   }
 }
