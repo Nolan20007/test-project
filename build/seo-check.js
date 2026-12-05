@@ -680,7 +680,7 @@ function assertSeries1450OSKHCatalog() {
   assert(page.includes('id="mainImageWrapper"') && page.includes('class="characteristics-list"'), 'ОСХ: LGV-style top information block is incomplete');
   assert(page.includes('images/ograzhdenie-osg/vid-1.webp'), 'ОСХ: approved ОСГ product photo is missing');
   assert(page.includes('images/ograzhdenie-oskh/chertezh-1.webp'), 'ОСХ: original ОСХ drawing is missing');
-  assert(page.includes('data-oskh-filter="short"') && page.includes('data-oskh-filter="long"'), 'ОСХ: length filters are missing');
+  assert(!page.includes('angle-filter') && !page.includes('data-oskh-filter'), 'ОСХ: unnecessary length filter must not be present');
   assert(!page.includes('data-angle-filter') && !page.includes('item-LGV-'), 'ОСХ: unrelated LGV angle filter or rows remain');
   assert(!/рублей за килограмм|масса изделия\s*[×x*]\s*200|стоимость рассчитывается по массе/i.test(page), 'ОСХ: confidential pricing method must not be public');
 
@@ -696,6 +696,7 @@ function assertSeries1450OSKHCatalog() {
     assert.strictEqual(String(product.sku), row.id, 'ОСХ Product SKU differs from CSV for ' + row.id);
     assert(productHtml.includes('../../images/ograzhdenie-osg/vid-1.webp'), 'ОСХ product photo missing for ' + row.id);
     assert(productHtml.includes('../../images/ograzhdenie-oskh/chertezh-1.webp'), 'ОСХ original drawing missing for ' + row.id);
+    assert(!productHtml.includes('Оригинальные типовые чертежи ОСХ') && !productHtml.includes('series-drawings'), 'ОСХ: extra series drawing section must not be present for ' + row.id);
   }
 }
 
