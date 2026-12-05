@@ -1,0 +1,38 @@
+name: Import archived AWStroy OPBH assets
+
+on:
+  push:
+    branches: [opbh-catalog-lgv]
+    paths:
+      - ".github/workflows/import-awstroy-opbh-assets.yml"
+      - "tools/import_awstroy_opbh_assets.py"
+
+permissions:
+  contents: write
+
+jobs:
+  import-verified-assets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: opbh-catalog-lgv
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Convert only original assets already archived in the repository
+        run: |
+          python -m pip install --disable-pip-version-check pillow
+          python tools/import_awstroy_opbh_assets.py
+      - name: Commit the OPBH assets
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add images/ograzhdenie-opbh/
+          if git diff --cached --quiet; then
+            echo "OPBH assets already imported"
+          else
+            git commit -m "Import archived original assets for OPBH catalog"
+            git push origin HEAD:opbh-catalog-lgv
+          fi
