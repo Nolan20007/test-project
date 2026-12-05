@@ -728,7 +728,7 @@ function assertSeries1450OPBGCatalog() {
     assert(product, 'ОПБГ Product JSON-LD missing for ' + row.id);
     assert.strictEqual(String(product.sku), row.id, 'ОПБГ Product SKU differs from CSV for ' + row.id);
     assert.strictEqual(Number(product.offers && product.offers.price), Number(row.price), 'ОПБГ Product JSON-LD price differs from CSV for ' + row.id);
-    const drawing = Number(row.height_mm) === 1000 ? '../../images/ograzhdenie-opbg/chertezh-10.webp' : '../../images/ograzhdenie-opbg/chertezh-12.webp';
+    const drawing = String(row.id).startsWith('OPBG-10-') ? '../../images/ograzhdenie-opbg/chertezh-10.webp' : '../../images/ograzhdenie-opbg/chertezh-12.webp';
     assert(productHtml.includes('../../images/ograzhdenie-opbg/vid-1.webp'), 'ОПБГ shared photo missing for ' + row.id);
     assert(productHtml.includes(drawing), 'ОПБГ correct original drawing missing for ' + row.id);
     assert(!/рублей за килограмм|масса изделия\s*[×x*]\s*200|стоимость рассчитывается по массе/i.test(productHtml), 'ОПБГ: confidential pricing method must not be public for ' + row.id);
