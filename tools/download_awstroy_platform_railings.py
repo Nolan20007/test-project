@@ -91,7 +91,8 @@ def extract_gallery(page, product_url):
 
 def download(context, item, target, referer, cache):
     if item["url"] in cache:
-        return cache[item["url"]], 0\n    r=context.request.get(item["url"],headers={"Referer":referer},timeout=60000)
+        return cache[item["url"]], 0
+    r=context.request.get(item["url"],headers={"Referer":referer},timeout=60000)
     if not r.ok: raise RuntimeError("HTTP "+str(r.status))
     ctype=r.headers.get("content-type","").lower()
     body=r.body()
