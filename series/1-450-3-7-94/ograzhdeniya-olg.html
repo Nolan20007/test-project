@@ -1144,7 +1144,7 @@ function copyEmailToClipboard(btn) {
     const tableBody = document.querySelector('#nomenclature-container .nomenclature-table tbody');
     if (!filter || !tableBody) return;
 
-    const rowPattern = /^item-OLG(45|60)-([\\d.]+)$/;
+    const rowPattern = /^item-OLG(45|60)-([\d.]+)$/;
     const rows = Array.from(tableBody.querySelectorAll('tr[id^="item-OLG"]'));
     const buttons = Array.from(filter.querySelectorAll('[data-angle-filter]'));
 
@@ -1177,5 +1177,6 @@ function copyEmailToClipboard(btn) {
     applyAngle(null);
 })();
 </script>
-\n</body>
+
+</body>
 </html>
