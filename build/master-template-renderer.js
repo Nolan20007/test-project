@@ -130,7 +130,7 @@ function renderMasterProduct(template, group, row, rows, relatedVariantGroups = 
   if (rowGallery.length) gallerySources.push(...rowGallery);
   else if (sourceImage && sourceImage !== 'images/default-product.svg' && preferredImage === sourceImage) gallerySources.push(sourceImage);
   const uniqueGallerySources = [...new Set(gallerySources.length ? gallerySources : ['images/default-product.svg'])];
-  const rowBasedGallery = uniqueGallerySources.map((source, index) => {
+  const rowBasedGallery = group.hideGallery ? [] : uniqueGallerySources.map((source, index) => {
     const fileName = source.split('/').pop() || '';
     const photoMatch = fileName.match(/foto-?(\d+)/i);
     const label = /stupen|step/i.test(fileName) ? 'Ступени'
@@ -144,18 +144,18 @@ function renderMasterProduct(template, group, row, rows, relatedVariantGroups = 
       alt: productName + (label === 'Вид' ? ' — общий вид' : ' — ' + label.toLowerCase())
     };
   });
-  const gallery = Array.isArray(group.gallery) && group.gallery.length
+  const gallery = group.hideGallery ? [] : Array.isArray(group.gallery) && group.gallery.length
     ? group.gallery.map(item => ({
         label: String(item.label),
         src: item.webp,
         alt: formatProductTemplate(item.alt || item.label, values)
       }))
     : rowBasedGallery;
-  if (!gallery.length) throw new Error('Product group gallery must contain at least one image.');
-  const mainImage = group.mainImageFromCard && sourceImage
+  if (!gallery.length && !group.hideGallery) throw new Error('Product group gallery must contain at least one image.');
+  const mainImage = group.hideGallery ? '' : group.mainImageFromCard && sourceImage
     ? normalizeProductImagePath(sourceImage.replace(/-mini\.webp$/i, '-card.webp'))
     : gallery[0].src;
-  const absoluteImage = 'https://stremyanki-dlya-kolodcev.ru/' + mainImage.replace(/^(\.\.\/)+/, '');
+  const absoluteImage = mainImage ? 'https://stremyanki-dlya-kolodcev.ru/' + mainImage.replace(/^(\.\.\/)+/, '') : '';
   const galleryButtons = gallery.map((item, index) =>
     '<button type="button" class="image-toggle__btn' + (index === 0 ? ' active' : '') +
     '" onclick="event.stopPropagation(); changeImage(' + index + ')">' + escapeHtml(item.label) + '</button>'
@@ -443,15 +443,16 @@ function renderMasterProduct(template, group, row, rows, relatedVariantGroups = 
   const seoTitle = formatProductTemplate(group.seoTitleTemplate || (productName + ' — купить с доставкой по России'), values);
   const seoDescription = formatProductTemplate(group.seoDescriptionTemplate ||
     (productName + '. ' + group.groupTitle + ' по ' + project + '. Длина ' + lengthCm + ' см, ширина ' + widthMm + ' мм, масса ' + values.weightFormatted + ' кг. Цена ' + (price > 0 ? 'от ' + price.toLocaleString('ru-RU') + ' ₽' : 'по запросу') + '.'), values);
-  const schemaImagePath = group.schemaImageFromMainImage ? mainImage : (group.schemaImage || gallery[0].src);
-  const schemaImage = /^https?:\/\//i.test(schemaImagePath) ? schemaImagePath : 'https://stremyanki-dlya-kolodcev.ru/' + String(schemaImagePath).replace(/^(\.\.\/)+/, '');
+  const schemaImagePath = group.hideGallery ? '' : (group.schemaImageFromMainImage ? mainImage : (group.schemaImage || gallery[0].src));
+  const schemaImage = schemaImagePath ? (/^https?:\/\//i.test(schemaImagePath) ? schemaImagePath : 'https://stremyanki-dlya-kolodcev.ru/' + String(schemaImagePath).replace(/^(\.\.\/)+/, '')) : '';
   const schemaName = formatProductTemplate(group.schemaNameTemplate || productName, values);
   const schemaDescription = formatProductTemplate(group.schemaDescriptionTemplate || seoDescription, values);
   const schemaMpn = formatProductTemplate(group.schemaMpnTemplate || project, values);
   const productUrl = 'https://stremyanki-dlya-kolodcev.ru' + productPath;
   const jsonLd = {
     '@context': 'https://schema.org', '@type': 'Product',
-    name: schemaName, sku: row.id, mpn: schemaMpn, image: schemaImage,
+    name: schemaName, sku: row.id, mpn: schemaMpn,
+    ...(schemaImage ? { image: schemaImage } : {}),
     description: schemaDescription,
     brand: group.schemaBrand || { '@type': 'Brand', name: 'Лестницы и стремянки для колодцев' }
   };
@@ -476,6 +477,22 @@ function renderMasterProduct(template, group, row, rows, relatedVariantGroups = 
     '{{GROUP_PRODUCT_FOLDER}}': escapeHtml(group.productFolder),
     '{{PRODUCT_SLUG}}': productSlug,
     '{{PRODUCT_MAIN_IMAGE_URL}}': absoluteImage,
+    '{{PRODUCT_TOP_CLASS}}': group.hideGallery ? 'mp-top--no-gallery' : '',
+    '{{PRODUCT_GALLERY_SECTION}}': group.hideGallery ? '' : `<div class="mp-gallery">
+                    <div class="mp-main-img-wrapper" id="mainImageWrapper" onclick="openLightbox(0)">
+                        <img id="mainImage" src="{{PRODUCT_MAIN_IMAGE}}" alt="{{PRODUCT_MAIN_IMAGE_ALT}}" class="mp-main-img" width="800" height="800" fetchpriority="high" decoding="async">
+                        <div class="image-toggle" id="product-gallery-controls">
+                            {{PRODUCT_GALLERY_CONTROLS}}
+                        </div>
+                    </div>
+                </div>`,
+    '{{PRODUCT_LIGHTBOX_SECTION}}': group.hideGallery ? '' : `<div id="lightbox" class="lightbox-modal" role="dialog" aria-modal="true" aria-label="Просмотр изображений" onclick="closeLightbox()">
+    <div class="lightbox-content" onclick="event.stopPropagation()">
+        <button class="close-btn" type="button" aria-label="Закрыть просмотр" onclick="closeLightbox()">&times;</button>
+        <div class="gallery-container" id="lightbox-gallery">{{PRODUCT_LIGHTBOX_GALLERY}}</div>
+        <div class="modal-nav" id="lightbox-nav">{{PRODUCT_LIGHTBOX_CONTROLS}}</div>
+    </div>
+</div>`,
     '{{GROUP_PROJECT}}': escapeHtml(project),
     '{{PRODUCT_MODEL}}': escapeHtml(model),
     '{{PRODUCT_SKU}}': escapeHtml(row.id),
@@ -487,7 +504,7 @@ function renderMasterProduct(template, group, row, rows, relatedVariantGroups = 
     '{{PRODUCT_NAME}}': escapeHtml(productName),
     '{{PRODUCT_HEADER_TITLE}}': escapeHtml(headerTitle),
     '{{PRODUCT_BREADCRUMB_NAME}}': escapeHtml(breadcrumbName),
-    '{{PRODUCT_MAIN_IMAGE_ALT}}': escapeHtml(gallery[0].alt || productName + ' — общий вид'),
+    '{{PRODUCT_MAIN_IMAGE_ALT}}': escapeHtml(gallery[0] ? gallery[0].alt : ''),
     '{{PRODUCT_SKU_LINE}}': escapeHtml(skuLine),
     '{{PRODUCT_STOCK_STATUS}}': escapeHtml(stockText),
     '{{PRODUCT_PRICE_DISPLAY}}': escapeHtml(priceDisplay),

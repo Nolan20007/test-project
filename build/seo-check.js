@@ -236,6 +236,7 @@ function assertCsvProducts() {
       } else if (isOLH45) {
         assert(object.description.includes(Number(row.height_mm) + ' мм'), csvFile + '/' + row.id + ': JSON-LD height differs from CSV');
         assert(html.includes('<td>Высота ограждения</td><td>' + row.height_mm + ' мм</td>'), csvFile + '/' + row.id + ': visible railing height differs from CSV');
+        assert(!html.includes('class=\"mp-gallery\"') && !html.includes('id=\"lightbox\"') && !html.includes('default-product.svg'), csvFile + '/' + row.id + ': image placeholders must remain absent until real photos and drawings are supplied');
       } else if (!isKolonny) {
         assert(object.description.includes(secondLabel.toLowerCase() + ' ' + widthMm + ' мм'), csvFile + '/' + row.id + ': second dimension label/value differs from CSV');
       }
