@@ -223,6 +223,10 @@ def main():
                         errors.append({"product_url": product["url"], "asset_url": item["url"], "error": str(exc)})
                     doc_rows.append(row)
                 time.sleep(max(args.delay, 0.5))
+            except Exception as exc:
+                errors.append({"product_url": product["url"], "error": "CARD ERROR: " + str(exc)})
+                print("[CARD ERROR]", product["url"], str(exc), flush=True)
+                continue
         browser.close()
     def write_csv(path, rows, fields):
         with path.open("w", newline="", encoding="utf-8-sig") as f:
