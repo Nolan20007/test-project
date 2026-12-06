@@ -714,6 +714,7 @@ const ALL_HTML_FILES = [
   'series/1-450-3-7-94/stremyanki-skh.html',
   'series/1-450-3-7-94/ograzhdeniya.html',
   'series/1-450-3-7-94/ograzhdeniya-oskh.html',
+  'series/1-450-3-7-94/ograzhdeniya-olg45.html',
   'vozvrat.html',
 ];
 
