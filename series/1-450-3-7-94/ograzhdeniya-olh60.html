@@ -492,7 +492,7 @@
         }
         .nomenclature-table th { background-color: var(--primary-color); color: white; font-weight: 500; }
         .nomenclature-table tr:nth-child(even) { background-color: #f9f9f9; }
-        .nomenclature-table td:nth-child(2) { font-weight: 500; color: var(--primary-color); }
+        .nomenclature-table td:nth-child(1) { font-weight: 500; color: var(--primary-color); }
         .nomenclature-table td:nth-child(6) { font-weight: 600; color: var(--primary-color); white-space: nowrap; }
         .nomenclature-table .availability-icon { color: #4CAF50; font-size: 1.2em; }
         /* Таблица ЛГВ занимает ширину контейнера; на узких экранах прокручивается внутри него. */
@@ -516,14 +516,14 @@
         }
         .nomenclature-table.nomenclature-table--compact th,
         .nomenclature-table.nomenclature-table--compact td { white-space: nowrap; }
-        .nomenclature-table.nomenclature-table--compact th:nth-child(2),
-        .nomenclature-table.nomenclature-table--compact td:nth-child(2) {
+        .nomenclature-table.nomenclature-table--compact th:nth-child(1),
+        .nomenclature-table.nomenclature-table--compact td:nth-child(1) {
             min-width: 260px;
             white-space: normal;
             text-align: center;
         }
         .nomenclature-table.nomenclature-table--compact th:first-child,
-        .nomenclature-table.nomenclature-table--compact td:first-child { min-width: 68px; }
+        .nomenclature-table.nomenclature-table--compact td:first-child { min-width: 260px; white-space: normal; text-align: center; }
         .nomenclature-table.nomenclature-table--compact th:nth-child(8),
         .nomenclature-table.nomenclature-table--compact td:nth-child(8) { min-width: 126px; }
         .nomenclature-table.nomenclature-table--compact th:last-child,
