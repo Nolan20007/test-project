@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Download only the shared railing photo and angle/family drawings from four representative AWStroy cards."""
 import csv, hashlib, re, time
+from urllib.robotparser import RobotFileParser
 from pathlib import Path
 from urllib.parse import urlparse
 from playwright.sync_api import sync_playwright
@@ -18,9 +19,13 @@ def main():
         browser = p.chromium.launch(headless=True)
         context = browser.new_context(viewport={"width":1440,"height":1000})
         page = context.new_page()
-        response = context.request.get("https://awstroy.ru/robots.txt")
-        if not response.ok or "Disallow: /" in response.text():
-            raise RuntimeError("Cannot confirm permission in robots.txt")
+        response = context.request.get("https://awstroy.ru/robots.txt", timeout=30000)
+        if not response.ok:
+            raise RuntimeError(f"Cannot verify robots.txt: HTTP {response.status}")
+        robots = RobotFileParser()
+        robots.parse(response.text().splitlines())
+        if not robots.can_fetch("Mozilla/5.0 SeriesRailingsAssetCollector/1.0", CATEGORY):
+            raise RuntimeError("robots.txt disallows crawling the railing category")
         page.goto(CATEGORY, wait_until="domcontentloaded", timeout=90000)
         try:
             button = page.get_by_text("Показать все", exact=False).first
