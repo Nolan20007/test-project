@@ -129,6 +129,8 @@ function assertSitemap() {
   const olh45Rows = readCsv('data/olh45-products.csv');
   assert.strictEqual(olh45Rows.length, 12, 'ОЛХ 45° catalog must contain exactly 12 executions');
   assert(olh45Rows.every(row => row.id.startsWith('OLH45-') && Number(row.angle) === 45 && Number(row.weight) > 0 && Number(row.price) > 0), 'ОЛХ 45° rows must have correct IDs, angle, mass and final price');
+  const olh45CatalogHtml = fs.readFileSync(path.join(root, 'series/1-450-3-7-94/ograzhdeniya-olh45.html'), 'utf8');
+  assert(!olh45CatalogHtml.includes('product-thumb-placeholder-image') && !olh45CatalogHtml.includes('<th>Фото</th>'), 'ОЛХ 45° table must not show image placeholders before photos are supplied');
   assert.strictEqual(new Set(urls).size, urls.length, 'sitemap.xml contains duplicate URLs');
 
   const sitemapProductPaths = urls.filter(url => new URL(url).pathname.startsWith('/products/'))
@@ -200,6 +202,7 @@ function assertCsvProducts() {
       const isSkoby = csvFile === 'data/skoby-dlya-kolodcev-products.csv';
       const isLgv = csvFile === 'data/lgv-products.csv';
       const isOPTG = csvFile === 'data/optg-products.csv';
+      const isOLH45 = csvFile === 'data/olh45-products.csv';
       const isOPBH = csvFile === 'data/opbh-products.csv';
       const isOPTH = csvFile === 'data/opth-products.csv';
       const firstLabel = String(row.dimension1_label || (isConnector ? 'Ширина' : isLgv ? 'Высота изделия' : 'Длина'));
@@ -230,6 +233,9 @@ function assertCsvProducts() {
         assert(object.description.includes('высота H ' + widthMm + ' мм'), csvFile + '/' + row.id + ': OPTG height label/value differs from CSV');
       } else if (isOPBH) {
         assert(object.description.includes('высота H ' + widthMm + ' мм'), csvFile + '/' + row.id + ': OPBH height label/value differs from CSV');
+      } else if (isOLH45) {
+        assert(object.description.includes(Number(row.height_mm) + ' мм'), csvFile + '/' + row.id + ': JSON-LD height differs from CSV');
+        assert(html.includes('<td>Высота ограждения</td><td>' + row.height_mm + ' мм</td>'), csvFile + '/' + row.id + ': visible railing height differs from CSV');
       } else if (!isKolonny) {
         assert(object.description.includes(secondLabel.toLowerCase() + ' ' + widthMm + ' мм'), csvFile + '/' + row.id + ': second dimension label/value differs from CSV');
       }
