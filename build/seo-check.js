@@ -19,6 +19,7 @@ const PRODUCT_CSV_FILES = [
   'data/optg-products.csv',
   'data/opbh-products.csv',
   'data/opth-products.csv',
+  'data/olg45-products.csv',
   'data/skoby-dlya-kolodcev-products.csv',
   'data/soedinitelnye-elementy-products.csv',
   'data/lestnica-podvesnaya-l-16.csv',
