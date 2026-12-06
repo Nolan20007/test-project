@@ -921,7 +921,8 @@ function assertProductImageViewerSources() {
   const olg45Catalog = fs.readFileSync(path.join(root, 'series/1-450-3-7-94/ograzhdeniya-olg45.html'), 'utf8');
   assert(!olg45Catalog.includes('id="productModal"'), 'ОЛГ 45° catalog must not expose an empty image viewer before photos/drawings are supplied');
   assert(!olg45Catalog.includes('id="mainImageWrapper"'), 'ОЛГ 45° catalog must not expose a clickable placeholder image');
-  assert(!olg45Catalog.includes('gallery-container'), 'ОЛГ 45° catalog must not show empty gallery controls');
+  assert(!olg45Catalog.includes('id="galleryContainer"'), 'ОЛГ 45° catalog must not show empty gallery controls');
+  assert(!olg45Catalog.includes('id="modalNav"'), 'ОЛГ 45° catalog must not show empty gallery navigation');
 }
 assertProductImageViewerSources();
 assert(!/<link\b[^>]*rel=["']canonical["']/i.test(fs.readFileSync(path.join(root, '404.html'), 'utf8')), '404.html must not declare a canonical URL');
