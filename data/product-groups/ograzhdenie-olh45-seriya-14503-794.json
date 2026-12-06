@@ -43,7 +43,7 @@
   "schemaNameTemplate": "Ограждение лестницы {model} серия 1.450.3-7.94",
   "schemaDescriptionTemplate": "Ограждение лестницы {model} из холодногнутого стального профиля. Длина {lengthCm} см ({lengthMm} мм), высота {heightMm} мм, угол наклона 45°, масса {weightFormatted} кг.",
   "schemaMpnTemplate": "{id}",
-  "schemaImage": null,
+  "schemaImage": "https://awstroy.ru/wa-data/public/shop/img/olkh45.jpg",
   "schemaBrand": {
     "@type": "Brand",
     "name": "Лестницы и стремянки для колодцев"
@@ -73,5 +73,11 @@
   "otherSizesLabel": "Ограждения лестниц ОЛХ 45° серии 1.450.3-7.94",
   "otherSizesLinkTextTemplate": "{model} — длина {lengthMm} мм, высота {heightMm} мм",
   "stockText": "Наличие уточняется",
-  "hideGallery": true
+  "gallery": [
+    {
+      "label": "Чертёж",
+      "webp": "https://awstroy.ru/wa-data/public/shop/img/olkh45.jpg",
+      "alt": "Чертёж ограждения лестницы ОЛХ 45° серии 1.450.3-7.94"
+    }
+  ]
 }
