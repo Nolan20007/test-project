@@ -135,10 +135,10 @@ function assertSitemap() {
   assert(!olh60CatalogHtml.includes('product-thumb-placeholder-image') && !olh60CatalogHtml.includes('<th>Фото</th>') && !olh60CatalogHtml.includes('default-product.svg'), 'ОЛХ 60° catalog must not show image placeholders before photos are supplied');
   assert(!olh60CatalogHtml.includes('OLH45-') && !olh60CatalogHtml.includes('ОЛХ 45°'), 'ОЛХ 60° catalog must not contain copied ОЛХ 45° data');
   for (const row of olh60Rows) {
-    assert(olh60CatalogHtml.includes('id=\\\"item-' + row.id + '\\\"'), 'ОЛХ 60° table is missing row ' + row.id);
-    assert(olh60CatalogHtml.includes('data-item-id=\\\"' + row.id + '\\\"'), 'ОЛХ 60° cart ID differs from CSV for ' + row.id);
-    assert(olh60CatalogHtml.includes('data-price=\\\"' + Number(row.price) + '\\\"'), 'ОЛХ 60° displayed cart price differs from CSV for ' + row.id);
-    assert(olh60CatalogHtml.includes('data-item-weight=\\\"' + Number(row.weight) + '\\\"'), 'ОЛХ 60° cart weight differs from CSV for ' + row.id);
+    assert(olh60CatalogHtml.includes('id="item-' + row.id + '"'), 'ОЛХ 60° table is missing row ' + row.id);
+    assert(olh60CatalogHtml.includes('data-item-id="' + row.id + '"'), 'ОЛХ 60° cart ID differs from CSV for ' + row.id);
+    assert(olh60CatalogHtml.includes('data-price="' + Number(row.price) + '"'), 'ОЛХ 60° displayed cart price differs from CSV for ' + row.id);
+    assert(olh60CatalogHtml.includes('data-item-weight="' + Number(row.weight) + '"'), 'ОЛХ 60° cart weight differs from CSV for ' + row.id);
   }
   const olh45Rows = readCsv('data/olh45-products.csv');
   assert.strictEqual(olh45Rows.length, 12, 'ОЛХ 45° catalog must contain exactly 12 executions');
