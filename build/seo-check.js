@@ -126,6 +126,9 @@ function assertSitemap() {
   assert(urls.includes(SITE_URL + '/series/1-450-3-7-94/ograzhdeniya-olg45.html'), 'sitemap.xml must include the ОЛГ 45° catalog page');
   assert(urls.includes(SITE_URL + '/series/1-450-3-7-94/ograzhdeniya-olg60.html'), 'sitemap.xml must include the ОЛГ 60° catalog page');
   assert(urls.includes(SITE_URL + '/series/1-450-3-7-94/ograzhdeniya-olh45.html'), 'sitemap.xml must include the ОЛХ 45° catalog page');
+  const olh45Rows = readCsv('data/olh45-products.csv');
+  assert.strictEqual(olh45Rows.length, 12, 'ОЛХ 45° catalog must contain exactly 12 executions');
+  assert(olh45Rows.every(row => row.id.startsWith('OLH45-') && Number(row.angle) === 45 && Number(row.weight) > 0 && Number(row.price) > 0), 'ОЛХ 45° rows must have correct IDs, angle, mass and final price');
   assert.strictEqual(new Set(urls).size, urls.length, 'sitemap.xml contains duplicate URLs');
 
   const sitemapProductPaths = urls.filter(url => new URL(url).pathname.startsWith('/products/'))
