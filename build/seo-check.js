@@ -22,6 +22,7 @@ const PRODUCT_CSV_FILES = [
   'data/olg45-products.csv',
   'data/olg60-products.csv',
   'data/olh45-products.csv',
+  'data/olh60-products.csv',
   'data/skoby-dlya-kolodcev-products.csv',
   'data/soedinitelnye-elementy-products.csv',
   'data/lestnica-podvesnaya-l-16.csv',
@@ -126,6 +127,19 @@ function assertSitemap() {
   assert(urls.includes(SITE_URL + '/series/1-450-3-7-94/ograzhdeniya-olg45.html'), 'sitemap.xml must include the ОЛГ 45° catalog page');
   assert(urls.includes(SITE_URL + '/series/1-450-3-7-94/ograzhdeniya-olg60.html'), 'sitemap.xml must include the ОЛГ 60° catalog page');
   assert(urls.includes(SITE_URL + '/series/1-450-3-7-94/ograzhdeniya-olh45.html'), 'sitemap.xml must include the ОЛХ 45° catalog page');
+  assert(urls.includes(SITE_URL + '/series/1-450-3-7-94/ograzhdeniya-olh60.html'), 'sitemap.xml must include the ОЛХ 60° catalog page');
+  const olh60Rows = readCsv('data/olh60-products.csv');
+  assert.strictEqual(olh60Rows.length, 12, 'ОЛХ 60° catalog must contain exactly 12 executions');
+  assert(olh60Rows.every(row => row.id.startsWith('OLH60-') && Number(row.angle) === 60 && Number(row.weight) > 0 && Number(row.price) > 0), 'ОЛХ 60° rows must have correct IDs, angle, mass and final price');
+  const olh60CatalogHtml = fs.readFileSync(path.join(root, 'series/1-450-3-7-94/ograzhdeniya-olh60.html'), 'utf8');
+  assert(!olh60CatalogHtml.includes('product-thumb-placeholder-image') && !olh60CatalogHtml.includes('<th>Фото</th>') && !olh60CatalogHtml.includes('default-product.svg'), 'ОЛХ 60° catalog must not show image placeholders before photos are supplied');
+  assert(!olh60CatalogHtml.includes('OLH45-') && !olh60CatalogHtml.includes('ОЛХ 45°'), 'ОЛХ 60° catalog must not contain copied ОЛХ 45° data');
+  for (const row of olh60Rows) {
+    assert(olh60CatalogHtml.includes('id=\\\"item-' + row.id + '\\\"'), 'ОЛХ 60° table is missing row ' + row.id);
+    assert(olh60CatalogHtml.includes('data-item-id=\\\"' + row.id + '\\\"'), 'ОЛХ 60° cart ID differs from CSV for ' + row.id);
+    assert(olh60CatalogHtml.includes('data-price=\\\"' + Number(row.price) + '\\\"'), 'ОЛХ 60° displayed cart price differs from CSV for ' + row.id);
+    assert(olh60CatalogHtml.includes('data-item-weight=\\\"' + Number(row.weight) + '\\\"'), 'ОЛХ 60° cart weight differs from CSV for ' + row.id);
+  }
   const olh45Rows = readCsv('data/olh45-products.csv');
   assert.strictEqual(olh45Rows.length, 12, 'ОЛХ 45° catalog must contain exactly 12 executions');
   assert(olh45Rows.every(row => row.id.startsWith('OLH45-') && Number(row.angle) === 45 && Number(row.weight) > 0 && Number(row.price) > 0), 'ОЛХ 45° rows must have correct IDs, angle, mass and final price');
@@ -209,7 +223,7 @@ function assertCsvProducts() {
       const isSkoby = csvFile === 'data/skoby-dlya-kolodcev-products.csv';
       const isLgv = csvFile === 'data/lgv-products.csv';
       const isOPTG = csvFile === 'data/optg-products.csv';
-      const isOLH45 = csvFile === 'data/olh45-products.csv';
+      const isOLH45 = csvFile === 'data/olh45-products.csv' || csvFile === 'data/olh60-products.csv';
       const isOPBH = csvFile === 'data/opbh-products.csv';
       const isOPTH = csvFile === 'data/opth-products.csv';
       const firstLabel = String(row.dimension1_label || (isConnector ? 'Ширина' : isLgv ? 'Высота изделия' : 'Длина'));
