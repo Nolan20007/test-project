@@ -21,6 +21,7 @@ const PRODUCT_CSV_FILES = [
   'data/opth-products.csv',
   'data/olg45-products.csv',
   'data/olg60-products.csv',
+  'data/olh45-products.csv',
   'data/skoby-dlya-kolodcev-products.csv',
   'data/soedinitelnye-elementy-products.csv',
   'data/lestnica-podvesnaya-l-16.csv',
@@ -124,6 +125,7 @@ function assertSitemap() {
   assert(urls.length > 0, 'sitemap.xml contains no URLs');
   assert(urls.includes(SITE_URL + '/series/1-450-3-7-94/ograzhdeniya-olg45.html'), 'sitemap.xml must include the ОЛГ 45° catalog page');
   assert(urls.includes(SITE_URL + '/series/1-450-3-7-94/ograzhdeniya-olg60.html'), 'sitemap.xml must include the ОЛГ 60° catalog page');
+  assert(urls.includes(SITE_URL + '/series/1-450-3-7-94/ograzhdeniya-olh45.html'), 'sitemap.xml must include the ОЛХ 45° catalog page');
   assert.strictEqual(new Set(urls).size, urls.length, 'sitemap.xml contains duplicate URLs');
 
   const sitemapProductPaths = urls.filter(url => new URL(url).pathname.startsWith('/products/'))

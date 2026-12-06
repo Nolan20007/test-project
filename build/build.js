@@ -144,6 +144,7 @@ const PAGES = [
   { html: 'series/1-450-3-7-94/stremyanki-skh.html', tables: [{ id: 'nomenclature-container', csv: 'data/sx-products-seriya-1-450-3-7-94.csv', dimensionHeaders: ['Высота, см', 'Ширина, см'], compactTable: true, hideAvailability: true, rootRelativePaths: true, cartLengthField: 'length' }] },
   { html: 'series/1-450-3-7-94/ograzhdeniya-olg45.html', tables: [{ id: 'nomenclature-container', csv: 'data/olg45-products.csv', dimensionHeaders: ['Длина, см', 'Высота, см'], extraDimensions: [{ field: 'angle', label: 'Угол наклона, °' }], compactTable: true, hideAvailability: true, rootRelativePaths: true, cartLengthField: 'length' }] },
   { html: 'series/1-450-3-7-94/ograzhdeniya-olg60.html', tables: [{ id: 'nomenclature-container', csv: 'data/olg60-products.csv', dimensionHeaders: ['Длина, см', 'Высота, см'], extraDimensions: [{ field: 'angle', label: 'Угол наклона, °' }], compactTable: true, hideAvailability: true, rootRelativePaths: true, cartLengthField: 'length' }] },
+  { html: 'series/1-450-3-7-94/ograzhdeniya-olh45.html', tables: [{ id: 'nomenclature-container', csv: 'data/olh45-products.csv', dimensionHeaders: ['Длина, см', 'Высота, см'], extraDimensions: [{ field: 'angle', label: 'Угол наклона, °' }], compactTable: true, hideAvailability: true, rootRelativePaths: true, cartLengthField: 'length' }] },
   // ОСХ: номенклатура группы формируется из отдельного CSV, каркас страницы — по эталону ЛГВ.
   { html: 'series/1-450-3-7-94/ograzhdeniya-oskh.html', tables: [{ id: 'nomenclature-container', csv: 'data/oskh-products.csv', dimensionHeaders: ['Длина, см', 'Ширина, см'], compactTable: true, hideAvailability: true, rootRelativePaths: true, cartLengthField: 'length' }] },
   { html: 'series/1-450-3-7-94/ograzhdeniya-opbg.html', tables: [{ id: 'nomenclature-container', csv: 'data/opbg-products.csv', dimensionHeaders: ['Длина L, см', 'Высота H, см'], extraDimensions: [{ field: 'l1', label: 'L1, мм' }, { field: 'n', label: 'n, шт' }], compactTable: true, hideAvailability: true, rootRelativePaths: true, cartLengthField: 'length' }] },
@@ -717,6 +718,7 @@ const ALL_HTML_FILES = [
   'series/1-450-3-7-94/ograzhdeniya-oskh.html',
   'series/1-450-3-7-94/ograzhdeniya-olg45.html',
   'series/1-450-3-7-94/ograzhdeniya-olg60.html',
+  'series/1-450-3-7-94/ograzhdeniya-olh45.html',
   'vozvrat.html',
 ];
 
