@@ -62,13 +62,29 @@ def discover_products(page, limit: int):
         print("[CATEGORY]", url, flush=True)
         page.goto(url, wait_until="domcontentloaded", timeout=90000)
         page.wait_for_timeout(1000)
-        data = page.locator("body").evaluate("""body => ({
-          links: [...body.querySelectorAll('a[href*="/product/"]')].map(a => {
-            const img=a.querySelector('img');
-            return {url:a.href, text:[a.innerText,a.title,img?.alt].filter(Boolean).join(' ')};
-          }),
-          next: [...document.querySelectorAll('a.next.page-numbers[href],a[rel~="next"][href],.woocommerce-pagination a[href]')].map(a=>a.href)
-        })""")
+        # Some AWStroy category pages expose a "Показать все" control instead
+        # of a conventional next-page link. Expand it before reading the cards.
+        try:
+            show_all = page.get_by_text("Показать все", exact=False).first
+            if show_all.is_visible(timeout=1200):
+                show_all.click(timeout=5000)
+                page.wait_for_timeout(1400)
+        except Exception:
+            pass
+        data = page.locator("body").evaluate("""body => {
+          const productLinks = [...body.querySelectorAll('a[href*="/product/"]')];
+          const pagination = [...document.querySelectorAll('a[href]')].filter(a => {
+            const p = a.closest('[class*="pagination"],[id*="pagination"],.nav-links,.page-numbers');
+            return !!p || a.rel.split(/\\s+/).includes('next');
+          });
+          return {
+            links: productLinks.map(a => {
+              const img=a.querySelector('img');
+              return {url:a.href, text:[a.innerText,a.title,img?.alt].filter(Boolean).join(' ')};
+            }),
+            next: pagination.map(a=>a.href)
+          };
+        }""")
         for item in data["links"]:
             href = clean(item["url"])
             family = family_from(item["text"] + " " + href)
@@ -178,6 +194,8 @@ def main():
         print(f"PRODUCTS_DISCOVERED={len(products)}", flush=True)
         if not products:
             raise RuntimeError("No OLG/OLH product cards found; refusing an empty success.")
+        if not args.limit and len(products) != 48:
+            raise RuntimeError(f"Expected 48 product cards, discovered {len(products)}; refusing an incomplete archive.")
         for index, product in enumerate(products, 1):
             try:
                 page.goto(product["url"], wait_until="domcontentloaded", timeout=90000)
@@ -201,7 +219,7 @@ def main():
                            "asset_url": item["url"], "source": item["source"], "label": item["label"],
                            "saved_file": "", "sha256": "", "bytes": 0, "duplicate_of": "", "status": ""}
                     try:
-                        saved, digest, size = fetch_image(context, item, out / "images" / family / f"{slug}-{n:02d}", product["url"])
+                        saved, digest, size = fetch_image(context, item, out / "images" / family / (angle or "unknown") / f"{slug}-{n:02d}", product["url"])
                         row.update(saved_file=saved, sha256=digest, bytes=size, status="downloaded")
                         if digest in image_hashes:
                             row["duplicate_of"] = image_hashes[digest]
@@ -216,7 +234,7 @@ def main():
                            "asset_url": item["url"], "label": item["label"], "saved_file": "", "sha256": "",
                            "bytes": 0, "duplicate_of": "", "status": ""}
                     try:
-                        saved, digest, size = fetch_document(context, item, out / "documents" / family / f"{slug}-{n:02d}", product["url"])
+                        saved, digest, size = fetch_document(context, item, out / "documents" / family / (angle or "unknown") / f"{slug}-{n:02d}", product["url"])
                         row.update(saved_file=saved, sha256=digest, bytes=size, status="downloaded")
                     except Exception as exc:
                         row["status"] = "ERROR: " + str(exc)
@@ -237,14 +255,16 @@ def main():
               ["family","angle","product","product_url","asset_url","label","saved_file","sha256","bytes","duplicate_of","status"])
     (out / "errors.json").write_text(json.dumps(errors, ensure_ascii=False, indent=2), encoding="utf-8")
     (out / "SOURCE.txt").write_text(
-        "Источник: AWСтрой, категория ограждений для лестниц.\\n"
+        "Источник: AWСтрой, категория ограждений для лестниц.\n"
         + CATEGORY_URL + "\n"
         + "Сохраняйте ссылку на карточку товара AWСтрой при использовании материалов.\\n"
         + "Назначение изображений (фото/чертёж) требует визуальной проверки по самим файлам; скрипт не назначает тип автоматически.\\n",
         encoding="utf-8")
     print(f"COMPLETE products={len(products)} image_rows={len(image_rows)} document_rows={len(doc_rows)} errors={len(errors)} output={out}", flush=True)
-    if len(products) != 48:
-        print("WARNING: expected 48 cards (24 OLG + 24 OLH); verify category pagination and product discovery.", flush=True)
+    family_counts = {family: sum(1 for p in products if p["family"] == family) for family in ("ОЛГ", "ОЛХ")}
+    print(f"FAMILY_COUNTS={family_counts}", flush=True)
+    if not args.limit and (len(products) != 48 or family_counts != {"ОЛГ": 24, "ОЛХ": 24}):
+        raise RuntimeError(f"Unexpected product distribution: {family_counts}; expected 24 OЛГ + 24 OЛХ.")
     return 0
 
 
