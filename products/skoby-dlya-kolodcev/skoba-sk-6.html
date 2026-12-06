@@ -87,6 +87,7 @@
         .product-page-wrap { padding: 20px 0 40px; background: #fafafa; }
         .mp-card { background: #fff; border-radius: 20px; padding: 25px 30px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); margin-bottom: 30px; }
         .mp-top { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-bottom: 20px; }
+        .mp-top--no-gallery { grid-template-columns: 1fr; }
         .mp-gallery { background: #fff; border-radius: 16px; padding: 10px; display: flex; flex-direction: column; align-items: center; position: relative; }
         .mp-main-img-wrapper { width: 100%; height: 380px; display: flex; align-items: center; justify-content: center; cursor: pointer; background: #fff; border-radius: 12px; position: relative; }
         .mp-main-img { max-width: 100%; max-height: 100%; object-fit: contain; transition: transform 0.3s; }
@@ -270,7 +271,7 @@
         </div>
 
         <div class="mp-card">
-            <div class="mp-top">
+            <div class="mp-top ">
                 <div class="mp-gallery">
                     <div class="mp-main-img-wrapper" id="mainImageWrapper" onclick="openLightbox(0)">
                         <img id="mainImage" src="../../images/default-product.svg" alt="Скоба для колодца СК-6 — общий вид" class="mp-main-img" width="800" height="800" fetchpriority="high" decoding="async">
