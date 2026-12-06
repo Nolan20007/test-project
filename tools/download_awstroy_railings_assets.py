@@ -188,7 +188,7 @@ def main():
                 if family not in ("ОЛГ", "ОЛХ") or not any(s in body_text for s in SERIES_MARKERS):
                     print("[SKIP NONMATCH]", product["url"], flush=True)
                     continue
-                angle_match = re.search(r"\\b(45|60)\\b", title + " " + product["url"])
+                angle_match = re.search(r"\b(45|60)\b", title + " " + product["url"])
                 angle = angle_match.group(1) if angle_match else ""
                 assets = collect_assets(page)
                 # Deduplicate exact URLs within each product before downloading.
@@ -238,7 +238,7 @@ def main():
     (out / "errors.json").write_text(json.dumps(errors, ensure_ascii=False, indent=2), encoding="utf-8")
     (out / "SOURCE.txt").write_text(
         "Источник: AWСтрой, категория ограждений для лестниц.\\n"
-        + CATEGORY_URL + "\\n"
+        + CATEGORY_URL + "\n"
         + "Сохраняйте ссылку на карточку товара AWСтрой при использовании материалов.\\n"
         + "Назначение изображений (фото/чертёж) требует визуальной проверки по самим файлам; скрипт не назначает тип автоматически.\\n",
         encoding="utf-8")
