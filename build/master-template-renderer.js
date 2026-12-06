@@ -116,7 +116,9 @@ function renderMasterProduct(template, group, row, rows, relatedVariantGroups = 
   const shortDescription = groupContent ? readGroupHtmlField(groupContent, 'shortDescription', values) : formatProductTemplate(group.shortDescriptionTemplate || (group.groupTitle + ' — длина ' + lengthCm + ' см, ширина ' + widthCm + ' см (' + widthMm + ' мм), масса ' + weight.toLocaleString('ru-RU') + ' кг.'), values);
   const cartItemName = formatProductTemplate(group.cartItemNameTemplate || productName, values);
   const normalizeProductImagePath = source => {
-    const value = String(source || '').trim().replace(/^\/+/, '');
+    const raw = String(source || '').trim();
+    if (/^https?:\/\//i.test(raw)) return raw;
+    const value = raw.replace(/^\/+/, '');
     return value.startsWith('../') ? value : '../../' + value;
   };
   const sourceImage = String(row.image || '').trim();
@@ -155,7 +157,9 @@ function renderMasterProduct(template, group, row, rows, relatedVariantGroups = 
   const mainImage = group.hideGallery ? '' : group.mainImageFromCard && sourceImage
     ? normalizeProductImagePath(sourceImage.replace(/-mini\.webp$/i, '-card.webp'))
     : gallery[0].src;
-  const absoluteImage = mainImage ? 'https://stremyanki-dlya-kolodcev.ru/' + mainImage.replace(/^(\.\.\/)+/, '') : '';
+  const absoluteImage = mainImage
+    ? (/^https?:\/\//i.test(mainImage) ? mainImage : 'https://stremyanki-dlya-kolodcev.ru/' + mainImage.replace(/^(\.\.\/)+/, ''))
+    : '';
   const galleryButtons = gallery.map((item, index) =>
     '<button type="button" class="image-toggle__btn' + (index === 0 ? ' active' : '') +
     '" onclick="event.stopPropagation(); changeImage(' + index + ')">' + escapeHtml(item.label) + '</button>'
