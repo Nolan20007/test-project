@@ -21,6 +21,7 @@ const PRODUCT_CSV_FILES = [
   'data/opth-products.csv',
   'data/olg45-products.csv',
   'data/olg60-products.csv',
+  'data/olh45-products.csv',
   'data/skoby-dlya-kolodcev-products.csv',
   'data/soedinitelnye-elementy-products.csv',
   'data/lestnica-podvesnaya-l-16.csv',
@@ -124,6 +125,19 @@ function assertSitemap() {
   assert(urls.length > 0, 'sitemap.xml contains no URLs');
   assert(urls.includes(SITE_URL + '/series/1-450-3-7-94/ograzhdeniya-olg45.html'), 'sitemap.xml must include the ОЛГ 45° catalog page');
   assert(urls.includes(SITE_URL + '/series/1-450-3-7-94/ograzhdeniya-olg60.html'), 'sitemap.xml must include the ОЛГ 60° catalog page');
+  assert(urls.includes(SITE_URL + '/series/1-450-3-7-94/ograzhdeniya-olh45.html'), 'sitemap.xml must include the ОЛХ 45° catalog page');
+  const olh45Rows = readCsv('data/olh45-products.csv');
+  assert.strictEqual(olh45Rows.length, 12, 'ОЛХ 45° catalog must contain exactly 12 executions');
+  assert(olh45Rows.every(row => row.id.startsWith('OLH45-') && Number(row.angle) === 45 && Number(row.weight) > 0 && Number(row.price) > 0), 'ОЛХ 45° rows must have correct IDs, angle, mass and final price');
+  const olh45CatalogHtml = fs.readFileSync(path.join(root, 'series/1-450-3-7-94/ograzhdeniya-olh45.html'), 'utf8');
+  assert(!olh45CatalogHtml.includes('product-thumb-placeholder-image') && !olh45CatalogHtml.includes('<th>Фото</th>'), 'ОЛХ 45° table must not show image placeholders before photos are supplied');
+  assert(!olh45CatalogHtml.includes('OLG45-'), 'ОЛХ 45° table must not contain copied ОЛГ45 product IDs');
+  for (const row of olh45Rows) {
+    assert(olh45CatalogHtml.includes('id=\"item-' + row.id + '\"'), 'ОЛХ 45° table is missing row ' + row.id);
+    assert(olh45CatalogHtml.includes('data-item-id=\"' + row.id + '\"'), 'ОЛХ 45° cart ID differs from CSV for ' + row.id);
+    assert(olh45CatalogHtml.includes('data-price=\"' + Number(row.price) + '\"'), 'ОЛХ 45° displayed cart price differs from CSV for ' + row.id);
+    assert(olh45CatalogHtml.includes('data-item-weight=\"' + Number(row.weight) + '\"'), 'ОЛХ 45° cart weight differs from CSV for ' + row.id);
+  }
   assert.strictEqual(new Set(urls).size, urls.length, 'sitemap.xml contains duplicate URLs');
 
   const sitemapProductPaths = urls.filter(url => new URL(url).pathname.startsWith('/products/'))
@@ -195,6 +209,7 @@ function assertCsvProducts() {
       const isSkoby = csvFile === 'data/skoby-dlya-kolodcev-products.csv';
       const isLgv = csvFile === 'data/lgv-products.csv';
       const isOPTG = csvFile === 'data/optg-products.csv';
+      const isOLH45 = csvFile === 'data/olh45-products.csv';
       const isOPBH = csvFile === 'data/opbh-products.csv';
       const isOPTH = csvFile === 'data/opth-products.csv';
       const firstLabel = String(row.dimension1_label || (isConnector ? 'Ширина' : isLgv ? 'Высота изделия' : 'Длина'));
@@ -225,6 +240,10 @@ function assertCsvProducts() {
         assert(object.description.includes('высота H ' + widthMm + ' мм'), csvFile + '/' + row.id + ': OPTG height label/value differs from CSV');
       } else if (isOPBH) {
         assert(object.description.includes('высота H ' + widthMm + ' мм'), csvFile + '/' + row.id + ': OPBH height label/value differs from CSV');
+      } else if (isOLH45) {
+        assert(object.description.includes(Number(row.height_mm) + ' мм'), csvFile + '/' + row.id + ': JSON-LD height differs from CSV');
+        assert(html.includes('<td>Высота ограждения</td><td>' + row.height_mm + ' мм</td>'), csvFile + '/' + row.id + ': visible railing height differs from CSV');
+        assert(!html.includes('class=\"mp-gallery\"') && !html.includes('id=\"lightbox\"') && !html.includes('id=\"mainImage\"') && !object.image, csvFile + '/' + row.id + ': image gallery and schema image must remain absent until real photos and drawings are supplied');
       } else if (!isKolonny) {
         assert(object.description.includes(secondLabel.toLowerCase() + ' ' + widthMm + ' мм'), csvFile + '/' + row.id + ': second dimension label/value differs from CSV');
       }

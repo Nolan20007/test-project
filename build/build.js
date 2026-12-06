@@ -144,6 +144,7 @@ const PAGES = [
   { html: 'series/1-450-3-7-94/stremyanki-skh.html', tables: [{ id: 'nomenclature-container', csv: 'data/sx-products-seriya-1-450-3-7-94.csv', dimensionHeaders: ['Высота, см', 'Ширина, см'], compactTable: true, hideAvailability: true, rootRelativePaths: true, cartLengthField: 'length' }] },
   { html: 'series/1-450-3-7-94/ograzhdeniya-olg45.html', tables: [{ id: 'nomenclature-container', csv: 'data/olg45-products.csv', dimensionHeaders: ['Длина, см', 'Высота, см'], extraDimensions: [{ field: 'angle', label: 'Угол наклона, °' }], compactTable: true, hideAvailability: true, rootRelativePaths: true, cartLengthField: 'length' }] },
   { html: 'series/1-450-3-7-94/ograzhdeniya-olg60.html', tables: [{ id: 'nomenclature-container', csv: 'data/olg60-products.csv', dimensionHeaders: ['Длина, см', 'Высота, см'], extraDimensions: [{ field: 'angle', label: 'Угол наклона, °' }], compactTable: true, hideAvailability: true, rootRelativePaths: true, cartLengthField: 'length' }] },
+  { html: 'series/1-450-3-7-94/ograzhdeniya-olh45.html', tables: [{ id: 'nomenclature-container', csv: 'data/olh45-products.csv', dimensionHeaders: ['Длина, см', 'Высота, см'], extraDimensions: [{ field: 'angle', label: 'Угол наклона, °' }], compactTable: true, hideThumbnail: true, hideAvailability: true, rootRelativePaths: true, cartLengthField: 'length' }] },
   // ОСХ: номенклатура группы формируется из отдельного CSV, каркас страницы — по эталону ЛГВ.
   { html: 'series/1-450-3-7-94/ograzhdeniya-oskh.html', tables: [{ id: 'nomenclature-container', csv: 'data/oskh-products.csv', dimensionHeaders: ['Длина, см', 'Ширина, см'], compactTable: true, hideAvailability: true, rootRelativePaths: true, cartLengthField: 'length' }] },
   { html: 'series/1-450-3-7-94/ograzhdeniya-opbg.html', tables: [{ id: 'nomenclature-container', csv: 'data/opbg-products.csv', dimensionHeaders: ['Длина L, см', 'Высота H, см'], extraDimensions: [{ field: 'l1', label: 'L1, мм' }, { field: 'n', label: 'n, шт' }], compactTable: true, hideAvailability: true, rootRelativePaths: true, cartLengthField: 'length' }] },
@@ -384,7 +385,7 @@ function buildTable(products, enableCollapse, dimensionHeaders, options = {}) {
   const extraDimensions = Array.isArray(options.extraDimensions) ? options.extraDimensions : [];
   const dimensionHeaderHtml = headers.map(header => '<th>' + esc(header) + '</th>').join('') + extraDimensions.map(item => '<th>' + esc(item.label) + '</th>').join('');
   let html = `<table class="nomenclature-table${options.compactTable ? ' nomenclature-table--compact' : ''}"><thead><tr>
-    <th>Фото</th><th>Изделие</th>${options.hidePrimaryDimension ? extraDimensions.map(item => '<th>' + esc(item.label) + '</th>').join('') : dimensionHeaderHtml}${hasStepCount ? '<th>Ступени, шт</th>' : ''}
+    ${options.hideThumbnail ? '' : '<th>Фото</th>'}<th>Изделие</th>${options.hidePrimaryDimension ? extraDimensions.map(item => '<th>' + esc(item.label) + '</th>').join('') : dimensionHeaderHtml}${hasStepCount ? '<th>Ступени, шт</th>' : ''}
     <th>Масса, кг</th><th>Цена</th><th>ед. изм.</th>${hasAvailability ? '<th>Наличие</th>' : ''}${hasPricedProducts ? '<th>Количество</th><th>Корзина</th>' : ''}</tr></thead><tbody>`;
 
   products.forEach((p, idx) => {
@@ -422,7 +423,7 @@ function buildTable(products, enableCollapse, dimensionHeaders, options = {}) {
     const stepsCell = hasStepCount ? `<td>${esc(p.step_count || '—')}</td>` : '';
     const extraDimensionCells = extraDimensions.map(item => { const raw = Number(p[item.field]); const divisor = Number(item.divisor) > 0 ? Number(item.divisor) : 1; const value = p[item.field] && Number.isFinite(raw) ? String(raw / divisor) : (p[item.field] || '—'); return `<td>${esc(value)}</td>`; }).join('');
     html += `<tr id="${anchor}"${hiddenStyle}>
-      <td class="product-thumb-cell">${imageHtml}</td>
+      ${options.hideThumbnail ? '' : `<td class="product-thumb-cell">${imageHtml}</td>`}
       <td>${nameHtml}</td>${options.hidePrimaryDimension ? '' : `<td>${length}</td>${hasSecondDimension ? `<td>${width}</td>` : ''}`}${extraDimensionCells}${stepsCell}<td>${weight}</td>
       <td>${priceCell}</td><td>${unit}</td>${hasAvailability ? `<td>${availabilityCell}</td>` : ''}${orderCells}
     </tr>`;
@@ -717,6 +718,7 @@ const ALL_HTML_FILES = [
   'series/1-450-3-7-94/ograzhdeniya-oskh.html',
   'series/1-450-3-7-94/ograzhdeniya-olg45.html',
   'series/1-450-3-7-94/ograzhdeniya-olg60.html',
+  'series/1-450-3-7-94/ograzhdeniya-olh45.html',
   'vozvrat.html',
 ];
 
