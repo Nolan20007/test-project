@@ -124,33 +124,37 @@ function assertSitemap() {
   const xml = fs.readFileSync(path.join(root, 'sitemap.xml'), 'utf8');
   const urls = [...xml.matchAll(/<loc>([\s\S]*?)<\/loc>/g)].map(match => match[1].trim());
   assert(urls.length > 0, 'sitemap.xml contains no URLs');
-  assert(urls.includes(SITE_URL + '/series/1-450-3-7-94/ograzhdeniya-olg45.html'), 'sitemap.xml must include the ОЛГ 45° catalog page');
-  assert(urls.includes(SITE_URL + '/series/1-450-3-7-94/ograzhdeniya-olg60.html'), 'sitemap.xml must include the ОЛГ 60° catalog page');
-  assert(urls.includes(SITE_URL + '/series/1-450-3-7-94/ograzhdeniya-olh45.html'), 'sitemap.xml must include the ОЛХ 45° catalog page');
-  assert(urls.includes(SITE_URL + '/series/1-450-3-7-94/ograzhdeniya-olh60.html'), 'sitemap.xml must include the ОЛХ 60° catalog page');
-  const olh60Rows = readCsv('data/olh60-products.csv');
-  assert.strictEqual(olh60Rows.length, 12, 'ОЛХ 60° catalog must contain exactly 12 executions');
-  assert(olh60Rows.every(row => row.id.startsWith('OLH60-') && Number(row.angle) === 60 && Number(row.weight) > 0 && Number(row.price) > 0), 'ОЛХ 60° rows must have correct IDs, angle, mass and final price');
-  const olh60CatalogHtml = fs.readFileSync(path.join(root, 'series/1-450-3-7-94/ograzhdeniya-olh60.html'), 'utf8');
-  assert(!olh60CatalogHtml.includes('product-thumb-placeholder-image') && !olh60CatalogHtml.includes('<th>Фото</th>') && !olh60CatalogHtml.includes('default-product.svg'), 'ОЛХ 60° catalog must not show image placeholders before photos are supplied');
-  assert(!olh60CatalogHtml.includes('OLH45-') && !olh60CatalogHtml.includes('ОЛХ 45°'), 'ОЛХ 60° catalog must not contain copied ОЛХ 45° data');
-  for (const row of olh60Rows) {
-    assert(olh60CatalogHtml.includes('id="item-' + row.id + '"'), 'ОЛХ 60° table is missing row ' + row.id);
-    assert(olh60CatalogHtml.includes('data-item-id="' + row.id + '"'), 'ОЛХ 60° cart ID differs from CSV for ' + row.id);
-    assert(olh60CatalogHtml.includes('data-price="' + Number(row.price) + '"'), 'ОЛХ 60° displayed cart price differs from CSV for ' + row.id);
-    assert(olh60CatalogHtml.includes('data-item-weight="' + Number(row.weight) + '"'), 'ОЛХ 60° cart weight differs from CSV for ' + row.id);
-  }
-  const olh45Rows = readCsv('data/olh45-products.csv');
-  assert.strictEqual(olh45Rows.length, 12, 'ОЛХ 45° catalog must contain exactly 12 executions');
-  assert(olh45Rows.every(row => row.id.startsWith('OLH45-') && Number(row.angle) === 45 && Number(row.weight) > 0 && Number(row.price) > 0), 'ОЛХ 45° rows must have correct IDs, angle, mass and final price');
-  const olh45CatalogHtml = fs.readFileSync(path.join(root, 'series/1-450-3-7-94/ograzhdeniya-olh45.html'), 'utf8');
-  assert(!olh45CatalogHtml.includes('product-thumb-placeholder-image') && !olh45CatalogHtml.includes('<th>Фото</th>'), 'ОЛХ 45° table must not show image placeholders before photos are supplied');
-  assert(!olh45CatalogHtml.includes('OLG45-'), 'ОЛХ 45° table must not contain copied ОЛГ45 product IDs');
-  for (const row of olh45Rows) {
-    assert(olh45CatalogHtml.includes('id=\"item-' + row.id + '\"'), 'ОЛХ 45° table is missing row ' + row.id);
-    assert(olh45CatalogHtml.includes('data-item-id=\"' + row.id + '\"'), 'ОЛХ 45° cart ID differs from CSV for ' + row.id);
-    assert(olh45CatalogHtml.includes('data-price=\"' + Number(row.price) + '\"'), 'ОЛХ 45° displayed cart price differs from CSV for ' + row.id);
-    assert(olh45CatalogHtml.includes('data-item-weight=\"' + Number(row.weight) + '\"'), 'ОЛХ 45° cart weight differs from CSV for ' + row.id);
+  const combinedCatalogs = [
+    { code: 'OLG', name: 'ОЛГ', csv45: 'data/olg45-products.csv', csv60: 'data/olg60-products.csv', page: 'series/1-450-3-7-94/ograzhdeniya-olg.html', legacy: ['series/1-450-3-7-94/ograzhdeniya-olg45.html', 'series/1-450-3-7-94/ograzhdeniya-olg60.html'] },
+    { code: 'OLH', name: 'ОЛХ', csv45: 'data/olh45-products.csv', csv60: 'data/olh60-products.csv', page: 'series/1-450-3-7-94/ograzhdeniya-olh.html', legacy: ['series/1-450-3-7-94/ograzhdeniya-olh45.html', 'series/1-450-3-7-94/ograzhdeniya-olh60.html'] }
+  ];
+  for (const catalog of combinedCatalogs) {
+    const rows45 = readCsv(catalog.csv45);
+    const rows60 = readCsv(catalog.csv60);
+    assert.strictEqual(rows45.length, 12, catalog.name + ' 45° catalog must contain 12 executions');
+    assert.strictEqual(rows60.length, 12, catalog.name + ' 60° catalog must contain 12 executions');
+    assert(rows45.every(row => row.id.startsWith(catalog.code + '45-') && Number(row.angle) === 45 && Number(row.weight) > 0 && Number(row.price) > 0), catalog.name + ' 45° rows must have correct IDs, angle, mass and final price');
+    assert(rows60.every(row => row.id.startsWith(catalog.code + '60-') && Number(row.angle) === 60 && Number(row.weight) > 0 && Number(row.price) > 0), catalog.name + ' 60° rows must have correct IDs, angle, mass and final price');
+    assert(urls.includes(SITE_URL + '/' + catalog.page), 'sitemap.xml must include combined ' + catalog.name + ' catalog');
+    const catalogHtml = fs.readFileSync(path.join(root, catalog.page), 'utf8');
+    assert(catalogHtml.includes('data-angle-filter="45"') && catalogHtml.includes('data-angle-filter="60"'), catalog.name + ' catalog must provide both angle filters');
+    assert(catalogHtml.includes('applyAngle(null)'), catalog.name + ' catalog must show all angles by default');
+    assert(!catalogHtml.includes('product-thumb-placeholder-image') && !catalogHtml.includes('<th>Фото</th>'), catalog.name + ' catalog must not show empty image placeholders');
+    const allRows = [...rows45, ...rows60];
+    assert.strictEqual(allRows.length, 24, catalog.name + ' combined catalog must contain 24 executions');
+    for (const row of allRows) {
+      assert(catalogHtml.includes('id="item-' + row.id + '"'), catalog.name + ' table is missing row ' + row.id);
+      assert(catalogHtml.includes('data-item-id="' + row.id + '"'), catalog.name + ' cart ID differs from CSV for ' + row.id);
+      assert(catalogHtml.includes('data-price="' + Number(row.price) + '"'), catalog.name + ' displayed cart price differs from CSV for ' + row.id);
+      assert(catalogHtml.includes('data-item-weight="' + Number(row.weight) + '"'), catalog.name + ' cart weight differs from CSV for ' + row.id);
+    }
+    for (const legacyPath of catalog.legacy) {
+      assert(!urls.includes(SITE_URL + '/' + legacyPath), 'legacy angle URL must not remain in sitemap: ' + legacyPath);
+      const legacyHtml = fs.readFileSync(path.join(root, legacyPath), 'utf8');
+      assert(/http-equiv=["']refresh["']/i.test(legacyHtml), 'legacy angle URL must redirect: ' + legacyPath);
+      assert(/<meta\b[^>]*name=["']robots["'][^>]*content=["'][^"']*noindex/i.test(legacyHtml), 'legacy angle redirect must be noindex: ' + legacyPath);
+      assert(legacyHtml.includes(SITE_URL + '/' + catalog.page), 'legacy angle redirect canonical must point to combined catalog: ' + legacyPath);
+    }
   }
   assert.strictEqual(new Set(urls).size, urls.length, 'sitemap.xml contains duplicate URLs');
 
@@ -953,7 +957,7 @@ function assertProductImageViewerSources() {
   assert(!viewer.includes('document.querySelectorAll(IMAGE_SELECTOR)'), 'shared product viewer must not combine images from the whole document');
   assert(!viewer.includes('.product-thumb-cell img'), 'table thumbnails must not open as full-size product photos');
 
-  const olg45Catalog = fs.readFileSync(path.join(root, 'series/1-450-3-7-94/ograzhdeniya-olg45.html'), 'utf8');
+  const olg45Catalog = fs.readFileSync(path.join(root, 'series/1-450-3-7-94/ograzhdeniya-olg.html'), 'utf8');
   assert(!olg45Catalog.includes('id="productModal"'), 'ОЛГ 45° catalog must not expose an empty image viewer before photos/drawings are supplied');
   assert(!olg45Catalog.includes('id="mainImageWrapper"'), 'ОЛГ 45° catalog must not expose a clickable placeholder image');
   assert(!olg45Catalog.includes('id="galleryContainer"'), 'ОЛГ 45° catalog must not show empty gallery controls');
