@@ -124,10 +124,6 @@ function assertSitemap() {
   const xml = fs.readFileSync(path.join(root, 'sitemap.xml'), 'utf8');
   const urls = [...xml.matchAll(/<loc>([\s\S]*?)<\/loc>/g)].map(match => match[1].trim());
   assert(urls.length > 0, 'sitemap.xml contains no URLs');
-  assert(urls.includes(SITE_URL + '/series/1-450-3-7-94/ograzhdeniya-olg45.html'), 'sitemap.xml must include the ОЛГ 45° catalog page');
-  assert(urls.includes(SITE_URL + '/series/1-450-3-7-94/ograzhdeniya-olg60.html'), 'sitemap.xml must include the ОЛГ 60° catalog page');
-  assert(urls.includes(SITE_URL + '/series/1-450-3-7-94/ograzhdeniya-olh45.html'), 'sitemap.xml must include the ОЛХ 45° catalog page');
-  assert(urls.includes(SITE_URL + '/series/1-450-3-7-94/ograzhdeniya-olh60.html'), 'sitemap.xml must include the ОЛХ 60° catalog page');
   const combinedCatalogs = [
     { code: 'OLG', name: 'ОЛГ', csv45: 'data/olg45-products.csv', csv60: 'data/olg60-products.csv', page: 'series/1-450-3-7-94/ograzhdeniya-olg.html', legacy: ['series/1-450-3-7-94/ograzhdeniya-olg45.html', 'series/1-450-3-7-94/ograzhdeniya-olg60.html'] },
     { code: 'OLH', name: 'ОЛХ', csv45: 'data/olh45-products.csv', csv60: 'data/olh60-products.csv', page: 'series/1-450-3-7-94/ograzhdeniya-olh.html', legacy: ['series/1-450-3-7-94/ograzhdeniya-olh45.html', 'series/1-450-3-7-94/ograzhdeniya-olh60.html'] }
@@ -961,7 +957,7 @@ function assertProductImageViewerSources() {
   assert(!viewer.includes('document.querySelectorAll(IMAGE_SELECTOR)'), 'shared product viewer must not combine images from the whole document');
   assert(!viewer.includes('.product-thumb-cell img'), 'table thumbnails must not open as full-size product photos');
 
-  const olg45Catalog = fs.readFileSync(path.join(root, 'series/1-450-3-7-94/ograzhdeniya-olg45.html'), 'utf8');
+  const olg45Catalog = fs.readFileSync(path.join(root, 'series/1-450-3-7-94/ograzhdeniya-olg.html'), 'utf8');
   assert(!olg45Catalog.includes('id="productModal"'), 'ОЛГ 45° catalog must not expose an empty image viewer before photos/drawings are supplied');
   assert(!olg45Catalog.includes('id="mainImageWrapper"'), 'ОЛГ 45° catalog must not expose a clickable placeholder image');
   assert(!olg45Catalog.includes('id="galleryContainer"'), 'ОЛГ 45° catalog must not show empty gallery controls');
