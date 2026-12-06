@@ -142,10 +142,8 @@ const PAGES = [
   { html: 'lestnitsy-lgv-seriya-1-450-3-7-94.html', tables: [{ id: 'nomenclature-container', csv: 'data/lgv-products.csv', hidePrimaryDimension: true, extraDimensions: [{ field: 'height', label: 'Высота, см', divisor: 10 }, { field: 'width', label: 'Ширина, см' }], compactTable: true, hideAvailability: true, sortByAngle: true, cartLengthField: 'height', cartLengthDivisor: 10 }] },
   // СХ: таблица по образцу LGV, без фильтра угла наклона; все десять типоразмеров в одной номенклатуре.
   { html: 'series/1-450-3-7-94/stremyanki-skh.html', tables: [{ id: 'nomenclature-container', csv: 'data/sx-products-seriya-1-450-3-7-94.csv', dimensionHeaders: ['Высота, см', 'Ширина, см'], compactTable: true, hideAvailability: true, rootRelativePaths: true, cartLengthField: 'length' }] },
-  { html: 'series/1-450-3-7-94/ograzhdeniya-olg45.html', tables: [{ id: 'nomenclature-container', csv: 'data/olg45-products.csv', dimensionHeaders: ['Длина, см', 'Высота, см'], extraDimensions: [{ field: 'angle', label: 'Угол наклона, °' }], compactTable: true, hideThumbnail: true, hideAvailability: true, rootRelativePaths: true, cartLengthField: 'length' }] },
-  { html: 'series/1-450-3-7-94/ograzhdeniya-olg60.html', tables: [{ id: 'nomenclature-container', csv: 'data/olg60-products.csv', dimensionHeaders: ['Длина, см', 'Высота, см'], extraDimensions: [{ field: 'angle', label: 'Угол наклона, °' }], compactTable: true, hideThumbnail: true, hideAvailability: true, rootRelativePaths: true, cartLengthField: 'length' }] },
-  { html: 'series/1-450-3-7-94/ograzhdeniya-olh45.html', tables: [{ id: 'nomenclature-container', csv: 'data/olh45-products.csv', dimensionHeaders: ['Длина, см', 'Высота, см'], extraDimensions: [{ field: 'angle', label: 'Угол наклона, °' }], compactTable: true, hideThumbnail: true, hideAvailability: true, rootRelativePaths: true, cartLengthField: 'length' }] },
-  { html: 'series/1-450-3-7-94/ograzhdeniya-olh60.html', tables: [{ id: 'nomenclature-container', csv: 'data/olh60-products.csv', dimensionHeaders: ['Длина, см', 'Высота, см'], extraDimensions: [{ field: 'angle', label: 'Угол наклона, °' }], compactTable: true, hideThumbnail: true, hideAvailability: true, rootRelativePaths: true, cartLengthField: 'length' }] },
+  { html: 'series/1-450-3-7-94/ograzhdeniya-olg.html', tables: [{ id: 'nomenclature-container', csvs: ['data/olg45-products.csv', 'data/olg60-products.csv'], dimensionHeaders: ['Длина, см', 'Высота, см'], extraDimensions: [{ field: 'angle', label: 'Угол наклона, °' }], compactTable: true, hideThumbnail: true, hideAvailability: true, rootRelativePaths: true, cartLengthField: 'length', sortByAngle: true }] },
+  { html: 'series/1-450-3-7-94/ograzhdeniya-olh.html', tables: [{ id: 'nomenclature-container', csvs: ['data/olh45-products.csv', 'data/olh60-products.csv'], dimensionHeaders: ['Длина, см', 'Высота, см'], extraDimensions: [{ field: 'angle', label: 'Угол наклона, °' }], compactTable: true, hideThumbnail: true, hideAvailability: true, rootRelativePaths: true, cartLengthField: 'length', sortByAngle: true }] },
   // ОСХ: номенклатура группы формируется из отдельного CSV, каркас страницы — по эталону ЛГВ.
   { html: 'series/1-450-3-7-94/ograzhdeniya-oskh.html', tables: [{ id: 'nomenclature-container', csv: 'data/oskh-products.csv', dimensionHeaders: ['Длина, см', 'Ширина, см'], compactTable: true, hideAvailability: true, rootRelativePaths: true, cartLengthField: 'length' }] },
   { html: 'series/1-450-3-7-94/ograzhdeniya-opbg.html', tables: [{ id: 'nomenclature-container', csv: 'data/opbg-products.csv', dimensionHeaders: ['Длина L, см', 'Высота H, см'], extraDimensions: [{ field: 'l1', label: 'L1, мм' }, { field: 'n', label: 'n, шт' }], compactTable: true, hideAvailability: true, rootRelativePaths: true, cartLengthField: 'length' }] },
@@ -717,10 +715,8 @@ const ALL_HTML_FILES = [
   'series/1-450-3-7-94/stremyanki-skh.html',
   'series/1-450-3-7-94/ograzhdeniya.html',
   'series/1-450-3-7-94/ograzhdeniya-oskh.html',
-  'series/1-450-3-7-94/ograzhdeniya-olg45.html',
-  'series/1-450-3-7-94/ograzhdeniya-olg60.html',
-  'series/1-450-3-7-94/ograzhdeniya-olh45.html',
-  'series/1-450-3-7-94/ograzhdeniya-olh60.html',
+  'series/1-450-3-7-94/ograzhdeniya-olg.html',
+  'series/1-450-3-7-94/ograzhdeniya-olh.html',
   'vozvrat.html',
 ];
 
