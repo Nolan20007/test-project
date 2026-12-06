@@ -10,14 +10,24 @@ on:
 
 permissions:
   contents: read
+  actions: write
 
 jobs:
   collect:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - name: Check out PR branch
         uses: actions/checkout@v4
+      - name: Delete previous railings collection artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh api "repos/$GH_REPO/actions/artifacts?per_page=100" --jq '.artifacts[] | select(.name | startswith("awstroy-railings-")) | .id' |
+          while read -r id; do
+            [ -n "$id" ] && gh api --method DELETE "repos/$GH_REPO/actions/artifacts/$id"
+          done
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
@@ -29,11 +39,48 @@ jobs:
           python -m playwright install --with-deps chromium
       - name: Collect original AWStroy files
         run: python tools/download_awstroy_railings_assets.py --delay 1.2
-      - name: Upload source archive
-        if: always()
+      - name: Package four smaller archives
+        run: |
+          cd awstroy-railings-assets
+          for family in ОЛГ ОЛХ; do
+            for angle in 45 60; do
+              mkdir -p "../packages"
+              zip -qr "../packages/awstroy-railings-$family-$angle.zip" "images/$family/$angle" "documents/$family/$angle" 2>/dev/null || true
+            done
+          done
+          cp images-manifest.csv documents-manifest.csv errors.json SOURCE.txt ../packages/
+      - name: Upload OЛГ 45 archive
         uses: actions/upload-artifact@v4
         with:
-          name: awstroy-railings-source
-          path: awstroy-railings-assets/
-          if-no-files-found: warn
+          name: awstroy-railings-olg-45
+          path: packages/awstroy-railings-ОЛГ-45.zip
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload OЛГ 60 archive
+        uses: actions/upload-artifact@v4
+        with:
+          name: awstroy-railings-olg-60
+          path: packages/awstroy-railings-ОЛГ-60.zip
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload OЛХ 45 archive
+        uses: actions/upload-artifact@v4
+        with:
+          name: awstroy-railings-olh-45
+          path: packages/awstroy-railings-ОЛХ-45.zip
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload OЛХ 60 archive
+        uses: actions/upload-artifact@v4
+        with:
+          name: awstroy-railings-olh-60
+          path: packages/awstroy-railings-ОЛХ-60.zip
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload manifests
+        uses: actions/upload-artifact@v4
+        with:
+          name: awstroy-railings-manifests
+          path: packages/*manifest.csv
+          if-no-files-found: error
           retention-days: 7
