@@ -121,6 +121,7 @@ function assertSitemap() {
   const xml = fs.readFileSync(path.join(root, 'sitemap.xml'), 'utf8');
   const urls = [...xml.matchAll(/<loc>([\s\S]*?)<\/loc>/g)].map(match => match[1].trim());
   assert(urls.length > 0, 'sitemap.xml contains no URLs');
+  assert(urls.includes(SITE_URL + '/series/1-450-3-7-94/ograzhdeniya-olg45.html'), 'sitemap.xml must include the ОЛГ 45° catalog page');
   assert.strictEqual(new Set(urls).size, urls.length, 'sitemap.xml contains duplicate URLs');
 
   const sitemapProductPaths = urls.filter(url => new URL(url).pathname.startsWith('/products/'))
