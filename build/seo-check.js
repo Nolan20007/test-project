@@ -131,6 +131,13 @@ function assertSitemap() {
   assert(olh45Rows.every(row => row.id.startsWith('OLH45-') && Number(row.angle) === 45 && Number(row.weight) > 0 && Number(row.price) > 0), 'ОЛХ 45° rows must have correct IDs, angle, mass and final price');
   const olh45CatalogHtml = fs.readFileSync(path.join(root, 'series/1-450-3-7-94/ograzhdeniya-olh45.html'), 'utf8');
   assert(!olh45CatalogHtml.includes('product-thumb-placeholder-image') && !olh45CatalogHtml.includes('<th>Фото</th>'), 'ОЛХ 45° table must not show image placeholders before photos are supplied');
+  assert(!olh45CatalogHtml.includes('OLG45-'), 'ОЛХ 45° table must not contain copied ОЛГ45 product IDs');
+  for (const row of olh45Rows) {
+    assert(olh45CatalogHtml.includes('id=\"item-' + row.id + '\"'), 'ОЛХ 45° table is missing row ' + row.id);
+    assert(olh45CatalogHtml.includes('data-item-id=\"' + row.id + '\"'), 'ОЛХ 45° cart ID differs from CSV for ' + row.id);
+    assert(olh45CatalogHtml.includes('data-price=\"' + Number(row.price) + '\"'), 'ОЛХ 45° displayed cart price differs from CSV for ' + row.id);
+    assert(olh45CatalogHtml.includes('data-item-weight=\"' + Number(row.weight) + '\"'), 'ОЛХ 45° cart weight differs from CSV for ' + row.id);
+  }
   assert.strictEqual(new Set(urls).size, urls.length, 'sitemap.xml contains duplicate URLs');
 
   const sitemapProductPaths = urls.filter(url => new URL(url).pathname.startsWith('/products/'))
