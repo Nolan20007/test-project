@@ -89,7 +89,7 @@
             grid-template-columns: repeat(3, 1fr);
             gap: 20px;
         }
-        .product-card {
+        :is(.product-card,.series-product-card) {
             background-color: #ffffff;
             border: 1px solid #eef2f6;
             border-radius: var(--inputs-buttons-border-radius);
@@ -98,7 +98,7 @@
             display: flex;
             flex-direction: column;
         }
-        .product-card:hover {
+        :is(.product-card,.series-product-card):hover {
             border-color: var(--light-color);
             box-shadow: 0 4px 20px rgba(14, 92, 128, 0.08);
         }
@@ -130,7 +130,7 @@
             display: block;
             transition: transform 0.3s ease;
         }
-        .product-card:hover .product-image { transform: scale(1.03); }
+        :is(.product-card,.series-product-card):hover .product-image { transform: scale(1.03); }
         .product-content {
             padding: 16px;
             display: flex;
@@ -230,6 +230,7 @@
             box-sizing: border-box;
         }
         .cta-button:hover { background-color: var(--primary-color-hover); }
+        .product-content > .cta-button { margin-top: auto; }
 
         .advantages-section {
             background-color: #ffffff;
@@ -717,12 +718,12 @@
 
 <div class="content-area container">
 
-    <section id="catalog" class="catalog"><div class="series-category-intro"><h2>Маршевые лестницы ЛГ и ЛХ</h2><p>В каталоге представлены все шесть исполнений лестниц из горячекатаных и холодногнутых профилей, с тремя типами ступеней и углами наклона 45° и 60°.</p><p style="margin-top:10px"><strong>Типы ступеней:</strong> Ф — рифлёный лист; В — просечно-вытяжной лист; Р — решётчатый настил.</p><p style="margin-top:6px"><strong>Серия:</strong> 1.450.3-7.94, выпуски 1 и 2</p></div><h2 class="series-section-title">Выберите исполнение лестницы</h2><div class="series-product-grid"><article class="series-product-card"><div class="series-card-art"><img src="/images/lgv/vid-1.webp" alt="Лестница ЛГВ — вид 1" loading="lazy"></div><div class="series-card-body"><h3>Лестницы ЛГВ</h3><p>Горячекатаные профили, ступени типа В. 21 типоразмеров.</p><a class="series-product-action" href="/lestnitsy-lgv-seriya-1-450-3-7-94.html">Открыть каталог</a></div></article>
-<article class="series-product-card"><div class="series-card-art"><img src="/images/lgv/vid-1.webp" alt="Лестница серии 1.450.3-7.94 — вид 1" loading="lazy"></div><div class="series-card-body"><h3>Лестницы ЛГФ</h3><p>горячекатаных профилей, выпуск 2. 21 типоразмеров.</p><a class="series-product-action" href="/series/1-450-3-7-94/lestnicy-lgf.html">Открыть каталог</a></div></article>
-<article class="series-product-card"><div class="series-card-art"><img src="/images/lgv/vid-1.webp" alt="Лестница серии 1.450.3-7.94 — вид 1" loading="lazy"></div><div class="series-card-body"><h3>Лестницы ЛГР</h3><p>горячекатаных профилей, выпуск 2. 21 типоразмеров.</p><a class="series-product-action" href="/series/1-450-3-7-94/lestnicy-lgr.html">Открыть каталог</a></div></article>
-<article class="series-product-card"><div class="series-card-art"><img src="/images/lgv/vid-1.webp" alt="Лестница серии 1.450.3-7.94 — вид 1" loading="lazy"></div><div class="series-card-body"><h3>Лестницы ЛХФ</h3><p>холодногнутых профилей, выпуск 1. 21 типоразмеров.</p><a class="series-product-action" href="/series/1-450-3-7-94/lestnicy-lxf.html">Открыть каталог</a></div></article>
-<article class="series-product-card"><div class="series-card-art"><img src="/images/lgv/vid-1.webp" alt="Лестница серии 1.450.3-7.94 — вид 1" loading="lazy"></div><div class="series-card-body"><h3>Лестницы ЛХВ</h3><p>холодногнутых профилей, выпуск 1. 21 типоразмеров.</p><a class="series-product-action" href="/series/1-450-3-7-94/lestnicy-lxv.html">Открыть каталог</a></div></article>
-<article class="series-product-card"><div class="series-card-art"><img src="/images/lgv/vid-1.webp" alt="Лестница серии 1.450.3-7.94 — вид 1" loading="lazy"></div><div class="series-card-body"><h3>Лестницы ЛХР</h3><p>холодногнутых профилей, выпуск 1. 21 типоразмеров.</p><a class="series-product-action" href="/series/1-450-3-7-94/lestnicy-lxr.html">Открыть каталог</a></div></article></div><div class="series-note">В каждом разделе — 21 типоразмер и отдельная страница каждой модели с характеристиками и массой по номенклатуре серии.</div><p class="series-note"><a href="/seriya-1-450-3-7-94.html">← Вернуться к каталогу серии</a></p></section>
+    <section id="catalog" class="catalog"><div class="series-category-intro"><h2>Маршевые лестницы ЛГ и ЛХ</h2><p>В каталоге представлены все шесть исполнений лестниц из горячекатаных и холодногнутых профилей, с тремя типами ступеней и углами наклона 45° и 60°.</p><p style="margin-top:10px"><strong>Типы ступеней:</strong> Ф — рифлёный лист; В — просечно-вытяжной лист; Р — решётчатый настил.</p><p style="margin-top:6px"><strong>Серия:</strong> 1.450.3-7.94, выпуски 1 и 2</p></div><h2 class="series-section-title">Выберите исполнение лестницы</h2><div class="product-grid"><article class="series-product-card"><div class="product-image-wrapper-static"><img class="product-image" src="/images/lgv/vid-1.webp" alt="Лестница ЛГВ — вид 1" loading="lazy"></div><div class="product-content"><h3 class="product-title">Лестницы ЛГВ</h3><div class="product-description-block"><p><strong>Профиль:</strong> Горячекатаные профили</p><p><strong>Ступени:</strong> Тип В</p><p><strong>Типоразмеры:</strong> 21</p><p><strong>Выпуск:</strong> 2</p></div><a href="/lestnitsy-lgv-seriya-1-450-3-7-94.html" class="cta-button">Выбрать исполнения</a></div></article>
+<article class="series-product-card"><div class="product-image-wrapper-static"><img class="product-image" src="/images/lgv/vid-1.webp" alt="Лестница серии 1.450.3-7.94 — вид 1" loading="lazy"></div><div class="product-content"><h3 class="product-title">Лестницы ЛГФ</h3><div class="product-description-block"><p><strong>Профиль:</strong> Горячекатаные профили</p><p><strong>Типоразмеры:</strong> 21</p><p><strong>Выпуск:</strong> 2</p></div><a href="/series/1-450-3-7-94/lestnicy-lgf.html" class="cta-button">Выбрать исполнения</a></div></article>
+<article class="series-product-card"><div class="product-image-wrapper-static"><img class="product-image" src="/images/lgv/vid-1.webp" alt="Лестница серии 1.450.3-7.94 — вид 1" loading="lazy"></div><div class="product-content"><h3 class="product-title">Лестницы ЛГР</h3><div class="product-description-block"><p><strong>Профиль:</strong> Горячекатаные профили</p><p><strong>Типоразмеры:</strong> 21</p><p><strong>Выпуск:</strong> 2</p></div><a href="/series/1-450-3-7-94/lestnicy-lgr.html" class="cta-button">Выбрать исполнения</a></div></article>
+<article class="series-product-card"><div class="product-image-wrapper-static"><img class="product-image" src="/images/lgv/vid-1.webp" alt="Лестница серии 1.450.3-7.94 — вид 1" loading="lazy"></div><div class="product-content"><h3 class="product-title">Лестницы ЛХФ</h3><div class="product-description-block"><p><strong>Профиль:</strong> Холодногнутые профили</p><p><strong>Типоразмеры:</strong> 21</p><p><strong>Выпуск:</strong> 1</p></div><a href="/series/1-450-3-7-94/lestnicy-lxf.html" class="cta-button">Выбрать исполнения</a></div></article>
+<article class="series-product-card"><div class="product-image-wrapper-static"><img class="product-image" src="/images/lgv/vid-1.webp" alt="Лестница серии 1.450.3-7.94 — вид 1" loading="lazy"></div><div class="product-content"><h3 class="product-title">Лестницы ЛХВ</h3><div class="product-description-block"><p><strong>Профиль:</strong> Холодногнутые профили</p><p><strong>Типоразмеры:</strong> 21</p><p><strong>Выпуск:</strong> 1</p></div><a href="/series/1-450-3-7-94/lestnicy-lxv.html" class="cta-button">Выбрать исполнения</a></div></article>
+<article class="series-product-card"><div class="product-image-wrapper-static"><img class="product-image" src="/images/lgv/vid-1.webp" alt="Лестница серии 1.450.3-7.94 — вид 1" loading="lazy"></div><div class="product-content"><h3 class="product-title">Лестницы ЛХР</h3><div class="product-description-block"><p><strong>Профиль:</strong> Холодногнутые профили</p><p><strong>Типоразмеры:</strong> 21</p><p><strong>Выпуск:</strong> 1</p></div><a href="/series/1-450-3-7-94/lestnicy-lxr.html" class="cta-button">Выбрать исполнения</a></div></article></div><div class="series-note">В каждом разделе — 21 типоразмер и отдельная страница каждой модели с характеристиками и массой по номенклатуре серии.</div><p class="series-note"><a href="/seriya-1-450-3-7-94.html">← Вернуться к каталогу серии</a></p></section>
 
     <section id="advantages" class="advantages-section">
         <h2>Почему выбирают наше производство</h2>
