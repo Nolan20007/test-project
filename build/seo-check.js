@@ -332,7 +332,7 @@ function assertLlmsProductLinks() {
 function assertSeries1450LadderCatalog() {
   const parentPath = 'series/1-450-3-7-94/lestnicy.html';
   const parent = fs.readFileSync(path.join(root, parentPath), 'utf8');
-  assert.strictEqual((parent.match(/class="[^"]*\bseries-product-card\b[^"]*"/g) || []).length, 6, 'series 1.450.3-7.94: expected six ladder family cards');
+  assert.strictEqual((parent.match(/class="series-product-card"/g) || []).length, 6, 'series 1.450.3-7.94: expected six ladder family cards');
   const families = [
     { code: 'LGF', id: 'lestnicy-lgf-seriya-1-450-3-7-94', csv: 'data/lgf-products-seriya-1-450-3-7-94.csv', page: 'series/1-450-3-7-94/lestnicy-lgf.html' },
     { code: 'LGR', id: 'lestnicy-lgr-seriya-1-450-3-7-94', csv: 'data/lgr-products-seriya-1-450-3-7-94.csv', page: 'series/1-450-3-7-94/lestnicy-lgr.html' },
@@ -349,7 +349,7 @@ function assertSeries1450LadderCatalog() {
       assert(page.includes('Номенклатура — 21 исполнение'), family.code + ': nomenclature heading is missing');
       assert(page.includes('data-angle-filter="45"') && page.includes('data-angle-filter="60"'), family.code + ': angle filters are missing');
     } else {
-      assert.strictEqual((page.match(/class="[^"]*\bseries-product-card\b[^"]*"/g) || []).length, 21, family.code + ': category page must list 21 models');
+      assert.strictEqual((page.match(/class="series-product-card"/g) || []).length, 21, family.code + ': category page must list 21 models');
     }
     assert(page.includes('name="robots" content="index, follow"'), family.code + ': category page must be indexable');
     for (const row of rows) {
@@ -513,7 +513,7 @@ function assertSeries1450PlatformCatalog() {
     { code: 'PGR', id: 'ploshchadki-pgr-seriya-1-450-3-7-94', csv: 'data/pgr-products-seriya-1-450-3-7-94.csv', page: 'series/1-450-3-7-94/ploshchadki-pgr.html', count: 24 }
   ];
   const parent = fs.readFileSync(path.join(root, 'series/1-450-3-7-94/ploshchadki.html'), 'utf8');
-  assert.strictEqual((parent.match(/class="[^"]*\bseries-product-card\b[^"]*"/g) || []).length, 6, 'series 1.450.3-7.94: expected six platform family cards');
+  assert.strictEqual((parent.match(/class="series-product-card"/g) || []).length, 6, 'series 1.450.3-7.94: expected six platform family cards');
   for (const family of families) {
     const rows = readCsv(family.csv);
     assert.strictEqual(rows.length, family.count, family.code + ': unexpected platform model count');
@@ -647,7 +647,7 @@ function assertSeries1450StandPages() {
     { id: 'STLX-22', mark: 'СТлХ-22', slug: 'stoika-stlx-22', height: 2200, mass: null },
     { id: 'STG-22', mark: 'СТГ-22', slug: 'stoika-stg-22', height: 2200, mass: '17,0' }
   ];
-  assert.strictEqual((page.match(/class="[^"]*\bseries-product-card\b[^"]*"/g) || []).length, 3, 'stands: expected three unique model cards');
+  assert.strictEqual((page.match(/class="series-product-card"/g) || []).length, 3, 'stands: expected three unique model cards');
   for (const product of products) {
     const file = 'products/stoiki-seriya-1-450-3-7-94/' + product.slug + '.html';
     assert(fs.existsSync(path.join(root, file)), 'stand page missing: ' + product.mark);
