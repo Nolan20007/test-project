@@ -19,7 +19,7 @@
     "SVG-760"
   ],
   "productLengthField": "height",
-  "productLengthDivisor": 1,
+  "productLengthDivisor": 10,
   "heightField": "height",
   "productNameTemplate": "Связь {model} по серии 1.450.3-7.94",
   "headerTitleTemplate": "Связь {model} — серия 1.450.3-7.94",
