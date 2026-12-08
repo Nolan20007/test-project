@@ -204,6 +204,7 @@ const PAGES = [
       { id: 'nomenclature-skoby',                 csv: 'data/skoby-dlya-kolodcev-products.csv', dimensionHeaders: ['Габарит 1, см', 'Габарит 2, см'] },
       { id: 'nomenclature-ms', csv: 'data/soedinitelnye-elementy-products.csv', dimensionHeaders: ['Ширина, см', 'Высота, см'] }
   ]},
+  { html: 'series/1-450-3-7-94/svyazi.html', tables: [{ id: 'nomenclature-container', csv: 'data/svyazi-products.csv', hidePrimaryDimension: true, extraDimensions: [{ field: 'width_b_mm', label: 'Ширина B, мм' }, { field: 'height_h_mm', label: 'Высота H, мм' }, { field: 'material', label: 'Профиль' }], thumbnailHeader: 'SVG-иллюстрация', compactTable: true, hideAvailability: true, rootRelativePaths: true }] },
 ];
 
 // The LGV catalog participates in the same generated product feeds as the SSG catalog.
@@ -1292,7 +1293,10 @@ function buildProductPages() {
     const groupOutDir = path.resolve(__dirname, '..', 'products', group.productFolder);
     if (!fs.existsSync(groupOutDir)) fs.mkdirSync(groupOutDir, { recursive: true });
     groupRows.forEach(row => {
-      const html = renderMasterProduct(groupTemplate, group, row, groupRows, relatedVariantGroups, groupContent, similarProductGroups);
+      let html = renderMasterProduct(groupTemplate, group, row, groupRows, relatedVariantGroups, groupContent, similarProductGroups);
+      if (group.robotsMeta === 'noindex, follow') {
+        html = html.replace('<meta name="robots" content="index, follow">', '<meta name="robots" content="noindex, follow">');
+      }
       const relativePath = getProductPath(group.id, row.id).slice(1);
       const outPath = path.resolve(__dirname, '..', relativePath);
       fs.writeFileSync(outPath, html, 'utf8');
@@ -1384,9 +1388,13 @@ function updateLlmsProductLinks() {
 
 function buildSitemap(productPages) {
   const excludedPages = new Set(['404.html', 'cart.html']);
+  const indexableProductPages = productPages.filter(file => {
+    const html = fs.readFileSync(path.resolve(__dirname, '..', file), 'utf8');
+    return !/<meta\\b[^>]*name=["']robots["'][^>]*content=["'][^"']*noindex/i.test(html);
+  });
   const pages = [...new Set([
     ...ALL_HTML_FILES.filter(file => !excludedPages.has(file)),
-    ...productPages
+    ...indexableProductPages
   ])];
 
   const missingPages = pages.filter(file =>
