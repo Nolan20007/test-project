@@ -150,6 +150,7 @@ const PAGES = [
   { html: 'series/1-450-3-7-94/ograzhdeniya-optg.html', tables: [{ id: 'nomenclature-container', csv: 'data/optg-products.csv', dimensionHeaders: ['Ширина B, см', 'Высота H, см'], compactTable: true, hideAvailability: true, rootRelativePaths: true, cartLengthField: 'length' }] },
   { html: 'series/1-450-3-7-94/ograzhdeniya-opbh.html', tables: [{ id: 'nomenclature-container', csv: 'data/opbh-products.csv', dimensionHeaders: ['Длина L, см', 'Высота H, см'], extraDimensions: [{ field: 'l1', label: 'L1, мм' }, { field: 'n', label: 'n, шт' }], compactTable: true, hideAvailability: true, rootRelativePaths: true, cartLengthField: 'length' }] },
   { html: 'series/1-450-3-7-94/ograzhdeniya-opth.html', tables: [{ id: 'nomenclature-container', csv: 'data/opth-products.csv', dimensionHeaders: ['Ширина B, см', 'Высота H, см'], compactTable: true, hideAvailability: true, rootRelativePaths: true, cartLengthField: 'length' }] },
+  { html: 'series/1-450-3-7-94/svyazi.html', tables: [{ id: 'nomenclature-container', csv: 'data/svyazi-svg-products-seriya-1-450-3-7-94.csv', hidePrimaryDimension: true, extraDimensions: [{ field: 'type', label: 'Тип связи' }, { field: 'width_mm', label: 'Ширина B, мм' }, { field: 'height', label: 'Высота H, мм' }, { field: 'material', label: 'Профиль' }], compactTable: true, hideAvailability: true, rootRelativePaths: true, exactPrice: true, cartLengthField: 'height', cartLengthDivisor: 10 }] },
   { html: 'series/1-450-3-7-94/kolonny.html', tables: [
       { id: 'nomenclature-container', csvs: ['data/kolonny-kg-products-seriya-1-450-3-7-94.csv', 'data/kolonny-kx-products-seriya-1-450-3-7-94.csv'], hidePrimaryDimension: true, extraDimensions: [{ field: 'height', label: 'Высота H, мм' }], compactTable: true, hideAvailability: true, rootRelativePaths: true, cartLengthField: 'height', cartLengthDivisor: 10 }
   ] },
@@ -408,7 +409,7 @@ function buildTable(products, enableCollapse, dimensionHeaders, options = {}) {
     const tableName = (id.startsWith('NTSS-') || id.startsWith('NTSB-') || id.startsWith('NTSA-')) ? name.replace(/,\s*длина\s+\d+\s*мм$/i, '') : name;
     const nameHtml = itemUrl !== '#' ? `<a href="${itemUrl}" style="color: var(--primary-color); text-decoration: underline;">${tableName}</a>` : tableName;
 
-    const priceCell = price > 0 ? `от ${fmtPrice(price)} руб.` : 'по запросу';
+    const priceCell = price > 0 ? `${options.exactPrice ? '' : 'от '}${fmtPrice(price)} руб.` : 'по запросу';
     const availabilityCell = id.startsWith('MS-') && String(p.available || '').trim()
       ? '✅'
       : esc(p.available || '—');
