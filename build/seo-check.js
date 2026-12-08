@@ -139,7 +139,12 @@ function assertSitemap() {
     const catalogHtml = fs.readFileSync(path.join(root, catalog.page), 'utf8');
     assert(catalogHtml.includes('data-angle-filter="45"') && catalogHtml.includes('data-angle-filter="60"'), catalog.name + ' catalog must provide both angle filters');
     assert(catalogHtml.includes('applyAngle(null)'), catalog.name + ' catalog must show all angles by default');
-    assert(!catalogHtml.includes('product-thumb-placeholder-image') && !catalogHtml.includes('<th>Фото</th>'), catalog.name + ' catalog must not show empty image placeholders');
+    assert(!catalogHtml.includes('product-thumb-placeholder-image') && catalogHtml.includes('<th>Изображение</th>'), catalog.name + ' catalog must show real image thumbnails without placeholders');
+    for (const row of [...rows45, ...rows60]) {
+      const imagePath = String(row.image || '').replace(/^\\/+/, '');
+      assert(imagePath && fs.existsSync(path.join(root, imagePath)), catalog.name + ' thumbnail file must exist for ' + row.id);
+      assert(catalogHtml.includes('src="/' + imagePath + '"'), catalog.name + ' table must render the local thumbnail for ' + row.id);
+    }
     const allRows = [...rows45, ...rows60];
     assert.strictEqual(allRows.length, 24, catalog.name + ' combined catalog must contain 24 executions');
     for (const row of allRows) {
