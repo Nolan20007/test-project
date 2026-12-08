@@ -610,7 +610,7 @@ function assertSeries1450AdditionalNoindexCatalogs() {
       assert(html.includes('Связи СВГ серии 1.450.3-7.94'), 'ties: catalog heading must use Cyrillic СВГ');
       assert.strictEqual(new Set(productPaths).size, catalog.count, 'ties: duplicate product links');
     } else {
-      const cardStarts = [...html.matchAll(/<article\\b[^>]*class=["'][^"']*series-product-card[^"']*["'][^>]*>/gi)];
+      const cardStarts = [...html.matchAll(/<article\b[^>]*class=["'][^"']*series-product-card[^"']*["'][^>]*>/gi)];
       assert.strictEqual(cardStarts.length, catalog.count, catalog.label + ': unexpected model card count');
       productPaths = cardStarts.map((match, index) => {
         const cardEnd = cardStarts[index + 1]?.index ?? html.length;
