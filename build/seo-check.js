@@ -439,7 +439,7 @@ function assertSeries1450OPTGCatalog() {
   assert(page.includes('images/ograzhdenie-opbg/vid-1.webp') && page.includes('images/ograzhdenie-optg/chertezh.webp'), 'ОПТГ: photo or original drawing is missing');
   assert(page.includes('Ширина B') && page.includes('Высота H'), 'ОПТГ: width/height labels are missing');
   assert(!page.includes('L1, мм') && !page.includes('n, шт'), 'ОПТГ: unrelated dimensions must not be shown');
-  assert(!/рублей за килограмм|масса изделия\s*[×x*]\s*200|стоимость рассчитывается по массе/i.test(page), 'СВГ: confidential pricing method must not be public');
+  assert(!/рублей за килограмм|масса изделия\s*[×x*]\s*200|стоимость рассчитывается по массе/i.test(page), 'ОПТГ: confidential pricing method must not be public');
   for (const row of rows) {
     const entry = productUrlRegistry.products[groupId] && productUrlRegistry.products[groupId][row.id];
     assert(entry && entry.path, 'ОПТГ URL registry entry missing for ' + row.id);
@@ -653,12 +653,14 @@ function assertSeries1450SvyaziCatalog() {
   const rows = readCsv(csvFile);
   const page = fs.readFileSync(path.join(root, pagePath), 'utf8');
   const sitemap = fs.readFileSync(path.join(root, 'sitemap.xml'), 'utf8');
+  const seriesHome = fs.readFileSync(path.join(root, 'seriya-1-450-3-7-94.html'), 'utf8');
   const group = JSON.parse(fs.readFileSync(path.join(root, 'data/product-groups/' + groupId + '.json'), 'utf8'));
   assert.strictEqual(rows.length, 5, 'СВГ: expected five executions');
   assert.deepStrictEqual(rows.map(row => row.id), ['SVG-7', 'SVG-9', 'SVG-745', 'SVG-945', 'SVG-760'], 'СВГ: execution order or IDs changed');
   assert(page.includes('name="robots" content="index, follow"'), 'СВГ catalog must be indexable');
   assert(page.includes('https://stremyanki-dlya-kolodcev.ru/' + pagePath), 'СВГ catalog canonical URL is missing');
   assert(sitemap.includes('/' + pagePath), 'СВГ catalog must be in sitemap');
+  assert(seriesHome.includes('href="/' + pagePath + '"'), 'СВГ catalog link is missing from the series homepage');
   assert.strictEqual((page.match(/<tr id="item-SVG-/g) || []).length, 5, 'СВГ catalog table must contain five rows');
   assert(page.includes('<th>Схема</th>') && page.includes('<th>Ширина B, мм</th>') && page.includes('<th>Высота H, мм</th>') && page.includes('<th>Профиль</th>'), 'СВГ catalog table headers are incomplete');
   assert(page.includes('/' + image), 'СВГ catalog must use the shared SVG scheme');
@@ -685,9 +687,10 @@ function assertSeries1450SvyaziCatalog() {
     assert(product && product['@type'] === 'Product', 'СВГ Product JSON-LD missing for ' + row.id);
     assert(product.offers && Number(product.offers.price) === Number(row.price), 'СВГ Product JSON-LD price differs from CSV for ' + row.id);
     assert(product.image && product.image.endsWith('/' + image), 'СВГ Product JSON-LD image must use the SVG scheme for ' + row.id);
+    assert(!/рублей за килограмм|масса изделия\s*[×x*]\s*200|стоимость рассчитывается по массе/i.test(html), 'СВГ: confidential pricing method must not be public for ' + row.id);
   }
   assert(!page.includes('Цена по запросу'), 'СВГ catalog must not contain quote-only price text');
-  assert(!/рублей за килограмм|масса изделия\s*[×x*]\s*200|стоимость рассчитывается по массе/i.test(page), 'СВГ catalog must not disclose internal pricing rules');
+  assert(!/рублей за килограмм|масса изделия\s*[×x*]\s*200|стоимость рассчитывается по массе/i.test(page), 'СВГ: confidential pricing method must not be public');
 }
 
 function assertSeries1450StandPages() {
@@ -754,7 +757,7 @@ function assertTeplovyeSetiProductPages() {
       assert(html.includes('Показать все размеры') && html.includes('other-sizes__extra'), relative + ': expandable related-size list is missing');
       for (const variant of ['50', '63']) {
         const variantId = 'lestnicy-teplovyh-setej-ts-' + variant;
-        const panel = html.match(new RegExp('<div class="other-sizes__variant-panel"[^>]*data-variant-id="' + variantId + '"[\s\\S]*?<\\/div>'));
+        const panel = html.match(new RegExp('<div class="other-sizes__variant-panel"[^>]*data-variant-id="' + variantId + '"[\\s\\S]*?<\\/div>'));
         assert(panel, relative + ': missing related-size panel for TS-' + variant);
         const expectedLinks = variant === series ? 107 : 108;
         const panelStart = html.indexOf('data-variant-id="' + variantId + '"');
