@@ -18,7 +18,7 @@
     "SVG-945",
     "SVG-760"
   ],
-  "productLengthField": "cart_length",
+  "productLengthField": "validation_dimension_cm",
   "productLengthDivisor": 1,
   "heightField": "height",
   "productNameTemplate": "Связь {model} по серии 1.450.3-7.94",
@@ -59,7 +59,7 @@
   "otherSizesLabel": "Другие исполнения связей СВГ серии 1.450.3-7.94",
   "otherSizesLinkTextTemplate": "{model}",
   "groupContentTemplate": "templates/group-content/svyazi-svg-seriya-1-450-3-7-94.html",
-  "cartLengthUnit": "cm",
+  "cartLengthUnit": "none",
   "buyButtonLabel": "Добавить в корзину",
   "similarProducts": [],
   "indexable": false,
