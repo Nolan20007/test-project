@@ -65,5 +65,12 @@
   "indexable": false,
   "exactPrice": true,
   "hideStock": true,
-  "schemaProductType": "Связь"
+  "schemaProductType": "Связь",
+  "gallery": [
+    {
+      "label": "Схема",
+      "webp": "images/series-1-450-3-7-94/svyazi.svg",
+      "alt": "Условная схема связей между колоннами"
+    }
+  ]
 }
