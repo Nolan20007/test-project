@@ -24,14 +24,14 @@
   "productNameTemplate": "Связь {model} по серии 1.450.3-7.94",
   "headerTitleTemplate": "Связь {model} — серия 1.450.3-7.94",
   "breadcrumbNameTemplate": "Связь {model}",
-  "skuLineTemplate": "Артикул: {id}",
-  "cartItemNameTemplate": "Связь {model} по серии 1.450.3-7.94",
+  "skuLineTemplate": "Артикул: {displayId}",
+  "cartItemNameTemplate": "Связь {displayId} по серии 1.450.3-7.94",
   "seoTitleTemplate": "Связь {model} по серии 1.450.3-7.94 — характеристики",
-  "seoDescriptionTemplate": "{name}. {rowDescription} Ширина B {widthMm} мм, масса {weightFormatted} кг. Цена по запросу.",
+  "seoDescriptionTemplate": "{name}. {rowDescription} Ширина B {widthMm} мм, масса {weightFormatted} кг. Цена {priceFormatted} ₽.",
   "schemaNameTemplate": "{name}",
   "schemaDescriptionTemplate": "{name}. {rowDescription} Ширина B {widthMm} мм, масса {weightFormatted} кг.",
   "schemaMpnTemplate": "{id}",
-  "schemaImage": "images/default-product.svg",
+  "schemaImage": "images/series-1-450-3-7-94/svyazi.svg",
   "schemaBrand": {
     "@type": "Brand",
     "name": "Связи серии 1.450.3-7.94"
@@ -62,5 +62,8 @@
   "cartLengthUnit": "mm",
   "buyButtonLabel": "Добавить в корзину",
   "similarProducts": [],
-  "indexable": false
+  "indexable": false,
+  "exactPrice": true,
+  "hideStock": true,
+  "allowMissingLength": true
 }
