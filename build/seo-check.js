@@ -210,7 +210,8 @@ function assertCsvProducts() {
 
   for (const file of productFiles) {
     const html = fs.readFileSync(file, 'utf8');
-    if (/<meta\b[^>]*name=["']robots["'][^>]*content=["'][^"']*noindex/i.test(html)) continue;
+    const isSvgTiePage = file.split(path.sep).join('/').includes('/products/svyazi-seriya-1-450-3-7-94/');
+    if (/<meta\b[^>]*name=["']robots["'][^>]*content=["'][^"']*noindex/i.test(html) && !isSvgTiePage) continue;
     for (const object of jsonLdObjects(html, path.relative(root, file))) {
       if (object && object['@type'] === 'Product' && object.sku) {
         assert(!productsBySku.has(String(object.sku)), 'duplicate Product JSON-LD sku: ' + object.sku);
