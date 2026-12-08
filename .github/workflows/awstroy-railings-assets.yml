@@ -1,6 +1,7 @@
 name: AWStroy five railing assets
 
 on:
+  workflow_dispatch:
   push:
     branches:
       - collect-awstroy-stair-railings-assets
