@@ -43,7 +43,7 @@
   "schemaNameTemplate": "Ограждение лестницы {model} серия 1.450.3-7.94",
   "schemaDescriptionTemplate": "Ограждение лестницы {model} из горячекатаного стального профиля. Длина {lengthCm} см ({lengthMm} мм), высота {heightMm} мм, угол наклона 45°, масса {weightFormatted} кг.",
   "schemaMpnTemplate": "{id}",
-  "schemaImage": "https://awstroy.ru/wa-data/public/shop/products/79/59/215979/images/217003/217003.970.jpg",
+  "schemaImage": "images/ograzhdeniya-lestnic/olg-45-illustration.jpg",
   "schemaBrand": {
     "@type": "Brand",
     "name": "Лестницы и стремянки для колодцев"
@@ -75,14 +75,19 @@
   "stockText": "Наличие уточняется",
   "gallery": [
     {
-      "label": "Иллюстрация конструкции",
-      "webp": "https://awstroy.ru/wa-data/public/shop/products/79/59/215979/images/217003/217003.970.jpg",
+      "label": "Техническая иллюстрация",
+      "webp": "images/ograzhdeniya-lestnic/olg-45-illustration.jpg",
       "alt": "Техническая иллюстрация ограждения лестницы ОЛГ 45° серии 1.450.3-7.94"
     },
     {
-      "label": "Чертёж",
-      "webp": "https://awstroy.ru/wa-data/public/shop/img/olg45.jpg",
-      "alt": "Чертёж ограждения лестницы ОЛГ 45° серии 1.450.3-7.94"
+      "label": "Чертёж исполнения",
+      "webp": "images/ograzhdeniya-lestnic/olg-45-drawing-a.jpg",
+      "alt": "Чертёж исполнения ограждения лестницы ОЛГ 45° серии 1.450.3-7.94"
+    },
+    {
+      "label": "Чертёж с размерами",
+      "webp": "images/ograzhdeniya-lestnic/olg-45-drawing-b.jpg",
+      "alt": "Чертёж с размерами ограждения лестницы ОЛГ 45° серии 1.450.3-7.94"
     }
   ]
 }
