@@ -27,16 +27,16 @@ jobs:
       - name: Copy original images into the series asset folder
         run: |
           mkdir -p images/ograzhdeniya-lestnic
-          cp /tmp/railings-unpacked/unpacked/asset-02.jpg images/ograzhdeniya-lestnic/olg-45-illustration.jpg
-          cp /tmp/railings-unpacked/unpacked/asset-03.jpg images/ograzhdeniya-lestnic/olg-45-drawing-a.jpg
-          cp /tmp/railings-unpacked/unpacked/asset-04.jpg images/ograzhdeniya-lestnic/olg-45-drawing-b.jpg
-          cp /tmp/railings-unpacked/unpacked/asset-05.jpg images/ograzhdeniya-lestnic/olg-60-drawing-a.jpg
-          cp /tmp/railings-unpacked/unpacked/asset-06.jpg images/ograzhdeniya-lestnic/olg-60-drawing-b.jpg
-          cp /tmp/railings-unpacked/unpacked/asset-07.jpg images/ograzhdeniya-lestnic/olh-45-drawing-a.jpg
-          cp /tmp/railings-unpacked/unpacked/asset-08.jpg images/ograzhdeniya-lestnic/olh-45-drawing-b.jpg
-          cp /tmp/railings-unpacked/unpacked/asset-09.jpg images/ograzhdeniya-lestnic/olh-60-drawing-a.jpg
-          cp /tmp/railings-unpacked/unpacked/asset-10.jpg images/ograzhdeniya-lestnic/olh-60-drawing-b.jpg
-          cp /tmp/railings-unpacked/unpacked/manifest.csv images/ograzhdeniya-lestnic/source-manifest.csv
+          cp /tmp/railings-unpacked/asset-02.jpg images/ograzhdeniya-lestnic/olg-45-illustration.jpg
+          cp /tmp/railings-unpacked/asset-03.jpg images/ograzhdeniya-lestnic/olg-45-drawing-a.jpg
+          cp /tmp/railings-unpacked/asset-04.jpg images/ograzhdeniya-lestnic/olg-45-drawing-b.jpg
+          cp /tmp/railings-unpacked/asset-05.jpg images/ograzhdeniya-lestnic/olg-60-drawing-a.jpg
+          cp /tmp/railings-unpacked/asset-06.jpg images/ograzhdeniya-lestnic/olg-60-drawing-b.jpg
+          cp /tmp/railings-unpacked/asset-07.jpg images/ograzhdeniya-lestnic/olh-45-drawing-a.jpg
+          cp /tmp/railings-unpacked/asset-08.jpg images/ograzhdeniya-lestnic/olh-45-drawing-b.jpg
+          cp /tmp/railings-unpacked/asset-09.jpg images/ograzhdeniya-lestnic/olh-60-drawing-a.jpg
+          cp /tmp/railings-unpacked/asset-10.jpg images/ograzhdeniya-lestnic/olh-60-drawing-b.jpg
+          cp /tmp/railings-unpacked/manifest.csv images/ograzhdeniya-lestnic/source-manifest.csv
       - name: Commit imported source assets
         run: |
           git config user.name "github-actions[bot]"
