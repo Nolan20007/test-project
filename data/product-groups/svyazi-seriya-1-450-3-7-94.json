@@ -9,9 +9,15 @@
   "headerSubtitle": "Горизонтальные и диагональные связи колонн по серии 1.450.3-7.94",
   "project": "Серия 1.450.3-7.94, выпуск 2, КМ5.1",
   "projectFromName": false,
-  "albumReference": "Серия 1.450.3-7.94, выпуск 2, КМ5.1",
+  "albumReference": "Типовой проект",
   "csv": "data/svyazi-products-seriya-1-450-3-7-94.csv",
-  "productIds": ["SVG-7", "SVG-9", "SVG-745", "SVG-945", "SVG-760"],
+  "productIds": [
+    "SVG-7",
+    "SVG-9",
+    "SVG-745",
+    "SVG-945",
+    "SVG-760"
+  ],
   "productLengthField": "length",
   "productLengthDivisor": 10,
   "heightField": "height",
@@ -51,11 +57,16 @@
   "construction": {
     "type": "Горизонтальные и диагональные стальные связи колонн",
     "availableWidthsMm": [],
-    "lengthRangeMm": [1020, 1380]
+    "lengthRangeMm": [
+      1020,
+      1380
+    ]
   },
   "groupContentTemplate": "templates/group-content/svyazi-seriya-1-450-3-7-94.html",
   "expectedProductCount": 5,
   "productIdPrefix": "SVG-",
   "otherSizesLabel": "Связи СВГ серии 1.450.3-7.94",
-  "otherSizesLinkTextTemplate": "{model} — ширина B {lengthMm} мм, масса {weightFormatted} кг"
+  "otherSizesLinkTextTemplate": "{model} — ширина B {lengthMm} мм, масса {weightFormatted} кг",
+  "albumNote": "Серия 1.450.3-7.94, выпуск 2, КМ5.1",
+  "schemaProductType": "Связь"
 }
