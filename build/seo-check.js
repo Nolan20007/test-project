@@ -51,7 +51,8 @@ const PRODUCT_CSV_FILES = [
   'data/pgv-products-seriya-1-450-3-7-94.csv',
   'data/pgr-products-seriya-1-450-3-7-94.csv',
   'data/kolonny-kg-products-seriya-1-450-3-7-94.csv',
-  'data/kolonny-kx-products-seriya-1-450-3-7-94.csv'
+  'data/kolonny-kx-products-seriya-1-450-3-7-94.csv',
+  'data/svyazi-products-seriya-1-450-3-7-94.csv'
 ];
 
 function parseCsvLine(line) {
@@ -222,11 +223,12 @@ function assertCsvProducts() {
       const html = entry.html;
       const isSeries1450Ladder = /^data\/l(?:gf|gr|xf|xv|xr)-products-seriya-1-450-3-7-94\.csv$/.test(csvFile);
       const isKolonny = /^data\/kolonny-(?:kg|kx)-products-seriya-1-450-3-7-94\.csv$/.test(csvFile);
-      const lengthCm = (isSeries1450Ladder || isKolonny) ? Number(row.height) / 10 : Number(row.length);
+      const isSvyazi = csvFile === 'data/svyazi-products-seriya-1-450-3-7-94.csv';
+      const lengthCm = isSvyazi ? Number(row.length) / 10 : (isSeries1450Ladder || isKolonny) ? Number(row.height) / 10 : Number(row.length);
       const widthMm = Number(row.width) * 10;
       const weight = Number(row.weight).toFixed(2).replace('.', ',');
       assert(Number.isFinite(lengthCm) && lengthCm > 0, csvFile + '/' + row.id + ': invalid CSV length/height');
-      if (!isKolonny) assert(Number.isFinite(widthMm) && widthMm > 0, csvFile + '/' + row.id + ': invalid CSV width');
+      if (!isKolonny && !isSvyazi) assert(Number.isFinite(widthMm) && widthMm > 0, csvFile + '/' + row.id + ': invalid CSV width');
       assert(Number.isFinite(Number(row.weight)) && Number(row.weight) > 0, csvFile + '/' + row.id + ': invalid CSV weight');
       const isConnector = csvFile === 'data/soedinitelnye-elementy-products.csv';
       const isSkoby = csvFile === 'data/skoby-dlya-kolodcev-products.csv';
@@ -238,7 +240,9 @@ function assertCsvProducts() {
       const firstLabel = String(row.dimension1_label || (isConnector ? 'Ширина' : isLgv ? 'Высота изделия' : 'Длина'));
       const secondLabel = String(row.dimension2_label || (isConnector ? 'Высота' : 'Ширина'));
       const isL1L2 = csvFile === 'data/l-1-l-2-sk-2201-88-35-products.csv';
-      const firstDimensionMatches = isKolonny
+      const firstDimensionMatches = isSvyazi
+        ? object.description.includes('Ширина B ' + Math.round(lengthCm * 10) + ' мм')
+        : isKolonny
         ? object.description.includes('Высота H ' + Number(row.height) + ' мм')
         : isLgv
         ? object.description.includes('высота ' + Number(row.height) + ' мм') &&
@@ -267,7 +271,7 @@ function assertCsvProducts() {
         assert(object.description.includes(Number(row.height_mm) + ' мм'), csvFile + '/' + row.id + ': JSON-LD height differs from CSV');
         assert(html.includes('<td>Высота ограждения</td><td>' + row.height_mm + ' мм</td>'), csvFile + '/' + row.id + ': visible railing height differs from CSV');
         assert(/class=["\']mp-gallery["\']/.test(html) && /id=["\']lightbox["\']/.test(html) && /id=["\']mainImage["\']/.test(html) && Boolean(object.image), csvFile + '/' + row.id + ': supplied technical drawings must appear in the product gallery and Product JSON-LD image');
-      } else if (!isKolonny) {
+      } else if (!isKolonny && !isSvyazi) {
         assert(object.description.includes(secondLabel.toLowerCase() + ' ' + widthMm + ' мм'), csvFile + '/' + row.id + ': second dimension label/value differs from CSV');
       }
       if (isSkoby || isConnector) {
@@ -642,6 +646,51 @@ function assertSeries1450ColumnsCatalog() {
   assert.strictEqual(new Set(links).size, 24, 'columns: product links must be unique');
 }
 
+function assertSeries1450SvyaziCatalog() {
+  const csvFile = 'data/svyazi-products-seriya-1-450-3-7-94.csv';
+  const pagePath = 'series/1-450-3-7-94/svyazi.html';
+  const groupId = 'svyazi-seriya-1-450-3-7-94';
+  const image = 'images/series-1-450-3-7-94/svyazi-scheme.svg';
+  const rows = readCsv(csvFile);
+  const page = fs.readFileSync(path.join(root, pagePath), 'utf8');
+  const sitemap = fs.readFileSync(path.join(root, 'sitemap.xml'), 'utf8');
+  const group = JSON.parse(fs.readFileSync(path.join(root, 'data/product-groups/' + groupId + '.json'), 'utf8'));
+  assert.strictEqual(rows.length, 5, 'СВГ: expected five executions');
+  assert.deepStrictEqual(rows.map(row => row.id), ['SVG-7', 'SVG-9', 'SVG-745', 'SVG-945', 'SVG-760'], 'СВГ: execution order or IDs changed');
+  assert(page.includes('name="robots" content="index, follow"'), 'СВГ catalog must be indexable');
+  assert(page.includes('https://stremyanki-dlya-kolodcev.ru/' + pagePath), 'СВГ catalog canonical URL is missing');
+  assert(sitemap.includes('/' + pagePath), 'СВГ catalog must be in sitemap');
+  assert.strictEqual((page.match(/<tr id="item-SVG-/g) || []).length, 5, 'СВГ catalog table must contain five rows');
+  assert(page.includes('<th>Схема</th>') && page.includes('<th>Ширина B, мм</th>') && page.includes('<th>Высота H, мм</th>') && page.includes('<th>Профиль</th>'), 'СВГ catalog table headers are incomplete');
+  assert(page.includes('/' + image), 'СВГ catalog must use the shared SVG scheme');
+  assert(fs.existsSync(path.join(root, image)), 'СВГ SVG scheme is missing');
+  assert(fs.readFileSync(path.join(root, image), 'utf8').includes('catalog-icons.svg#columns'), 'СВГ SVG scheme must reuse the existing series SVG sprite');
+  assert.strictEqual(group.productIds.length, 5, 'СВГ product group must contain five IDs');
+  assert.deepStrictEqual(group.gallery.map(item => item.label), ['Схема'], 'СВГ product gallery must remain limited to the existing SVG scheme');
+  for (const row of rows) {
+    assert(Number(row.price) > 0 && Number(row.weight) > 0, 'СВГ: final price and mass are required for ' + row.id);
+    assert.strictEqual(row.image, image, 'СВГ table thumbnail differs from the shared SVG for ' + row.id);
+    assert(page.includes('id="item-' + row.id + '"'), 'СВГ catalog row missing for ' + row.id);
+    const productPath = getProductPathById(row.id);
+    assert(productPath, 'СВГ URL registry missing ' + row.id);
+    assert(page.includes('href="' + productPath + '"'), 'СВГ catalog link missing for ' + row.id);
+    const absolute = path.join(root, productPath.slice(1));
+    assert(fs.existsSync(absolute), 'СВГ generated product page missing for ' + row.id);
+    assert(sitemap.includes(productPath), 'СВГ product page missing from sitemap for ' + row.id);
+    const html = fs.readFileSync(absolute, 'utf8');
+    assert(!/name=["']robots["'][^>]*content=["'][^"']*noindex/i.test(html), 'СВГ product page must be indexable for ' + row.id);
+    assert(!html.includes('Цена по запросу'), 'СВГ product page must show its final price for ' + row.id);
+    assert(html.includes(row.profile) && html.includes(row.description), 'СВГ product details differ from CSV for ' + row.id);
+    assert(html.includes('../../' + image), 'СВГ product gallery must use the SVG scheme for ' + row.id);
+    const product = jsonLdObjects(html, productPath)[0];
+    assert(product && product['@type'] === 'Product', 'СВГ Product JSON-LD missing for ' + row.id);
+    assert(product.offers && Number(product.offers.price) === Number(row.price), 'СВГ Product JSON-LD price differs from CSV for ' + row.id);
+    assert(product.image && product.image.endsWith('/' + image), 'СВГ Product JSON-LD image must use the SVG scheme for ' + row.id);
+  }
+  assert(!page.includes('Цена по запросу'), 'СВГ catalog must not contain quote-only price text');
+  assert(!/рублей за килограмм|масса изделия\\s*[×x*]\\s*200|стоимость рассчитывается по массе/i.test(page), 'СВГ catalog must not disclose internal pricing rules');
+}
+
 function assertSeries1450StandPages() {
   const page = fs.readFileSync(path.join(root, 'series/1-450-3-7-94/stoiki.html'), 'utf8');
   const sitemap = fs.readFileSync(path.join(root, 'sitemap.xml'), 'utf8');
@@ -934,6 +983,7 @@ assertSeries1450OPTHCatalog();
 assertSeries1450PlatformCatalog();
 assertSeries1450AdditionalNoindexCatalogs();
 assertSeries1450ColumnsCatalog();
+assertSeries1450SvyaziCatalog();
 
 
 
