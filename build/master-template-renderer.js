@@ -540,7 +540,7 @@ function renderMasterProduct(template, group, row, rows, relatedVariantGroups = 
       '</div><button type="button" class="mp-btn-buy" onclick="addItemToCart(' +
       escapeHtml(JSON.stringify(String(row.id))) + ',' + escapeHtml(JSON.stringify(cartItemName)) +
       ',Math.max(1,Math.min(99,Number(document.getElementById(\'' + escapeHtml(String(row.id)) + '-qty\').value)||1)),' +
-      (price > 0 ? price : 0) + ',' + (group.cartLengthUnit === 'cm' ? lengthCm : Math.round(lengthCm * 10)) + ',' + weight + ')">' +
+      (price > 0 ? price : 0) + ',' + (group.cartLengthUnit === 'none' ? "''" : (group.cartLengthUnit === 'cm' ? lengthCm : Math.round(lengthCm * 10))) + ',' + weight + ')">' +
       escapeHtml(group.buyButtonLabel || 'В корзину') + '</button></div>',
     '{{GROUP_ALBUM_REFERENCE}}': escapeHtml(group.albumReference),
     '{{GROUP_ALBUM_NOTE}}': escapeHtml(group.albumNote),
