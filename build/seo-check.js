@@ -892,8 +892,8 @@ function assertSeries1450OPBHCatalog() {
   assert(page.includes('id="nomenclature-container"'), 'ОПБХ: LGV-style nomenclature container is missing');
   assert.strictEqual((page.match(/<tr id="item-OPBH-/g) || []).length, 24, 'ОПБХ: nomenclature table must list 24 models');
   assert(page.includes('id="mainImageWrapper"') && page.includes('class="characteristics-list"'), 'ОПБХ: LGV-style top information block is incomplete');
-  assert(page.includes('images/ograzhdenie-opbh/vid-1.jpg'), 'ОПБХ: shared cold-formed group photo is missing');
-  assert(page.includes('images/ograzhdenie-opbh/chertezh-10.jpg') && page.includes('images/ograzhdenie-opbh/chertezh-12.jpg'), 'ОПБХ: both original AWStroy drawings are required');
+  assert(page.includes('images/ograzhdenie-opbh/vid-1.webp'), 'ОПБХ: shared cold-formed group photo is missing');
+  assert(page.includes('images/ograzhdenie-opbh/chertezh-10.webp') && page.includes('images/ograzhdenie-opbh/chertezh-12.webp'), 'ОПБХ: both original AWStroy drawings are required');
   assert(!page.includes('angle-filter') && !page.includes('data-angle-filter'), 'ОПБХ: unrelated filters must not be present');
   assert(!/рублей за килограмм|масса изделия\s*[×x*]\s*200|стоимость рассчитывается по массе/i.test(page), 'ОПБХ: confidential pricing method must not be public');
 
