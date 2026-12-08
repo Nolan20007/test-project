@@ -11,7 +11,13 @@
   "projectFromName": false,
   "albumReference": "Серия 1.450.3-7.94, выпуск 2",
   "csv": "data/svyazi-svg-products-seriya-1-450-3-7-94.csv",
-  "productIds": ["SVG-7", "SVG-9", "SVG-745", "SVG-945", "SVG-760"],
+  "productIds": [
+    "SVG-7",
+    "SVG-9",
+    "SVG-745",
+    "SVG-945",
+    "SVG-760"
+  ],
   "productLengthField": "height",
   "productLengthDivisor": 10,
   "heightField": "height",
@@ -26,13 +32,27 @@
   "schemaDescriptionTemplate": "{name}. {rowDescription} Ширина B {widthMm} мм, масса {weightFormatted} кг.",
   "schemaMpnTemplate": "{id}",
   "schemaImage": "images/default-product.svg",
-  "schemaBrand": {"@type": "Brand", "name": "Связи серии 1.450.3-7.94"},
+  "schemaBrand": {
+    "@type": "Brand",
+    "name": "Связи серии 1.450.3-7.94"
+  },
   "schemaItemCondition": "https://schema.org/NewCondition",
-  "schemaSeller": {"@type": "Organization", "name": "ИП Гневашева Кристина Дмитриевна"},
+  "schemaSeller": {
+    "@type": "Organization",
+    "name": "ИП Гневашева Кристина Дмитриевна"
+  },
   "construction": {
     "type": "Стальная связь по серии 1.450.3-7.94",
-    "availableWidthsMm": [1020, 1180, 1220, 1380],
-    "lengthRangeMm": [1020, 3750]
+    "availableWidthsMm": [
+      1020,
+      1180,
+      1220,
+      1380
+    ],
+    "lengthRangeMm": [
+      1020,
+      3750
+    ]
   },
   "dimension1Label": "Высота H",
   "dimension2Label": "Ширина B",
@@ -41,5 +61,6 @@
   "groupContentTemplate": "templates/group-content/svyazi-svg-seriya-1-450-3-7-94.html",
   "cartLengthUnit": "mm",
   "buyButtonLabel": "Добавить в корзину",
-  "similarProducts": []
+  "similarProducts": [],
+  "indexable": false
 }
