@@ -149,7 +149,9 @@ function renderMasterProduct(template, group, row, rows, relatedVariantGroups = 
   const gallery = group.hideGallery ? [] : Array.isArray(group.gallery) && group.gallery.length
     ? group.gallery.map(item => ({
         label: String(item.label),
-        src: item.webp,
+        // Product pages live two directories below the site root. Resolve catalog asset paths
+        // from the product page directory so images do not incorrectly request /products/.../images/...
+        src: normalizeProductImagePath(item.webp),
         alt: formatProductTemplate(item.alt || item.label, values)
       }))
     : rowBasedGallery;
