@@ -975,9 +975,11 @@ function assertProductImageViewerSources() {
     for (const id of ['productModal', 'mainImageWrapper', 'galleryContainer', 'modalNav']) {
       assert(html.includes('id="' + id + '"'), catalog.name + ' catalog must render the LGV-style image viewer element ' + id);
     }
-    const actualGallery = [...html.matchAll(/<div class="gallery-item"><img src="images\/ograzhdeniya-lestnic\/([^"]+)"/g)]
+    const actualGallery = [...html.matchAll(/<div class="gallery-item"><img src="\/images\/ograzhdeniya-lestnic\/([^"]+)"/g)]
       .map(match => match[1]);
     assert.deepStrictEqual(actualGallery, catalog.images, catalog.name + ' catalog gallery must contain only the approved images in order');
+    assert(/<img id="mainImage" src="\/images\/ograzhdeniya-lestnic\//.test(html), catalog.name + ' main gallery image must use a site-root URL');
+    assert(!/changeImage\('images\//.test(html), catalog.name + ' image toggle must not use a page-relative image URL');
     for (const image of catalog.images) {
       const imagePath = 'images/ograzhdeniya-lestnic/' + image;
       assert(fs.existsSync(path.join(root, imagePath)), catalog.name + ' gallery image must exist: ' + imagePath);
