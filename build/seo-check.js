@@ -231,7 +231,7 @@ function assertCsvProducts() {
       const isSeries1450Ladder = /^data\/l(?:gf|gr|xf|xv|xr)-products-seriya-1-450-3-7-94\.csv$/.test(csvFile);
       const isKolonny = /^data\/kolonny-(?:kg|kx)-products-seriya-1-450-3-7-94\.csv$/.test(csvFile);
       const isSvgTie = csvFile === 'data/svyazi-svg-products-seriya-1-450-3-7-94.csv';
-      const lengthCm = (isSeries1450Ladder || isKolonny || isSvgTie) ? Number(row.height) / 10 : Number(row.length);
+      const lengthCm = isSvgTie ? Number(row.validation_dimension_cm) : (isSeries1450Ladder || isKolonny) ? Number(row.height) / 10 : Number(row.length);
       const widthMm = Number(row.width) * 10;
       const weight = Number(row.weight).toFixed(2).replace('.', ',');
       assert(Number.isFinite(lengthCm) && lengthCm > 0, csvFile + '/' + row.id + ': invalid CSV length/height');
@@ -280,7 +280,8 @@ function assertCsvProducts() {
         assert(html.includes('<td>Высота ограждения</td><td>' + row.height_mm + ' мм</td>'), csvFile + '/' + row.id + ': visible railing height differs from CSV');
         assert(/class=["\']mp-gallery["\']/.test(html) && /id=["\']lightbox["\']/.test(html) && /id=["\']mainImage["\']/.test(html) && Boolean(object.image), csvFile + '/' + row.id + ': supplied technical drawings must appear in the product gallery and Product JSON-LD image');
       } else if (isSvgTie) {
-        assert(html.includes('<td>Высота H</td><td>' + Number(row.height) + ' мм</td>'), csvFile + '/' + row.id + ': visible tie height differs from CSV');
+        const expectedTieHeight = String(row.height || '').trim() ? Number(row.height) + ' мм' : '—';
+        assert(html.includes('<td>Высота H</td><td>' + expectedTieHeight + '</td>'), csvFile + '/' + row.id + ': visible tie height differs from CSV');
         assert(html.includes('<td>Ширина B</td><td>' + widthMm + ' мм</td>'), csvFile + '/' + row.id + ': visible tie width differs from CSV');
       } else if (!isKolonny) {
         assert(object.description.includes(secondLabel.toLowerCase() + ' ' + widthMm + ' мм'), csvFile + '/' + row.id + ': second dimension label/value differs from CSV');
