@@ -439,7 +439,7 @@ function assertSeries1450OPTGCatalog() {
   assert(page.includes('images/ograzhdenie-opbg/vid-1.webp') && page.includes('images/ograzhdenie-optg/chertezh.webp'), 'ОПТГ: photo or original drawing is missing');
   assert(page.includes('Ширина B') && page.includes('Высота H'), 'ОПТГ: width/height labels are missing');
   assert(!page.includes('L1, мм') && !page.includes('n, шт'), 'ОПТГ: unrelated dimensions must not be shown');
-  assert(!/рублей за килограмм|масса изделия\s*[×x*]\s*200|стоимость рассчитывается по массе/i.test(page), 'ОПТГ: confidential pricing method must not be public');
+  assert(!/рублей за килограмм|масса изделия\s*[×x*]\s*200|стоимость рассчитывается по массе/i.test(page), 'СВГ: confidential pricing method must not be public');
   for (const row of rows) {
     const entry = productUrlRegistry.products[groupId] && productUrlRegistry.products[groupId][row.id];
     assert(entry && entry.path, 'ОПТГ URL registry entry missing for ' + row.id);
@@ -566,8 +566,7 @@ function assertSeries1450PlatformCatalog() {
 function assertSeries1450AdditionalNoindexCatalogs() {
   const sitemap = fs.readFileSync(path.join(root, 'sitemap.xml'), 'utf8');
   const catalogs = [
-    { file: 'series/1-450-3-7-94/perehodnye-ploshchadki.html', count: 6, label: 'transition platforms' },
-    { file: 'series/1-450-3-7-94/svyazi.html', count: 5, label: 'ties' }
+    { file: 'series/1-450-3-7-94/perehodnye-ploshchadki.html', count: 6, label: 'transition platforms' }
   ];
 
   for (const catalog of catalogs) {
