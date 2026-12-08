@@ -1292,7 +1292,13 @@ function buildProductPages() {
     const groupOutDir = path.resolve(__dirname, '..', 'products', group.productFolder);
     if (!fs.existsSync(groupOutDir)) fs.mkdirSync(groupOutDir, { recursive: true });
     groupRows.forEach(row => {
-      const html = renderMasterProduct(groupTemplate, group, row, groupRows, relatedVariantGroups, groupContent, similarProductGroups);
+      let html = renderMasterProduct(groupTemplate, group, row, groupRows, relatedVariantGroups, groupContent, similarProductGroups);
+      if (group.indexable === false) {
+        const indexableRobots = '<meta name="robots" content="index, follow">';
+        const noindexRobots = '<meta name="robots" content="noindex, follow">';
+        if (!html.includes(indexableRobots)) throw new Error('[product pages] ' + group.id + ' is marked non-indexable but the robots meta tag was not found');
+        html = html.replace(indexableRobots, noindexRobots);
+      }
       const relativePath = getProductPath(group.id, row.id).slice(1);
       const outPath = path.resolve(__dirname, '..', relativePath);
       fs.writeFileSync(outPath, html, 'utf8');
