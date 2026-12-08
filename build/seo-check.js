@@ -688,7 +688,7 @@ function assertSeries1450SvyaziCatalog() {
     assert(product.image && product.image.endsWith('/' + image), 'СВГ Product JSON-LD image must use the SVG scheme for ' + row.id);
   }
   assert(!page.includes('Цена по запросу'), 'СВГ catalog must not contain quote-only price text');
-  assert(!/рублей за килограмм|масса изделия\\s*[×x*]\\s*200|стоимость рассчитывается по массе/i.test(page), 'СВГ catalog must not disclose internal pricing rules');
+  assert(!/рублей за килограмм|масса изделия\s*[×x*]\s*200|стоимость рассчитывается по массе/i.test(page), 'СВГ catalog must not disclose internal pricing rules');
 }
 
 function assertSeries1450StandPages() {
@@ -755,7 +755,7 @@ function assertTeplovyeSetiProductPages() {
       assert(html.includes('Показать все размеры') && html.includes('other-sizes__extra'), relative + ': expandable related-size list is missing');
       for (const variant of ['50', '63']) {
         const variantId = 'lestnicy-teplovyh-setej-ts-' + variant;
-        const panel = html.match(new RegExp('<div class="other-sizes__variant-panel"[^>]*data-variant-id="' + variantId + '"[\\s\\S]*?<\\/div>'));
+        const panel = html.match(new RegExp('<div class="other-sizes__variant-panel"[^>]*data-variant-id="' + variantId + '"[\s\\S]*?<\\/div>'));
         assert(panel, relative + ': missing related-size panel for TS-' + variant);
         const expectedLinks = variant === series ? 107 : 108;
         const panelStart = html.indexOf('data-variant-id="' + variantId + '"');
