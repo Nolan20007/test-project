@@ -1,7 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const assert = require('assert');
-const { registry: productUrlRegistry, getAllProductPaths } = require('./product-url-registry');
+const { registry: productUrlRegistry, getProductPathById, getAllProductPaths } = require('./product-url-registry');
 
 const root = path.resolve(__dirname, '..');
 const SITE_URL = 'https://stremyanki-dlya-kolodcev.ru';
@@ -964,10 +964,10 @@ function assertProductImageViewerSources() {
 
   const catalogViewers = [
     { name: 'ОЛГ', page: 'series/1-450-3-7-94/ograzhdeniya-olg.html', images: [
-      'olg-45-illustration.jpg', 'olg-45-drawing-a.jpg', 'olg-45-drawing-b.jpg', 'olg-60-drawing-a.jpg', 'olg-60-drawing-b.jpg'
+      'olg-45-illustration.jpg', 'olg-45-drawing-a.jpg', 'olg-60-drawing-a.jpg'
     ]},
     { name: 'ОЛХ', page: 'series/1-450-3-7-94/ograzhdeniya-olh.html', images: [
-      'olh-45-drawing-a.jpg', 'olh-45-drawing-b.jpg', 'olh-60-drawing-a.jpg', 'olh-60-drawing-b.jpg'
+      'olh-45-drawing-a.jpg', 'olh-60-drawing-a.jpg'
     ]}
   ];
   for (const catalog of catalogViewers) {
@@ -975,10 +975,45 @@ function assertProductImageViewerSources() {
     for (const id of ['productModal', 'mainImageWrapper', 'galleryContainer', 'modalNav']) {
       assert(html.includes('id="' + id + '"'), catalog.name + ' catalog must render the LGV-style image viewer element ' + id);
     }
+    const actualGallery = [...html.matchAll(/<div class="gallery-item"><img src="\/images\/ograzhdeniya-lestnic\/([^"]+)"/g)]
+      .map(match => match[1]);
+    assert.deepStrictEqual(actualGallery, catalog.images, catalog.name + ' catalog gallery must contain only the approved images in order');
+    assert(/<img id="mainImage" src="\/images\/ograzhdeniya-lestnic\//.test(html), catalog.name + ' main gallery image must use a site-root URL');
+    assert(!/changeImage\('images\//.test(html), catalog.name + ' image toggle must not use a page-relative image URL');
     for (const image of catalog.images) {
       const imagePath = 'images/ograzhdeniya-lestnic/' + image;
       assert(fs.existsSync(path.join(root, imagePath)), catalog.name + ' gallery image must exist: ' + imagePath);
-      assert(html.includes(imagePath), catalog.name + ' gallery must include image: ' + imagePath);
+    }
+  }
+
+  // Every generated OLG/OLH product page must use the current group gallery and
+  // resolve its image URLs from the nested /products/<group>/ directory.
+  const imageGroups = [
+    'ograzhdenie-olg45-seriya-14503-794',
+    'ograzhdenie-olg60-seriya-14503-794',
+    'ograzhdenie-olh45-seriya-14503-794',
+    'ograzhdenie-olh60-seriya-14503-794'
+  ];
+  for (const groupId of imageGroups) {
+    const configPath = 'data/product-groups/' + groupId + '.json';
+    const group = JSON.parse(fs.readFileSync(path.join(root, configPath), 'utf8'));
+    const rows = readCsv(group.csv);
+    assert(Array.isArray(group.gallery) && group.gallery.length > 0, groupId + ' must define a product gallery');
+    for (const row of rows) {
+      const productUrl = getProductPathById(row.id);
+      assert(productUrl, groupId + ': product URL registry is missing ' + row.id);
+      const productPath = productUrl.replace(/^\//, '');
+      const productHtml = fs.readFileSync(path.join(root, productPath), 'utf8');
+      const galleryMatch = productHtml.match(/<script type="application\/json" id="product-gallery-data">([\s\S]*?)<\/script>/);
+      assert(galleryMatch, productPath + ': product gallery JSON is missing');
+      const gallery = JSON.parse(galleryMatch[1]);
+      assert.strictEqual(gallery.length, group.gallery.length, productPath + ': generated gallery item count differs from group configuration');
+      gallery.forEach((item, index) => {
+        assert.strictEqual(item.label, group.gallery[index].label, productPath + ': gallery label mismatch at index ' + index);
+        assert.strictEqual(item.src, '../../' + group.gallery[index].webp.replace(/^\/+/, ''), productPath + ': gallery image URL must be relative to the product page');
+        const resolvedImage = path.resolve(path.dirname(path.join(root, productPath)), item.src);
+        assert(fs.existsSync(resolvedImage), productPath + ': gallery image file is missing: ' + item.src);
+      });
     }
   }
 }
