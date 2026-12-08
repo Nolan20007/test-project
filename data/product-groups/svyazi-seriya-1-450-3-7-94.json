@@ -29,7 +29,7 @@
   "seoTitleTemplate": "Связь {model} по серии 1.450.3-7.94, ширина B {lengthMm} мм — купить",
   "seoDescriptionTemplate": "Связь {model} по серии 1.450.3-7.94. Ширина B {lengthMm} мм. {rowDescription} Масса {weightFormatted} кг.",
   "schemaNameTemplate": "Связь {model} по серии 1.450.3-7.94",
-  "schemaDescriptionTemplate": "Связь {model} по серии 1.450.3-7.94, выпуск 2. Ширина B {lengthMm} мм. {rowDescription} Масса {weightFormatted} кг.",
+  "schemaDescriptionTemplate": "Связь {model} по серии 1.450.3-7.94, выпуск 2. Ширина B {lengthMm} мм. {rowDescription} масса {weightFormatted} кг.",
   "schemaMpnTemplate": "{model}",
   "schemaImage": "images/series-1-450-3-7-94/svyazi-scheme.svg",
   "schemaBrand": {
