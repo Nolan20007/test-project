@@ -153,6 +153,8 @@ const PAGES = [
   { html: 'series/1-450-3-7-94/kolonny.html', tables: [
       { id: 'nomenclature-container', csvs: ['data/kolonny-kg-products-seriya-1-450-3-7-94.csv', 'data/kolonny-kx-products-seriya-1-450-3-7-94.csv'], hidePrimaryDimension: true, extraDimensions: [{ field: 'height', label: 'Высота H, мм' }], compactTable: true, hideAvailability: true, rootRelativePaths: true, cartLengthField: 'height', cartLengthDivisor: 10 }
   ] },
+  // Связи СВГ: единая номенклатура из пяти исполнений, SVG-схема вместо фото/чертежей на первом этапе.
+  { html: 'series/1-450-3-7-94/svyazi.html', tables: [{ id: 'nomenclature-container', csv: 'data/svyazi-products-seriya-1-450-3-7-94.csv', dimensionHeaders: ['Ширина B, мм'], extraDimensions: [{ field: 'height', label: 'Высота H, мм' }, { field: 'type', label: 'Тип' }, { field: 'profile', label: 'Профиль' }], thumbnailHeader: 'Схема', compactTable: true, hideAvailability: true, rootRelativePaths: true, cartLengthField: 'length', cartLengthDivisor: 10 }] },
   { html: 'series/1-450-3-7-94/ploshchadki-pgv.html', tables: [{ id: 'nomenclature-container', csv: 'data/pgv-products-seriya-1-450-3-7-94.csv', dimensionHeaders: ['Длина, см', 'Ширина, см'], compactTable: true, hideAvailability: true, rootRelativePaths: true }] },
   { html: 'series/1-450-3-7-94/ploshchadki-pgr.html', tables: [{ id: 'nomenclature-container', csv: 'data/pgr-products-seriya-1-450-3-7-94.csv', dimensionHeaders: ['Длина, см', 'Ширина, см'], compactTable: true, hideAvailability: true, rootRelativePaths: true }] },
   { html: 'series/1-450-3-7-94/ploshchadki-pgf.html', tables: [{ id: 'nomenclature-container', csv: 'data/pgf-products-seriya-1-450-3-7-94.csv', dimensionHeaders: ['Длина, см', 'Ширина, см'], compactTable: true, hideAvailability: true, rootRelativePaths: true }] },
@@ -710,6 +712,7 @@ const ALL_HTML_FILES = [
   'series/1-450-3-7-94/ploshchadki-phr.html',
   'series/1-450-3-7-94/ploshchadki-pgf.html',
   'series/1-450-3-7-94/kolonny.html',
+  'series/1-450-3-7-94/svyazi.html',
   'series/1-450-3-7-94/ploshchadki-pgv.html',
   'series/1-450-3-7-94/ploshchadki-pgr.html',
   'series/1-450-3-7-94/stremyanki-skh.html',
