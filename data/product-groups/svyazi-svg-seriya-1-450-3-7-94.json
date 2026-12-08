@@ -65,5 +65,6 @@
   "indexable": false,
   "exactPrice": true,
   "hideStock": true,
-  "allowMissingLength": true
+  "allowMissingLength": true,
+  "schemaProductType": "Связь"
 }
