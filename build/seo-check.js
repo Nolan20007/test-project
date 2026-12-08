@@ -170,7 +170,7 @@ function assertSitemap() {
     const productFile = path.resolve(root, productPath.slice(1));
     assert(fs.existsSync(productFile), 'registered product page is missing: ' + productPath);
     const productHtml = fs.readFileSync(productFile, 'utf8');
-    return !/<meta\\b[^>]*name=["']robots["'][^>]*content=["'][^"']*noindex/i.test(productHtml);
+    return !/<meta\b[^>]*name=["']robots["'][^>]*content=["'][^"']*noindex/i.test(productHtml);
   }).sort();
   assert.strictEqual(registryProductPaths.length, new Set(registryProductPaths).size, 'product URL registry contains duplicate paths');
   assert.deepStrictEqual(registryProductPaths, sitemapProductPaths, 'product URL registry must exactly match product URLs in sitemap.xml');
@@ -226,7 +226,7 @@ function assertCsvProducts() {
         const productPath = getProductPathById(row.id);
         assert(productPath, csvFile + ': missing registered URL for ' + row.id);
         const productHtml = fs.readFileSync(path.resolve(root, productPath.slice(1)), 'utf8');
-        assert(/<meta\\b[^>]*name=["']robots["'][^>]*content=["'][^"']*noindex/i.test(productHtml), row.id + ': unverified SVG-only product must remain noindex');
+        assert(/<meta\b[^>]*name=["']robots["'][^>]*content=["'][^"']*noindex/i.test(productHtml), row.id + ': unverified SVG-only product must remain noindex');
         assert(productHtml.includes(String(row.name)), row.id + ': product name is missing');
         assert(productHtml.includes('<td>Тип и габариты</td><td>' + row.description + '</td>'), row.id + ': dimensions/type differ from CSV');
         assert(productHtml.includes('<td>Профиль</td><td>' + row.material + '</td>'), row.id + ': profile differs from CSV');
