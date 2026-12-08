@@ -1,0 +1,70 @@
+{
+  "id": "svyazi-seriya-1-450-3-7-94",
+  "status": "active",
+  "template": "templates/master-template.html",
+  "productFolder": "svyazi-seriya-1-450-3-7-94",
+  "catalogPage": "series/1-450-3-7-94/svyazi.html",
+  "catalogTitle": "Связи колонн СВГ серии 1.450.3-7.94",
+  "groupTitle": "Связи СВГ серии 1.450.3-7.94",
+  "headerSubtitle": "Горизонтальные и диагональные связи колонн по КМ5.1, выпуск 2",
+  "project": "Серия 1.450.3-7.94, выпуск 2, КМ5.1",
+  "projectFromName": false,
+  "albumReference": "Серия 1.450.3-7.94, выпуск 2, КМ5.1",
+  "csv": "data/svyazi-products.csv",
+  "productIds": [
+    "SVG-7",
+    "SVG-9",
+    "SVG-745",
+    "SVG-945",
+    "SVG-760"
+  ],
+  "productLengthField": "length",
+  "productLengthDivisor": 10,
+  "heightField": "height",
+  "allowMissingWidth": true,
+  "hideGallery": false,
+  "robotsMeta": "noindex, follow",
+  "productNameTemplate": "Связь {model} по серии 1.450.3-7.94",
+  "headerTitleTemplate": "Связь {model} — серия 1.450.3-7.94, выпуск 2",
+  "breadcrumbNameTemplate": "Связь {model}",
+  "skuLineTemplate": "Артикул: {model} | Серия 1.450.3-7.94, выпуск 2",
+  "cartItemNameTemplate": "Связь {model} по серии 1.450.3-7.94",
+  "seoTitleTemplate": "Связь {model} по серии 1.450.3-7.94 — характеристики",
+  "seoDescriptionTemplate": "Связь {model} по серии 1.450.3-7.94, выпуск 2. {rowDescription}. Профиль {material}, масса {weightFormatted} кг. Цена по запросу.",
+  "schemaNameTemplate": "Связь {model} по серии 1.450.3-7.94",
+  "schemaDescriptionTemplate": "Связь {model} по серии 1.450.3-7.94, выпуск 2. {rowDescription}. Профиль {material}, масса {weightFormatted} кг.",
+  "schemaMpnTemplate": "{id}",
+  "schemaBrand": {
+    "@type": "Brand",
+    "name": "Связи серии 1.450.3-7.94"
+  },
+  "schemaItemCondition": "https://schema.org/NewCondition",
+  "schemaSeller": {
+    "@type": "Organization",
+    "name": "ИП Гневашева Кристина Дмитриевна"
+  },
+  "construction": {
+    "type": "Стальные связи колонн",
+    "availableWidthsMm": [],
+    "lengthRangeMm": [
+      1000,
+      1400
+    ]
+  },
+  "dimension1Label": "Ширина B",
+  "dimension2Label": "Высота H",
+  "otherSizesLabel": "Связи СВГ",
+  "otherSizesLinkTextTemplate": "{model}",
+  "groupContentTemplate": "templates/group-content/svyazi-seriya-1-450-3-7-94.html",
+  "cartLengthUnit": "cm",
+  "buyButtonLabel": "Уточнить стоимость",
+  "stockText": "Наличие и стоимость уточняются при заказе.",
+  "schemaImageFromMainImage": true,
+  "gallery": [
+    {
+      "label": "SVG-иллюстрация",
+      "webp": "images/series-1-450-3-7-94/svyaz.svg",
+      "alt": "Условная SVG-иллюстрация связей колонн; не является рабочим чертежом"
+    }
+  ]
+}
