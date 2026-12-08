@@ -1390,7 +1390,7 @@ function buildSitemap(productPages) {
   const excludedPages = new Set(['404.html', 'cart.html']);
   const indexableProductPages = productPages.filter(file => {
     const html = fs.readFileSync(path.resolve(__dirname, '..', file), 'utf8');
-    return !/<meta\\b[^>]*name=["']robots["'][^>]*content=["'][^"']*noindex/i.test(html);
+    return !/<meta\b[^>]*name=["']robots["'][^>]*content=["'][^"']*noindex/i.test(html);
   });
   const pages = [...new Set([
     ...ALL_HTML_FILES.filter(file => !excludedPages.has(file)),
