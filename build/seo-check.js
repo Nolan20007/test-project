@@ -988,6 +988,19 @@ function assertProductImageViewerSources() {
 
   // Every generated OLG/OLH product page must use the current group gallery and
   // resolve its image URLs from the nested /products/<group>/ directory.
+  const olg60Rows = readCsv('data/olg60-products.csv');
+  assert.strictEqual(olg60Rows.length, 12, 'ОЛГ 60° catalog must contain 12 products');
+  olg60Rows.forEach(row => {
+    assert.strictEqual(row.image, 'images/ograzhdeniya-lestnic/olg-45-illustration.jpg', row.id + ': OLG 60° table thumbnail must use the approved general view');
+  });
+  const olg60Group = JSON.parse(fs.readFileSync(path.join(root, 'data/product-groups/ograzhdenie-olg60-seriya-14503-794.json'), 'utf8'));
+  assert.strictEqual(olg60Group.schemaImage, 'images/ograzhdeniya-lestnic/olg-45-illustration.jpg', 'OLG 60° Product schema image must use the general view');
+  assert.deepStrictEqual(olg60Group.gallery.map(item => item.label), ['Вид 1', 'Чертёж ОЛГ 60°'], 'OLG 60° product gallery must show the general view before its drawing');
+  assert.deepStrictEqual(olg60Group.gallery.map(item => item.webp), [
+    'images/ograzhdeniya-lestnic/olg-45-illustration.jpg',
+    'images/ograzhdeniya-lestnic/olg-60-drawing-a.jpg'
+  ], 'OLG 60° product gallery must use the general view and the 60-degree drawing');
+
   const imageGroups = [
     'ograzhdenie-olg45-seriya-14503-794',
     'ograzhdenie-olg60-seriya-14503-794',
