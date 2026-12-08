@@ -171,7 +171,7 @@ function assertSitemap() {
     const productFile = path.resolve(root, productPath.slice(1));
     if (!fs.existsSync(productFile)) return true;
     const html = fs.readFileSync(productFile, 'utf8');
-    return !/<meta\\b[^>]*name=["']robots["'][^>]*content=["'][^"']*noindex/i.test(html);
+    return !/<meta\b[^>]*name=["']robots["'][^>]*content=["'][^"']*noindex/i.test(html);
   }).sort();
   assert.strictEqual(registryProductPaths.length, new Set(registryProductPaths).size, 'product URL registry contains duplicate paths');
   assert.deepStrictEqual(indexableRegistryProductPaths, sitemapProductPaths, 'indexable product URL registry entries must exactly match product URLs in sitemap.xml');
