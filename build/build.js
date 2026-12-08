@@ -1292,7 +1292,13 @@ function buildProductPages() {
     const groupOutDir = path.resolve(__dirname, '..', 'products', group.productFolder);
     if (!fs.existsSync(groupOutDir)) fs.mkdirSync(groupOutDir, { recursive: true });
     groupRows.forEach(row => {
-      const html = renderMasterProduct(groupTemplate, group, row, groupRows, relatedVariantGroups, groupContent, similarProductGroups);
+      let html = renderMasterProduct(groupTemplate, group, row, groupRows, relatedVariantGroups, groupContent, similarProductGroups);
+      if (group.indexable === false) {
+        const indexableRobots = '<meta name="robots" content="index, follow">';
+        const noindexRobots = '<meta name="robots" content="noindex, follow">';
+        if (!html.includes(indexableRobots)) throw new Error('[product pages] ' + group.id + ' is marked non-indexable but the robots meta tag was not found');
+        html = html.replace(indexableRobots, noindexRobots);
+      }
       const relativePath = getProductPath(group.id, row.id).slice(1);
       const outPath = path.resolve(__dirname, '..', relativePath);
       fs.writeFileSync(outPath, html, 'utf8');
@@ -1384,9 +1390,13 @@ function updateLlmsProductLinks() {
 
 function buildSitemap(productPages) {
   const excludedPages = new Set(['404.html', 'cart.html']);
+  const indexableProductPages = productPages.filter(file => {
+    const html = fs.readFileSync(path.resolve(__dirname, '..', file), 'utf8');
+    return !/<meta\b[^>]*name=["']robots["'][^>]*content=["'][^"']*noindex/i.test(html);
+  });
   const pages = [...new Set([
     ...ALL_HTML_FILES.filter(file => !excludedPages.has(file)),
-    ...productPages
+    ...indexableProductPages
   ])];
 
   const missingPages = pages.filter(file =>
@@ -1445,7 +1455,6 @@ function build() {
   console.log('\nГенерация страниц товаров...');
   const newProductPages = buildProductPages();
   if (updateLlmsProductLinks()) changed++;
-  if (buildSitemap(newProductPages)) changed++;
 
   const allPagesToProcess = [...ALL_HTML_FILES, ...newProductPages];
 
@@ -1453,6 +1462,9 @@ function build() {
   allPagesToProcess.forEach(file => {
     if (processMarkers(file, navContent, footerContent, ctaContent)) changed++;
   });
+
+  // Build sitemap only after page markers have added robots directives.
+  if (buildSitemap(newProductPages)) changed++;
 
   console.log('\nОбработка таблиц и JSON-LD...');
   PAGES.forEach(page => {
