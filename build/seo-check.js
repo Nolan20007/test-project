@@ -601,7 +601,7 @@ function assertSeries1450AdditionalNoindexCatalogs() {
         const displayedPrice = rowMatch[0].match(/<td>([^<]+) руб\.<\/td>/);
         assert(displayedPrice && displayedPrice[1].replace(/[^\d]/g, '') === String(Number(row.price)), 'ties: displayed price differs from CSV for ' + row.id);
         assert(rowMatch[0].includes('/images/series-1-450-3-7-94/svyazi.svg'), 'ties: SVG thumbnail is missing for ' + row.id);
-        const link = rowMatch[0].match(/href=["'](\\/products\\/[^"']+)["']/);
+        const link = rowMatch[0].match(/href=["'](\/products\/[^"']+)["']/);
         assert(link, 'ties: product link is missing for ' + row.id);
         productPaths.push(link[1]);
       }
