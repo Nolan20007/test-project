@@ -471,7 +471,7 @@ function renderMasterProduct(template, group, row, rows, relatedVariantGroups = 
   };
   if (price > 0) jsonLd.offers = {
     '@type': 'Offer', url: productUrl, priceCurrency: 'RUB', price: String(price),
-    availability: 'https://schema.org/InStock',
+    ...(!group.hideStock ? { availability: 'https://schema.org/InStock' } : {}),
     ...(group.schemaItemCondition ? { itemCondition: group.schemaItemCondition } : {}),
     ...(group.schemaSeller ? { seller: group.schemaSeller } : {})
   };
