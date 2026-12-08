@@ -1,7 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const assert = require('assert');
-const { registry: productUrlRegistry, getAllProductPaths } = require('./product-url-registry');
+const { registry: productUrlRegistry, getProductPathById, getAllProductPaths } = require('./product-url-registry');
 
 const root = path.resolve(__dirname, '..');
 const SITE_URL = 'https://stremyanki-dlya-kolodcev.ru';
