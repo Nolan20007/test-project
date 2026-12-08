@@ -228,6 +228,7 @@ function assertCsvProducts() {
         const productHtml = fs.readFileSync(path.resolve(root, productPath.slice(1)), 'utf8');
         assert(/<meta\b[^>]*name=["']robots["'][^>]*content=["'][^"']*noindex/i.test(productHtml), row.id + ': unverified SVG-only product must remain noindex');
         assert(productHtml.includes(String(row.name)), row.id + ': product name is missing');
+        assert(/class=["']mp-gallery["']/.test(productHtml) && /id=["']lightbox["']/.test(productHtml) && productHtml.includes('../../images/series-1-450-3-7-94/svyaz.svg'), row.id + ': SVG illustration gallery/lightbox is missing');
         assert(productHtml.includes('<td>Тип и габариты</td><td>' + row.description + '</td>'), row.id + ': dimensions/type differ from CSV');
         assert(productHtml.includes('<td>Профиль</td><td>' + row.material + '</td>'), row.id + ': profile differs from CSV');
         assert(productHtml.includes('<td>Масса</td><td>' + Number(row.weight).toFixed(2).replace('.', ',') + ' кг</td>'), row.id + ': mass differs from CSV');
