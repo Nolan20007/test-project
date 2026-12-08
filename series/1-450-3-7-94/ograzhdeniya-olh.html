@@ -517,14 +517,11 @@
         }
         .nomenclature-table.nomenclature-table--compact th,
         .nomenclature-table.nomenclature-table--compact td { white-space: nowrap; }
-        .nomenclature-table.nomenclature-table--compact th:nth-child(1),
-        .nomenclature-table.nomenclature-table--compact td:nth-child(1) {
-            min-width: 260px;
-            white-space: normal;
-            text-align: center;
-        }
+        /* Миниатюра — узкая первая колонка, наименование — вторая, как в эталоне ЛГВ. */
         .nomenclature-table.nomenclature-table--compact th:first-child,
-        .nomenclature-table.nomenclature-table--compact td:first-child { min-width: 260px; white-space: normal; text-align: center; }
+        .nomenclature-table.nomenclature-table--compact td:first-child { min-width: 68px; width: 68px; white-space: nowrap; text-align: center; }
+        .nomenclature-table.nomenclature-table--compact th:nth-child(2),
+        .nomenclature-table.nomenclature-table--compact td:nth-child(2) { min-width: 260px; white-space: normal; text-align: left; }
         .nomenclature-table.nomenclature-table--compact th:nth-child(8),
         .nomenclature-table.nomenclature-table--compact td:nth-child(8) { min-width: 126px; }
         .nomenclature-table.nomenclature-table--compact th:last-child,
