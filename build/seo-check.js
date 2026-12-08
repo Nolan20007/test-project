@@ -51,7 +51,8 @@ const PRODUCT_CSV_FILES = [
   'data/pgv-products-seriya-1-450-3-7-94.csv',
   'data/pgr-products-seriya-1-450-3-7-94.csv',
   'data/kolonny-kg-products-seriya-1-450-3-7-94.csv',
-  'data/kolonny-kx-products-seriya-1-450-3-7-94.csv'
+  'data/kolonny-kx-products-seriya-1-450-3-7-94.csv',
+  'data/svyazi-products.csv'
 ];
 
 function parseCsvLine(line) {
@@ -165,7 +166,12 @@ function assertSitemap() {
 
   const sitemapProductPaths = urls.filter(url => new URL(url).pathname.startsWith('/products/'))
     .map(url => decodeURIComponent(new URL(url).pathname)).sort();
-  const registryProductPaths = getAllProductPaths().sort();
+  const registryProductPaths = getAllProductPaths().filter(productPath => {
+    const productFile = path.resolve(root, productPath.slice(1));
+    assert(fs.existsSync(productFile), 'registered product page is missing: ' + productPath);
+    const productHtml = fs.readFileSync(productFile, 'utf8');
+    return !/<meta\\b[^>]*name=["']robots["'][^>]*content=["'][^"']*noindex/i.test(productHtml);
+  }).sort();
   assert.strictEqual(registryProductPaths.length, new Set(registryProductPaths).size, 'product URL registry contains duplicate paths');
   assert.deepStrictEqual(registryProductPaths, sitemapProductPaths, 'product URL registry must exactly match product URLs in sitemap.xml');
   for (const [legacyPath, targetPath] of Object.entries(productUrlRegistry.legacyAliases || {})) {
@@ -216,6 +222,17 @@ function assertCsvProducts() {
   for (const csvFile of PRODUCT_CSV_FILES) {
     for (const row of readCsv(csvFile)) {
       expectedProducts += 1;
+      if (csvFile === 'data/svyazi-products.csv') {
+        const productPath = getProductPathById(row.id);
+        assert(productPath, csvFile + ': missing registered URL for ' + row.id);
+        const productHtml = fs.readFileSync(path.resolve(root, productPath.slice(1)), 'utf8');
+        assert(/<meta\\b[^>]*name=["']robots["'][^>]*content=["'][^"']*noindex/i.test(productHtml), row.id + ': unverified SVG-only product must remain noindex');
+        assert(productHtml.includes(String(row.name)), row.id + ': product name is missing');
+        assert(productHtml.includes('<td>Тип и габариты</td><td>' + row.description + '</td>'), row.id + ': dimensions/type differ from CSV');
+        assert(productHtml.includes('<td>Профиль</td><td>' + row.material + '</td>'), row.id + ': profile differs from CSV');
+        assert(productHtml.includes('<td>Масса</td><td>' + Number(row.weight).toFixed(2).replace('.', ',') + ' кг</td>'), row.id + ': mass differs from CSV');
+        continue;
+      }
       const entry = productsBySku.get(String(row.id));
       assert(entry, csvFile + ': no generated Product page for CSV id ' + row.id);
       const object = entry.object;
@@ -573,6 +590,10 @@ function assertSeries1450AdditionalNoindexCatalogs() {
 
     const cardStarts = [...html.matchAll(/<article\b[^>]*class=["'][^"']*series-product-card[^"']*["'][^>]*>/gi)];
     assert.strictEqual(cardStarts.length, catalog.count, catalog.label + ': unexpected model card count');
+    if (catalog.label === 'ties') {
+      assert.strictEqual((html.match(/<tr id="item-SVG-/g) || []).length, 5, 'ties: expected five CSV-backed nomenclature rows');
+      assert(html.includes('/images/series-1-450-3-7-94/svyaz.svg'), 'ties: SVG illustration thumbnail is missing');
+    }
     const productPaths = cardStarts.map((match, index) => {
       const cardEnd = cardStarts[index + 1]?.index ?? html.length;
       const cardHtml = html.slice(match.index, cardEnd);
