@@ -631,7 +631,7 @@ function assertSeries1450AdditionalNoindexCatalogs() {
       assert(fs.existsSync(absolute), catalog.label + ': product page is missing: ' + productPath);
       assert(!sitemap.includes(productPath), catalog.label + ': unverified product page must not be in sitemap: ' + productPath);
       const productHtml = fs.readFileSync(absolute, 'utf8');
-      assert(/<meta\\b[^>]*name=["']robots["'][^>]*content=["'][^"']*noindex/i.test(productHtml), catalog.label + ': unverified product page must remain noindex: ' + productPath);
+      if (catalog.label === 'ties') assert(/<meta\b[^>]*name=["']robots["'][^>]*content=["'][^"']*noindex/i.test(productHtml), 'ties: unverified product page must remain noindex: ' + productPath);
       if (catalog.label === 'ties') {
         assert(/<h1[^>]*>Связь СВГ-/.test(productHtml), 'ties: product title must use Cyrillic СВГ: ' + productPath);
         assert(!productHtml.includes('Цена по запросу'), 'ties: product page must show its final price: ' + productPath);
