@@ -51,7 +51,8 @@ const PRODUCT_CSV_FILES = [
   'data/pgv-products-seriya-1-450-3-7-94.csv',
   'data/pgr-products-seriya-1-450-3-7-94.csv',
   'data/kolonny-kg-products-seriya-1-450-3-7-94.csv',
-  'data/kolonny-kx-products-seriya-1-450-3-7-94.csv'
+  'data/kolonny-kx-products-seriya-1-450-3-7-94.csv',
+  'data/svyazi-svg-products-seriya-1-450-3-7-94.csv'
 ];
 
 function parseCsvLine(line) {
@@ -222,7 +223,8 @@ function assertCsvProducts() {
       const html = entry.html;
       const isSeries1450Ladder = /^data\/l(?:gf|gr|xf|xv|xr)-products-seriya-1-450-3-7-94\.csv$/.test(csvFile);
       const isKolonny = /^data\/kolonny-(?:kg|kx)-products-seriya-1-450-3-7-94\.csv$/.test(csvFile);
-      const lengthCm = (isSeries1450Ladder || isKolonny) ? Number(row.height) / 10 : Number(row.length);
+      const isSvgTie = csvFile === 'data/svyazi-svg-products-seriya-1-450-3-7-94.csv';
+      const lengthCm = (isSeries1450Ladder || isKolonny || isSvgTie) ? Number(row.height) / 10 : Number(row.length);
       const widthMm = Number(row.width) * 10;
       const weight = Number(row.weight).toFixed(2).replace('.', ',');
       assert(Number.isFinite(lengthCm) && lengthCm > 0, csvFile + '/' + row.id + ': invalid CSV length/height');
@@ -238,7 +240,10 @@ function assertCsvProducts() {
       const firstLabel = String(row.dimension1_label || (isConnector ? 'Ширина' : isLgv ? 'Высота изделия' : 'Длина'));
       const secondLabel = String(row.dimension2_label || (isConnector ? 'Высота' : 'Ширина'));
       const isL1L2 = csvFile === 'data/l-1-l-2-sk-2201-88-35-products.csv';
-      const firstDimensionMatches = isKolonny
+      const firstDimensionMatches = isKolonny || isSvgTie
+        ? object.description.includes('Ширина B ' + widthMm + ' мм')
+        : false;
+      const firstDimensionMatchesLegacy = isKolonny
         ? object.description.includes('Высота H ' + Number(row.height) + ' мм')
         : isLgv
         ? object.description.includes('высота ' + Number(row.height) + ' мм') &&
@@ -256,7 +261,7 @@ function assertCsvProducts() {
           : (isConnector || isSkoby)
             ? object.description.includes(firstLabel + ' ' + lengthCm + ' см')
             : object.description.includes('Длина ' + lengthCm + ' см') || object.description.includes('Высота ' + lengthCm + ' см');
-      assert(firstDimensionMatches, csvFile + '/' + row.id + ': first dimension label/value differs from CSV');
+      assert(isSvgTie ? firstDimensionMatches : (firstDimensionMatchesLegacy || firstDimensionMatches), csvFile + '/' + row.id + ': first dimension label/value differs from CSV');
       if (isL1L2) {
         assert(object.description.includes('Габариты ' + Math.round(lengthCm * 10) + ' × ' + widthMm + ' мм'), csvFile + '/' + row.id + ': combined dimensions differ from CSV');
       } else if (isOPTG || isOPTH) {
@@ -267,6 +272,9 @@ function assertCsvProducts() {
         assert(object.description.includes(Number(row.height_mm) + ' мм'), csvFile + '/' + row.id + ': JSON-LD height differs from CSV');
         assert(html.includes('<td>Высота ограждения</td><td>' + row.height_mm + ' мм</td>'), csvFile + '/' + row.id + ': visible railing height differs from CSV');
         assert(/class=["\']mp-gallery["\']/.test(html) && /id=["\']lightbox["\']/.test(html) && /id=["\']mainImage["\']/.test(html) && Boolean(object.image), csvFile + '/' + row.id + ': supplied technical drawings must appear in the product gallery and Product JSON-LD image');
+      } else if (isSvgTie) {
+        assert(html.includes('<td>Высота H</td><td>' + Number(row.height) + ' мм</td>'), csvFile + '/' + row.id + ': visible tie height differs from CSV');
+        assert(html.includes('<td>Ширина B</td><td>' + widthMm + ' мм</td>'), csvFile + '/' + row.id + ': visible tie width differs from CSV');
       } else if (!isKolonny) {
         assert(object.description.includes(secondLabel.toLowerCase() + ' ' + widthMm + ' мм'), csvFile + '/' + row.id + ': second dimension label/value differs from CSV');
       }
