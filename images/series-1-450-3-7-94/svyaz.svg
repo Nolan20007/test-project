@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" role="img" aria-labelledby="title desc">
+  <title id="title">Условная SVG-иллюстрация связей колонн</title>
+  <desc id="desc">Схематическое изображение колонн и связей. Не является рабочим чертежом.</desc>
+  <use href="catalog-icons.svg#columns"/>
+</svg>
