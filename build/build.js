@@ -1449,7 +1449,6 @@ function build() {
   console.log('\nГенерация страниц товаров...');
   const newProductPages = buildProductPages();
   if (updateLlmsProductLinks()) changed++;
-  if (buildSitemap(newProductPages)) changed++;
 
   const allPagesToProcess = [...ALL_HTML_FILES, ...newProductPages];
 
@@ -1457,6 +1456,9 @@ function build() {
   allPagesToProcess.forEach(file => {
     if (processMarkers(file, navContent, footerContent, ctaContent)) changed++;
   });
+
+  // Build sitemap only after page markers have added robots directives.
+  if (buildSitemap(newProductPages)) changed++;
 
   console.log('\nОбработка таблиц и JSON-LD...');
   PAGES.forEach(page => {
