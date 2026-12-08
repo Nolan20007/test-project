@@ -871,11 +871,9 @@
             <div id="mainImageWrapper" class="main-image-wrapper" data-current-slide="0">
                 <img id="mainImage" src="images/ograzhdeniya-lestnic/olg-45-illustration.jpg" alt="Техническая иллюстрация ограждения лестницы ОЛГ 45°" class="main-image">
                 <div class="image-toggle" aria-label="Выбор изображения">
-                    <button type="button" class="image-toggle__btn active" onclick="event.stopPropagation(); changeImage('images/ograzhdeniya-lestnic/olg-45-illustration.jpg', '', 0)">Техническая иллюстрация 45°</button>
+                    <button type="button" class="image-toggle__btn active" onclick="event.stopPropagation(); changeImage('images/ograzhdeniya-lestnic/olg-45-illustration.jpg', '', 0)">Вид 1</button>
                     <button type="button" class="image-toggle__btn" onclick="event.stopPropagation(); changeImage('images/ograzhdeniya-lestnic/olg-45-drawing-a.jpg', '', 1)">Чертёж ОЛГ 45°</button>
-                    <button type="button" class="image-toggle__btn" onclick="event.stopPropagation(); changeImage('images/ograzhdeniya-lestnic/olg-45-drawing-b.jpg', '', 2)">Схема ОЛГ 45°</button>
-                    <button type="button" class="image-toggle__btn" onclick="event.stopPropagation(); changeImage('images/ograzhdeniya-lestnic/olg-60-drawing-a.jpg', '', 3)">Чертёж ОЛГ 60°</button>
-                    <button type="button" class="image-toggle__btn" onclick="event.stopPropagation(); changeImage('images/ograzhdeniya-lestnic/olg-60-drawing-b.jpg', '', 4)">Схема ОЛГ 60°</button>
+                    <button type="button" class="image-toggle__btn" onclick="event.stopPropagation(); changeImage('images/ograzhdeniya-lestnic/olg-60-drawing-a.jpg', '', 2)">Чертёж ОЛГ 60°</button>
                 </div>
             </div>
         </div>
@@ -1336,20 +1334,16 @@ function copyEmailToClipboard(btn) {
 <!-- FOOTER_END --><div id="productModal" class="lightbox-modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" onclick="closeModal()">
     <button type="button" class="close-btn" title="Закрыть" aria-label="Закрыть окно" onclick="closeModal()">&times;</button>
     <div class="modal-content" onclick="event.stopPropagation()">
-        <h3 id="modalTitle" style="text-align:center;color:white;background-color:var(--primary-color);padding:10px 0;margin:0;">Просмотр иллюстраций и чертежей</h3>
+        <h3 id="modalTitle" style="text-align:center;color:white;background-color:var(--primary-color);padding:10px 0;margin:0;">Просмотр изображений</h3>
         <div class="gallery-container" id="galleryContainer">
-            <div class="gallery-item"><img src="images/ograzhdeniya-lestnic/olg-45-illustration.jpg" alt="Техническая иллюстрация ограждения лестницы ОЛГ 45°" loading="lazy" decoding="async"></div>
+            <div class="gallery-item"><img src="images/ograzhdeniya-lestnic/olg-45-illustration.jpg" alt="Техническая иллюстрация ограждения лестницы ОЛГ 45°, вид 1" loading="lazy" decoding="async"></div>
             <div class="gallery-item"><img src="images/ograzhdeniya-lestnic/olg-45-drawing-a.jpg" alt="Чертёж ограждения лестницы ОЛГ 45°" loading="lazy" decoding="async"></div>
-            <div class="gallery-item"><img src="images/ograzhdeniya-lestnic/olg-45-drawing-b.jpg" alt="Схема и размеры ограждения лестницы ОЛГ 45°" loading="lazy" decoding="async"></div>
             <div class="gallery-item"><img src="images/ograzhdeniya-lestnic/olg-60-drawing-a.jpg" alt="Чертёж ограждения лестницы ОЛГ 60°" loading="lazy" decoding="async"></div>
-            <div class="gallery-item"><img src="images/ograzhdeniya-lestnic/olg-60-drawing-b.jpg" alt="Схема и размеры ограждения лестницы ОЛГ 60°" loading="lazy" decoding="async"></div>
         </div>
         <div class="modal-nav" id="modalNav">
-            <button type="button" data-slide="0" onclick="scrollToSlide(0)" class="active">Техническая иллюстрация 45°</button>
+            <button type="button" data-slide="0" onclick="scrollToSlide(0)" class="active">Вид 1</button>
             <button type="button" data-slide="1" onclick="scrollToSlide(1)">Чертёж ОЛГ 45°</button>
-            <button type="button" data-slide="2" onclick="scrollToSlide(2)">Схема ОЛГ 45°</button>
-            <button type="button" data-slide="3" onclick="scrollToSlide(3)">Чертёж ОЛГ 60°</button>
-            <button type="button" data-slide="4" onclick="scrollToSlide(4)">Схема ОЛГ 60°</button>
+            <button type="button" data-slide="2" onclick="scrollToSlide(2)">Чертёж ОЛГ 60°</button>
         </div>
     </div>
 </div>
