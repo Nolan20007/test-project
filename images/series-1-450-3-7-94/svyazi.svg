@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" role="img" aria-labelledby="title desc">
+<title id="title">Схема связей колонн</title>
+<desc id="desc">Условная схема горизонтальных и диагональных связей между колоннами.</desc>
+<rect x="28" y="24" width="584" height="372" rx="24" fill="#f4f7f9" stroke="#dbe4eb" stroke-width="2"/>
+<g fill="none" stroke="#294b63" stroke-width="11" stroke-linecap="round" stroke-linejoin="round">
+<path d="M210 345V80M430 345V80M170 80h300M170 345h300M210 80 430 345M430 80 210 345"/>
+</g>
+<path d="M92 342h456" fill="none" stroke="#d28a4b" stroke-width="8" stroke-linecap="round"/>
+</svg>

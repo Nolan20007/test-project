@@ -231,7 +231,7 @@ function assertCsvProducts() {
       const isSeries1450Ladder = /^data\/l(?:gf|gr|xf|xv|xr)-products-seriya-1-450-3-7-94\.csv$/.test(csvFile);
       const isKolonny = /^data\/kolonny-(?:kg|kx)-products-seriya-1-450-3-7-94\.csv$/.test(csvFile);
       const isSvgTie = csvFile === 'data/svyazi-svg-products-seriya-1-450-3-7-94.csv';
-      const lengthCm = (isSeries1450Ladder || isKolonny || isSvgTie) ? Number(row.height) / 10 : Number(row.length);
+      const lengthCm = isSvgTie ? Number(row.validation_dimension_cm) : (isSeries1450Ladder || isKolonny) ? Number(row.height) / 10 : Number(row.length);
       const widthMm = Number(row.width) * 10;
       const weight = Number(row.weight).toFixed(2).replace('.', ',');
       assert(Number.isFinite(lengthCm) && lengthCm > 0, csvFile + '/' + row.id + ': invalid CSV length/height');
@@ -280,7 +280,8 @@ function assertCsvProducts() {
         assert(html.includes('<td>Высота ограждения</td><td>' + row.height_mm + ' мм</td>'), csvFile + '/' + row.id + ': visible railing height differs from CSV');
         assert(/class=["\']mp-gallery["\']/.test(html) && /id=["\']lightbox["\']/.test(html) && /id=["\']mainImage["\']/.test(html) && Boolean(object.image), csvFile + '/' + row.id + ': supplied technical drawings must appear in the product gallery and Product JSON-LD image');
       } else if (isSvgTie) {
-        assert(html.includes('<td>Высота H</td><td>' + Number(row.height) + ' мм</td>'), csvFile + '/' + row.id + ': visible tie height differs from CSV');
+        const expectedTieHeight = String(row.height || '').trim() ? Number(row.height) + ' мм' : '—';
+        assert(html.includes('<td>Высота H</td><td>' + expectedTieHeight + '</td>'), csvFile + '/' + row.id + ': visible tie height differs from CSV');
         assert(html.includes('<td>Ширина B</td><td>' + widthMm + ' мм</td>'), csvFile + '/' + row.id + ': visible tie width differs from CSV');
       } else if (!isKolonny) {
         assert(object.description.includes(secondLabel.toLowerCase() + ' ' + widthMm + ' мм'), csvFile + '/' + row.id + ': second dimension label/value differs from CSV');
@@ -586,17 +587,41 @@ function assertSeries1450AdditionalNoindexCatalogs() {
     assert(html.includes('name="robots" content="noindex, follow"'), catalog.label + ': category must remain noindex until source drawings are verified');
     assert(!sitemap.includes('/' + catalog.file), catalog.label + ': noindex category must not be in sitemap');
 
-    const cardStarts = [...html.matchAll(/<article\b[^>]*class=["'][^"']*series-product-card[^"']*["'][^>]*>/gi)];
-    assert.strictEqual(cardStarts.length, catalog.count, catalog.label + ': unexpected model card count');
-    const productPaths = cardStarts.map((match, index) => {
-      const cardEnd = cardStarts[index + 1]?.index ?? html.length;
-      const cardHtml = html.slice(match.index, cardEnd);
-      const links = [...cardHtml.matchAll(/href=["']([^"']+)["']/gi)].map(item => item[1]);
-      const productPath = links.find(href => href.startsWith('/products/'));
-      assert(productPath, catalog.label + ': product card ' + (index + 1) + ' has no product link');
-      return productPath;
-    });
-    assert.strictEqual(new Set(productPaths).size, catalog.count, catalog.label + ': duplicate product links');
+    let productPaths = [];
+    if (catalog.label === 'ties') {
+      const rows = readCsv('data/svyazi-svg-products-seriya-1-450-3-7-94.csv');
+      assert.strictEqual(rows.length, catalog.count, 'ties: expected five CSV executions');
+      assert(html.includes('id="nomenclature-container"') && html.includes('nomenclature-table--compact'), 'ties: LGV-style nomenclature table is missing');
+      assert(!html.includes('series-product-card'), 'ties: legacy simplified product cards must be removed');
+      for (const row of rows) {
+        const rowMatch = html.match(new RegExp('<tr id="item-' + row.id + '">[\\s\\S]*?<\\/tr>'));
+        assert(rowMatch, 'ties: nomenclature row is missing for ' + row.id);
+        assert(Number(row.price) > 0, 'ties: final price must be present in CSV for ' + row.id);
+        assert(rowMatch[0].includes('data-price="' + Number(row.price) + '"'), 'ties: cart price differs from CSV for ' + row.id);
+        assert(rowMatch[0].includes('data-item-id="' + row.id + '"'), 'ties: cart ID differs from CSV for ' + row.id);
+        const displayedPrice = rowMatch[0].match(/<td>([^<]+) руб\.<\/td>/);
+        assert(displayedPrice && displayedPrice[1].replace(/[^\d]/g, '') === String(Number(row.price)), 'ties: displayed price differs from CSV for ' + row.id);
+        assert(rowMatch[0].includes('/images/series-1-450-3-7-94/svyazi.svg'), 'ties: SVG thumbnail is missing for ' + row.id);
+        const link = rowMatch[0].match(/href=["'](\/products\/[^"']+)["']/);
+        assert(link, 'ties: product link is missing for ' + row.id);
+        productPaths.push(link[1]);
+      }
+      assert(!html.includes('по запросу'), 'ties: public catalog must not show request-only pricing');
+      assert(html.includes('Связи СВГ серии 1.450.3-7.94'), 'ties: catalog heading must use Cyrillic СВГ');
+      assert.strictEqual(new Set(productPaths).size, catalog.count, 'ties: duplicate product links');
+    } else {
+      const cardStarts = [...html.matchAll(/<article\b[^>]*class=["'][^"']*series-product-card[^"']*["'][^>]*>/gi)];
+      assert.strictEqual(cardStarts.length, catalog.count, catalog.label + ': unexpected model card count');
+      productPaths = cardStarts.map((match, index) => {
+        const cardEnd = cardStarts[index + 1]?.index ?? html.length;
+        const cardHtml = html.slice(match.index, cardEnd);
+        const links = [...cardHtml.matchAll(/href=["']([^"']+)["']/gi)].map(item => item[1]);
+        const productPath = links.find(href => href.startsWith('/products/'));
+        assert(productPath, catalog.label + ': product card ' + (index + 1) + ' has no product link');
+        return productPath;
+      });
+      assert.strictEqual(new Set(productPaths).size, catalog.count, catalog.label + ': duplicate product links');
+    }
 
     for (const productPath of productPaths) {
       assert(productPath.startsWith('/products/'), catalog.label + ': unexpected product URL ' + productPath);
@@ -606,11 +631,15 @@ function assertSeries1450AdditionalNoindexCatalogs() {
       assert(fs.existsSync(absolute), catalog.label + ': product page is missing: ' + productPath);
       assert(!sitemap.includes(productPath), catalog.label + ': unverified product page must not be in sitemap: ' + productPath);
       const productHtml = fs.readFileSync(absolute, 'utf8');
-      assert(/<meta\b[^>]*name=["']robots["'][^>]*content=["'][^"']*noindex/i.test(productHtml), catalog.label + ': unverified product page must remain noindex: ' + productPath);
+      if (catalog.label === 'ties') assert(/<meta\b[^>]*name=["']robots["'][^>]*content=["'][^"']*noindex/i.test(productHtml), 'ties: unverified product page must remain noindex: ' + productPath);
+      if (catalog.label === 'ties') {
+        assert(/<h1[^>]*>Связь СВГ-/.test(productHtml), 'ties: product title must use Cyrillic СВГ: ' + productPath);
+        assert(!productHtml.includes('Цена по запросу'), 'ties: product page must show its final price: ' + productPath);
+        assert(productHtml.includes('/images/series-1-450-3-7-94/svyazi.svg'), 'ties: product SVG must be present: ' + productPath);
+      }
     }
   }
 }
-
 
 function assertSeries1450ColumnsCatalog() {
   const file = 'series/1-450-3-7-94/kolonny.html';

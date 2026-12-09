@@ -62,10 +62,15 @@ function renderMasterProduct(template, group, row, rows, relatedVariantGroups = 
   const widthMm = Math.round(widthCm * 10);
   const lengthSource = group.productLengthField ? row[group.productLengthField] : row.length;
   const lengthDivisor = Number(group.productLengthDivisor) > 0 ? Number(group.productLengthDivisor) : 1;
-  const lengthCm = Number(lengthSource) / lengthDivisor;
+  const lengthRaw = String(lengthSource == null ? '' : lengthSource).trim();
+  const lengthMissing = !lengthRaw || Number(lengthRaw) === 0;
+  const lengthCm = lengthMissing && group.allowMissingLength ? 0 : Number(lengthSource) / lengthDivisor;
   const stepLengthCm = Number(row[group.stepLengthField || 'length']);
   const angle = Number(row[group.angleField || 'angle']);
-  const heightMm = Number(row[group.heightField || 'height']);
+  const heightRaw = String(row[group.heightField || 'height'] == null ? '' : row[group.heightField || 'height']).trim();
+  const heightValue = Number(heightRaw);
+  const heightMm = heightRaw && Number.isFinite(heightValue) && heightValue > 0 ? heightValue : '—';
+  const heightMmFormatted = heightMm === '—' ? '—' : heightMm + ' мм';
   const weight = Number(String(row.weight).replace(',', '.'));
   const csvPrice = Number(String(row.price || '').replace(/[^\d.,-]/g, '').replace(',', '.'));
   const price = csvPrice > 0 ? csvPrice : (Number(group.pricePerKg) > 0 ? Math.round(weight * Number(group.pricePerKg)) : 0);
@@ -74,7 +79,10 @@ function renderMasterProduct(template, group, row, rows, relatedVariantGroups = 
   const invalidWidth = group.allowMissingWidth
     ? Boolean(widthRaw) && (!Number.isFinite(widthCm) || widthCm <= 0)
     : (!Number.isFinite(widthCm) || widthMm <= 0 || !group.construction.availableWidthsMm.includes(widthMm));
-  if (!Number.isFinite(lengthCm) || !Number.isFinite(weight) || invalidWidth || lengthCm <= 0 || weight <= 0 || (row.step_count && !hasStepCount) || lengthCm * 10 < group.construction.lengthRangeMm[0] || lengthCm * 10 > group.construction.lengthRangeMm[1]) {
+  const invalidLength = group.allowMissingLength
+    ? (!lengthMissing && (!Number.isFinite(lengthCm) || lengthCm <= 0 || lengthCm * 10 < group.construction.lengthRangeMm[0] || lengthCm * 10 > group.construction.lengthRangeMm[1]))
+    : (!Number.isFinite(lengthCm) || lengthCm <= 0 || lengthCm * 10 < group.construction.lengthRangeMm[0] || lengthCm * 10 > group.construction.lengthRangeMm[1]);
+  if (!Number.isFinite(lengthCm) || !Number.isFinite(weight) || invalidWidth || invalidLength || weight <= 0 || (row.step_count && !hasStepCount)) {
     throw new Error('Invalid dimensions or weight for ' + row.id);
   }
 
@@ -83,8 +91,8 @@ function renderMasterProduct(template, group, row, rows, relatedVariantGroups = 
   const project = productProject(row, group);
   const model = getProductModel(row, groupContent);
   const values = {
-    id: String(row.id), displayId: group.id === 'lestnicy-lgv-seriya-1-450-3-7-94' ? String(row.id).replace(/^LGV-/i, 'ЛГВ ') : group.id === 'lestnica-podvesnaya-l-16' ? String(row.id).replace(/^L-16-/i, 'Л-16-') : group.id === 'l-1-l-2-sk-2201-88-35' ? String(row.id).replace(/^L-/i, 'Л-') : /^kl-1-(?:25|28)$/.test(group.id) ? String(row.id).replace(/^KL-/i, 'КЛ-').replace(/-28$/i, '') : group.id === 'lestnicy-nts-62-91-111' ? String(row.id).replace(/^NTSS-/i, 'НТСС-').replace(/-S(\d+)$/i, '-С$1') : group.id === 'lestnicy-nts-62-91-111a' ? String(model) : group.id === 'lestnicy-nts-62-91-111b' ? String(row.id).replace(/^NTSB-L/i, 'Л-') : /^lestnicy-teplovyh-setej-ts-(?:50|63)$/.test(group.id) ? String(row.id).replace(/^TS-(?:50|63)-/i, 'ТС-') : group.id === 'soedinitelnye-elementy' ? String(row.id).replace(/^MS-/i, 'МС-').replace(/-902$/i, '') : group.id === 'skoby-dlya-kolodcev' ? String(row.id).replace(/^GS-/i, 'ГС-').replace(/^MN-/i, 'МН-').replace(/^SK-/i, 'СК-') : /^vl-2-l-19-(?:22|25|28)$/.test(group.id) ? String(row.id).replace(/^VL-/i, 'ВЛ-') : group.id === 'l-19' ? String(row.id).replace(/^L-/i, 'Л-') : group.id === 'pozharnye-stremyanki-seriya-14503-794' ? String(row.id).replace(/^SG-/i, 'СГ-') : group.id === 'stremyanki-skh-seriya-14503-794' ? String(row.id).replace(/^SX-/i, 'СХ-') : group.id === 'ograzhdenie-osg-seriya-14503-794' ? String(row.id).replace(/^OSG-/i, 'ОСГ-') : group.id === 'ograzhdenie-oskh-seriya-14503-794' ? String(row.id).replace(/^OSX-/i, 'ОСХ-') : /^stremyanki-tpr-90[12]-/.test(group.id) ? String(row.id).replace(/^C/i, 'С') : String(row.id), model, skuModel: group.id === 'lestnicy-nts-62-91-111' ? String(model) : model, lengthCm, lengthMm: Math.round(lengthCm * 10), stepLengthCm, angle, heightMm,
-    widthCm, widthMm, weight, weightFormatted: weight.toFixed(2).replace('.', ','),
+    id: String(row.id), displayId: group.id === 'lestnicy-lgv-seriya-1-450-3-7-94' ? String(row.id).replace(/^LGV-/i, 'ЛГВ ') : group.id === 'svyazi-seriya-1-450-3-7-94' ? String(row.id).replace(/^SVG-/i, 'СВГ-') : group.id === 'lestnica-podvesnaya-l-16' ? String(row.id).replace(/^L-16-/i, 'Л-16-') : group.id === 'l-1-l-2-sk-2201-88-35' ? String(row.id).replace(/^L-/i, 'Л-') : /^kl-1-(?:25|28)$/.test(group.id) ? String(row.id).replace(/^KL-/i, 'КЛ-').replace(/-28$/i, '') : group.id === 'lestnicy-nts-62-91-111' ? String(row.id).replace(/^NTSS-/i, 'НТСС-').replace(/-S(\d+)$/i, '-С$1') : group.id === 'lestnicy-nts-62-91-111a' ? String(model) : group.id === 'lestnicy-nts-62-91-111b' ? String(row.id).replace(/^NTSB-L/i, 'Л-') : /^lestnicy-teplovyh-setej-ts-(?:50|63)$/.test(group.id) ? String(row.id).replace(/^TS-(?:50|63)-/i, 'ТС-') : group.id === 'soedinitelnye-elementy' ? String(row.id).replace(/^MS-/i, 'МС-').replace(/-902$/i, '') : group.id === 'skoby-dlya-kolodcev' ? String(row.id).replace(/^GS-/i, 'ГС-').replace(/^MN-/i, 'МН-').replace(/^SK-/i, 'СК-') : /^vl-2-l-19-(?:22|25|28)$/.test(group.id) ? String(row.id).replace(/^VL-/i, 'ВЛ-') : group.id === 'l-19' ? String(row.id).replace(/^L-/i, 'Л-') : group.id === 'pozharnye-stremyanki-seriya-14503-794' ? String(row.id).replace(/^SG-/i, 'СГ-') : group.id === 'stremyanki-skh-seriya-14503-794' ? String(row.id).replace(/^SX-/i, 'СХ-') : group.id === 'ograzhdenie-osg-seriya-14503-794' ? String(row.id).replace(/^OSG-/i, 'ОСГ-') : group.id === 'ograzhdenie-oskh-seriya-14503-794' ? String(row.id).replace(/^OSX-/i, 'ОСХ-') : /^stremyanki-tpr-90[12]-/.test(group.id) ? String(row.id).replace(/^C/i, 'С') : String(row.id), model, skuModel: group.id === 'lestnicy-nts-62-91-111' ? String(model) : model, lengthCm, lengthMm: Math.round(lengthCm * 10), stepLengthCm, angle, heightMm,
+    widthCm, widthMm, heightMmFormatted, weight, weightFormatted: weight.toFixed(2).replace('.', ','),
     price, priceFormatted: price > 0 ? price.toLocaleString('ru-RU') : 'по запросу',
     stepCount: hasStepCount ? stepCount : '',
     stepCountFormatted: hasStepCount ? stepCount + ' шт.' : '',
@@ -111,8 +119,8 @@ function renderMasterProduct(template, group, row, rows, relatedVariantGroups = 
   const breadcrumbName = formatProductTemplate(group.breadcrumbNameTemplate || productName, values);
   const skuLine = formatProductTemplate(group.skuLineTemplate || ('Артикул: {displayId} | Длина: {lengthMm} мм'), values);
   // Groups may override stock wording when availability is not confirmed.
-  const stockText = group.stockText || '✓ В наличии на складе';
-  const priceDisplay = price > 0 ? 'от ' + values.priceFormatted + ' ₽' : 'Цена по запросу';
+  const stockText = group.hideStock ? '' : (group.stockText || '✓ В наличии на складе');
+  const priceDisplay = price > 0 ? (group.exactPrice ? values.priceFormatted + ' ₽' : 'от ' + values.priceFormatted + ' ₽') : 'Цена по запросу';
   const shortDescription = groupContent ? readGroupHtmlField(groupContent, 'shortDescription', values) : formatProductTemplate(group.shortDescriptionTemplate || (group.groupTitle + ' — длина ' + lengthCm + ' см, ширина ' + widthCm + ' см (' + widthMm + ' мм), масса ' + weight.toLocaleString('ru-RU') + ' кг.'), values);
   const cartItemName = formatProductTemplate(group.cartItemNameTemplate || productName, values);
   const normalizeProductImagePath = source => {
@@ -464,7 +472,7 @@ function renderMasterProduct(template, group, row, rows, relatedVariantGroups = 
   };
   if (price > 0) jsonLd.offers = {
     '@type': 'Offer', url: productUrl, priceCurrency: 'RUB', price: String(price),
-    availability: 'https://schema.org/InStock',
+    ...(!group.hideStock ? { availability: 'https://schema.org/InStock' } : {}),
     ...(group.schemaItemCondition ? { itemCondition: group.schemaItemCondition } : {}),
     ...(group.schemaSeller ? { seller: group.schemaSeller } : {})
   };
@@ -525,7 +533,7 @@ function renderMasterProduct(template, group, row, rows, relatedVariantGroups = 
     '{{PRODUCT_LIGHTBOX_GALLERY}}': lightboxGallery,
     '{{PRODUCT_GALLERY_JSON}}': JSON.stringify(gallery).replace(/</g, '\\u003c'),
     '{{PRODUCT_LENGTH_MM}}': String(Math.round(lengthCm * 10)),
-    '{{PRODUCT_PRICE}}': price > 0 ? 'от ' + price.toLocaleString('ru-RU') + ' ₽' : 'Цена по запросу',
+    '{{PRODUCT_PRICE}}': price > 0 ? (group.exactPrice ? price.toLocaleString('ru-RU') + ' ₽' : 'от ' + price.toLocaleString('ru-RU') + ' ₽') : 'Цена по запросу',
     '{{PRODUCT_BUY_CONTROLS}}': '<div class="mp-buy-controls"><div class="quantity-control" style="display:flex;align-items:center;border:1px solid #c8d9ea;border-radius:12px;overflow:hidden;">' +
       '<button type="button" onclick="changeQuantity(\'' + escapeHtml(String(row.id)) + '\',-1)" aria-label="Уменьшить количество" style="background:#f4f4f4;border:0;padding:12px 16px;font-size:20px;cursor:pointer;">−</button>' +
       '<input type="number" id="' + escapeHtml(String(row.id)) + '-qty" value="1" min="1" max="99" data-price="' + (price > 0 ? price : 0) + '" style="width:55px;text-align:center;border:0;" aria-label="Количество">' +
@@ -533,7 +541,7 @@ function renderMasterProduct(template, group, row, rows, relatedVariantGroups = 
       '</div><button type="button" class="mp-btn-buy" onclick="addItemToCart(' +
       escapeHtml(JSON.stringify(String(row.id))) + ',' + escapeHtml(JSON.stringify(cartItemName)) +
       ',Math.max(1,Math.min(99,Number(document.getElementById(\'' + escapeHtml(String(row.id)) + '-qty\').value)||1)),' +
-      (price > 0 ? price : 0) + ',' + (group.cartLengthUnit === 'cm' ? lengthCm : Math.round(lengthCm * 10)) + ',' + weight + ')">' +
+      (price > 0 ? price : 0) + ',' + (group.cartLengthUnit === 'none' ? "''" : (group.cartLengthUnit === 'cm' ? lengthCm : Math.round(lengthCm * 10))) + ',' + weight + ')">' +
       escapeHtml(group.buyButtonLabel || 'В корзину') + '</button></div>',
     '{{GROUP_ALBUM_REFERENCE}}': escapeHtml(group.albumReference),
     '{{GROUP_ALBUM_NOTE}}': escapeHtml(group.albumNote),
