@@ -46,7 +46,7 @@ function getProductModel(row, groupContent = '') {
     }
   }
   const rowId = String(row && row.id || '');
-  if (groupContent && /ОСХ/.test(String(row && row.name || '')) && /^OSX-/i.test(rowId)) return rowId.replace(/^OSX-/i, 'ОСХ-');
+  if (/ОСХ/.test(String(row && row.name || '')) && /^OSX-/i.test(rowId)) return rowId.replace(/^OSX-/i, 'ОСХ-');
   if (/^LGV-/i.test(rowId)) return rowId.replace(/^LGV-/i, 'ЛГВ ');
   const klMatch = rowId.match(/^KL-(\d+(?:\.\d+)?)(?:-28)?$/i);
   if (klMatch) return 'КЛ-' + klMatch[1];
