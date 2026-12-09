@@ -633,7 +633,7 @@ function assertSeries1450AdditionalNoindexCatalogs() {
       const productHtml = fs.readFileSync(absolute, 'utf8');
       if (catalog.label === 'ties') assert(/<meta\b[^>]*name=["']robots["'][^>]*content=["'][^"']*noindex/i.test(productHtml), 'ties: unverified product page must remain noindex: ' + productPath);
       if (catalog.label === 'ties') {
-        assert(/<h1[^>]*>Связь СВГ-/.test(productHtml), 'ties: product title must use Cyrillic СВГ: ' + productPath);
+        assert(/<h1[^>]*>Связь СВ[12]Г-/.test(productHtml), 'ties: product title must use the approved Cyrillic model designation: ' + productPath);
         assert(!productHtml.includes('Цена по запросу'), 'ties: product page must show its final price: ' + productPath);
         assert(productHtml.includes('/images/series-1-450-3-7-94/svyazi.svg'), 'ties: product SVG must be present: ' + productPath);
       }
