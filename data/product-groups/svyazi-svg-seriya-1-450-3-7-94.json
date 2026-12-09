@@ -27,7 +27,7 @@
   "skuLineTemplate": "Артикул: {displayId}",
   "cartItemNameTemplate": "Связь {displayId} по серии 1.450.3-7.94",
   "seoTitleTemplate": "Связь {model} по серии 1.450.3-7.94 — характеристики",
-  "seoDescriptionTemplate": "{name}. {rowDescription} Ширина B {widthMm} мм, масса {weightFormatted} кг. Цена {priceFormatted} ₽.",
+  "seoDescriptionTemplate": "{name}. {rowDescription} Ширина B {widthMm} мм, масса {weightFormatted} кг. Цена от {priceFormatted} ₽.",
   "schemaNameTemplate": "{name}",
   "schemaDescriptionTemplate": "{name}. {rowDescription} Ширина B {widthMm} мм, масса {weightFormatted} кг.",
   "schemaMpnTemplate": "{id}",
@@ -63,7 +63,7 @@
   "buyButtonLabel": "Добавить в корзину",
   "similarProducts": [],
   "indexable": false,
-  "exactPrice": true,
+  "exactPrice": false,
   "hideStock": true,
   "schemaProductType": "Связь",
   "gallery": [
