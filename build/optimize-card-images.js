@@ -25,6 +25,8 @@ const CARD_IMAGES = [
   ['images/kolonny/foto-1.webp', 'images/kolonny/foto-card.webp', 'foto-search.webp'],
   ['images/ograzhdeniya-lestnic/olg-view.webp', 'images/ograzhdeniya-lestnic/olg-view-card.webp', 'olg-view-search.webp'],
   ['images/ograzhdeniya-lestnic/olh-view.webp', 'images/ograzhdeniya-lestnic/olh-view-card.webp', 'olh-view-search.webp'],
+  ['images/ograzhdeniya-ploshchadok/vid-1.webp', 'images/ograzhdeniya-ploshchadok/vid-1-card.webp', 'vid-1-search.webp'],
+  ['images/ograzhdeniya-ploshchadok/vid-2.webp', 'images/ograzhdeniya-ploshchadok/vid-2-card.webp', 'vid-2-search.webp'],
 ];
 
 async function run() {
