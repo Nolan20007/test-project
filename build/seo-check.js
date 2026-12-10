@@ -1041,7 +1041,7 @@ function assertProductImageViewerSources() {
   const olg60Rows = readCsv('data/olg60-products.csv');
   assert.strictEqual(olg60Rows.length, 12, 'ОЛГ 60° catalog must contain 12 products');
   olg60Rows.forEach(row => {
-    assert.strictEqual(row.image, 'images/ograzhdeniya-lestnic/olg-view.webp', row.id + ': OLG 60° table thumbnail must use the approved general view');
+    assert.strictEqual(row.image, 'images/ograzhdeniya-lestnic/olg-view-card.webp', row.id + ': OLG 60° table thumbnail must use the optimized general view');
   });
   const olg60Group = JSON.parse(fs.readFileSync(path.join(root, 'data/product-groups/ograzhdenie-olg60-seriya-14503-794.json'), 'utf8'));
   assert.strictEqual(olg60Group.schemaImage, 'images/ograzhdeniya-lestnic/olg-view.webp', 'OLG 60° Product schema image must use the general view');
