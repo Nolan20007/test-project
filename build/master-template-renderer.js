@@ -146,9 +146,11 @@ function renderMasterProduct(template, group, row, rows, relatedVariantGroups = 
   const rowBasedGallery = group.hideGallery ? [] : uniqueGallerySources.map((source, index) => {
     const fileName = source.split('/').pop() || '';
     const photoMatch = fileName.match(/foto-?(\d+)/i);
+    const viewMatch = fileName.match(/vid-(\d+)/i);
     const label = /stupen|step/i.test(fileName) ? 'Ступени'
       : /chertezh|drawing/i.test(fileName) ? 'Чертёж'
       : /album/i.test(fileName) ? 'Альбом'
+      : viewMatch ? 'Вид ' + viewMatch[1]
       : photoMatch ? 'Фото ' + photoMatch[1]
       : index === 0 ? 'Вид' : 'Изображение ' + (index + 1);
     return {
