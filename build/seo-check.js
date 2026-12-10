@@ -533,6 +533,12 @@ function assertSeries1450PlatformCatalog() {
     { code: 'PGV', id: 'ploshchadki-pgv-seriya-1-450-3-7-94', csv: 'data/pgv-products-seriya-1-450-3-7-94.csv', page: 'series/1-450-3-7-94/ploshchadki-pgv.html', count: 24 },
     { code: 'PGR', id: 'ploshchadki-pgr-seriya-1-450-3-7-94', csv: 'data/pgr-products-seriya-1-450-3-7-94.csv', page: 'series/1-450-3-7-94/ploshchadki-pgr.html', count: 24 }
   ];
+  const sharedPhotoFamilies = new Set(['PHF', 'PHV', 'PHR', 'PGF', 'PGV', 'PGR']);
+  const sharedPhoto = 'images/ploshchadki/vid-1.webp';
+  const sharedCard = 'images/ploshchadki/vid-1-card.webp';
+  for (const file of ['images/ploshchadki/vid-1.png', sharedPhoto, sharedCard, 'images/ploshchadki/vid-1-search.webp']) {
+    assert(fs.existsSync(path.join(root, file)), 'shared platform image derivative is missing: ' + file);
+  }
   const parent = fs.readFileSync(path.join(root, 'series/1-450-3-7-94/ploshchadki.html'), 'utf8');
   assert.strictEqual((parent.match(/class="series-product-card"/g) || []).length, 6, 'series 1.450.3-7.94: expected six platform family cards');
   for (const family of families) {
@@ -542,8 +548,24 @@ function assertSeries1450PlatformCatalog() {
     const categoryRows = page.match(new RegExp('<tr[^>]*id="item-' + family.code + '-', 'g')) || [];
     assert.strictEqual(categoryRows.length, family.count, family.code + ': category table row count differs from CSV');
     assert(page.includes('name="robots" content="index, follow"'), family.code + ': platform category page must be indexable');
-    assert(page.includes('images/' + family.code.toLowerCase() + '/foto-1.png'), family.code + ': category photo is missing from page');
-    assert(page.includes('images/' + family.code.toLowerCase() + '/chertezh.png'), family.code + ': category drawing is missing from page');
+    if (sharedPhotoFamilies.has(family.code)) {
+      const folder = family.code.toLowerCase();
+      assert(page.includes('srcset="/images/ploshchadki/vid-1.webp"'), family.code + ': main image must prefer shared WebP');
+      assert(page.includes('src="/images/ploshchadki/vid-1.png"'), family.code + ': main image must retain shared PNG fallback');
+      assert(page.includes('src="/images/ploshchadki/vid-1-card.webp"'), family.code + ': table must use shared thumbnail');
+      assert(page.includes('/images/' + folder + '/chertezh.webp'), family.code + ': its own WebP drawing must remain in the viewer');
+      assert(!fs.existsSync(path.join(root, 'images/' + folder + '/foto-1.png')), family.code + ': duplicate source photo must be deleted');
+      assert(!fs.existsSync(path.join(root, 'images/' + folder + '/foto-1.webp')), family.code + ': duplicate WebP photo must be deleted');
+      assert(fs.existsSync(path.join(root, 'images/' + folder + '/chertezh.png')), family.code + ': original drawing must be preserved');
+      assert(fs.existsSync(path.join(root, 'images/' + folder + '/chertezh.webp')), family.code + ': WebP drawing must exist');
+      const group = JSON.parse(fs.readFileSync(path.join(root, 'data/product-groups/ploshchadki-' + folder + '-seriya-1-450-3-7-94.json'), 'utf8'));
+      assert.strictEqual(group.schemaImage, sharedPhoto, family.code + ': Product schema must use shared full-size image');
+      assert.strictEqual(group.schemaImageFromMainImage, true, family.code + ': Product schema must inherit main image');
+      rows.forEach(row => {
+        assert.strictEqual(row.image, sharedCard, row.id + ': table thumbnail must use shared card image');
+        assert.strictEqual(row.images, sharedPhoto + ';images/' + folder + '/chertezh.webp', row.id + ': product gallery must use shared image and own drawing');
+      });
+    }
     for (const row of rows) {
       const entry = productUrlRegistry.products[family.id] && productUrlRegistry.products[family.id][row.id];
       assert(entry && entry.path, family.code + ': URL registry entry missing for ' + row.id);
@@ -574,7 +596,6 @@ function assertSeries1450PlatformCatalog() {
     }
   }
 }
-
 function assertSeries1450AdditionalNoindexCatalogs() {
   const sitemap = fs.readFileSync(path.join(root, 'sitemap.xml'), 'utf8');
   const catalogs = [
