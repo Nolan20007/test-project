@@ -652,11 +652,9 @@ function assertSeries1450ColumnsCatalog() {
   assert.strictEqual((html.match(/id="nomenclature-container"/g) || []).length, 1, 'columns: KG and KX must share one nomenclature table');
   assert(html.includes('data-kolonny-filter="all"') && html.includes('data-kolonny-filter="KG"') && html.includes('data-kolonny-filter="KX"'), 'columns: All/KG/KX filter buttons are missing');
   assert(html.indexOf('id="item-KG-12"') < html.indexOf('id="item-KX-12"'), 'columns: KG rows must precede KX rows');
-  assert(html.includes('images/kolonny/foto-1.webp'), 'columns: common photo is missing from catalog');
-  const manifestPath = path.join(root, 'images/kolonny/manifest.csv');
-  assert(fs.existsSync(manifestPath), 'columns: selected source manifest is missing');
-  const manifest = readCsv('images/kolonny/manifest.csv');
-  assert.strictEqual(manifest.length, 25, 'columns: expected one photo and 24 drawings in the selected manifest');
+  assert(html.includes('images/kolonny/foto-1.png'), 'columns: transparent common PNG photo is missing from catalog');
+  assert(fs.existsSync(path.join(root, 'images/kolonny/foto-1.png')), 'columns: transparent common PNG photo file is missing');
+  assert(!fs.existsSync(path.join(root, 'images/kolonny/manifest.csv')), 'columns: obsolete source manifest must remain removed');
   const productGroups = [
     { prefix: 'KG', family: 'КГ', csv: 'data/kolonny-kg-products-seriya-1-450-3-7-94.csv' },
     { prefix: 'KX', family: 'КХ', csv: 'data/kolonny-kx-products-seriya-1-450-3-7-94.csv' }
