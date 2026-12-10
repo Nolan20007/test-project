@@ -40,7 +40,7 @@
   "schemaNameTemplate": "Площадка {model} по серии 1.450.3-7.94",
   "schemaDescriptionTemplate": "Площадка {model}, выпуск 2. Длина {lengthCm} см, ширина {widthMm} мм, масса {weightFormatted} кг. {material}.",
   "schemaMpnTemplate": "{id}",
-  "schemaImage": "images/default-product.svg",
+  "schemaImage": "images/ploshchadki/vid-1.webp",
   "schemaBrand": {
     "@type": "Brand",
     "name": "Площадки серии 1.450.3-7.94"
