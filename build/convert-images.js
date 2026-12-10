@@ -13,7 +13,6 @@ const EXCLUDE_BASENAMES = new Set([
     'android-chrome-192x192.png',
     'android-chrome-512x512.png',
     'favicon.ico',
-    'foto-1.png', // PNG прозрачного общего изображения колонн используем напрямую
 ]);
 
 function walkDir(dir, callback) {
