@@ -974,6 +974,19 @@ function assertPlatformRailingSharedViews() {
     assert(fs.existsSync(path.join(root, imageDir, file)), 'Ограждения площадок: missing shared image ' + file);
   }
   const seriesPage = fs.readFileSync(path.join(root, 'seriya-1-450-3-7-94.html'), 'utf8');
+  const expectedCards = [
+    ['ograzhdeniya-opbg.html', 'vid-1-card.webp'],
+    ['ograzhdeniya-opbh.html', 'vid-1-card.webp'],
+    ['ograzhdeniya-optg.html', 'vid-2-card.webp'],
+    ['ograzhdeniya-opth.html', 'vid-2-card.webp']
+  ];
+  for (const [slug, thumbnail] of expectedCards) {
+    const start = seriesPage.indexOf('href="/series/1-450-3-7-94/' + slug + '"');
+    const end = seriesPage.indexOf('</a>', start);
+    assert(start >= 0 && end > start, 'Missing series category card for ' + slug);
+    const card = seriesPage.slice(start, end);
+    assert(card.includes('/images/ograzhdeniya-ploshchadok/' + thumbnail), slug + ': wrong shared category thumbnail');
+  }
   assert(seriesPage.includes('/images/ograzhdeniya-ploshchadok/vid-1-card.webp'), 'ОПБГ/ОПБХ series cards must share view 1 thumbnail');
   assert(seriesPage.includes('/images/ograzhdeniya-ploshchadok/vid-2-card.webp'), 'ОПТГ/ОПТХ series cards must share view 2 thumbnail');
   const pages = [
@@ -985,6 +998,7 @@ function assertPlatformRailingSharedViews() {
   for (const [label, file, initialView] of pages) {
     const html = fs.readFileSync(path.join(root, file), 'utf8');
     assert(html.includes('/images/ograzhdeniya-ploshchadok/vid-1.webp') && html.includes('/images/ograzhdeniya-ploshchadok/vid-2.webp'), label + ': both views must be present in the catalog gallery');
+    assert(!/images\/ograzhdenie-opb[gth]\/vid-1\.webp|images\/ograzhdenie-opth\/vid-1\.webp/.test(html), label + ': legacy product photos must not remain in the catalog page');
     assert(html.includes('Вид 1') && html.includes('Вид 2'), label + ': both view controls must be present');
     assert(html.includes('/images/ograzhdeniya-ploshchadok/vid-' + initialView + '.webp'), label + ': catalog must open on its assigned shared view');
   }
@@ -993,6 +1007,12 @@ function assertPlatformRailingSharedViews() {
     'images/ograzhdenie-opbh/vid-1.webp',
     'images/ograzhdenie-opth/vid-1.webp'
   ]) assert(!fs.existsSync(path.join(root, oldFile)), 'Old duplicate platform photo must be removed: ' + oldFile);
+  for (const oldSourcePhoto of [
+    'awstroy-platform-railings/assets/OPTG-ograzhdenie-ploshchadki-optg-12-7-seriya-1-450-3-7-94-01-9cb12c054ac9.jpg',
+    'awstroy-platform-railings/assets/OPTG-ograzhdenie-ploshchadki-optg-12-7-seriya-1-450-3-7-94-02-4d52fa450bdb.jpg',
+    'awstroy-platform-railings/assets/OPTH-ograzhdenie-ploshchadki-opth-10-7-seriya-1-450-3-7-94-01-c9fd1f92bb52.jpg',
+    'awstroy-platform-railings/assets/OPTH-ograzhdenie-ploshchadki-opth-10-7-seriya-1-450-3-7-94-02-951138c74207.jpg'
+  ]) assert(!fs.existsSync(path.join(root, oldSourcePhoto)), 'Obsolete AWStroy photo source must be removed: ' + oldSourcePhoto);
   for (const manifest of [
     'images/ograzhdenie-opbg/manifest.csv',
     'images/ograzhdenie-opbh/manifest.csv',
