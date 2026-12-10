@@ -43,7 +43,7 @@
   "schemaNameTemplate": "Ограждение лестницы {model} серия 1.450.3-7.94",
   "schemaDescriptionTemplate": "Ограждение лестницы {model} из горячекатаного стального профиля. Длина {lengthCm} см ({lengthMm} мм), высота {heightMm} мм, угол наклона 60°, масса {weightFormatted} кг.",
   "schemaMpnTemplate": "{id}",
-  "schemaImage": "images/ograzhdeniya-lestnic/olg-45-illustration.jpg",
+  "schemaImage": "images/ograzhdeniya-lestnic/olg-view.webp",
   "schemaBrand": {
     "@type": "Brand",
     "name": "Лестницы и стремянки для колодцев"
@@ -76,8 +76,8 @@
   "gallery": [
     {
       "label": "Вид 1",
-      "webp": "images/ograzhdeniya-lestnic/olg-45-illustration.jpg",
-      "alt": "Техническая иллюстрация ограждения лестницы ОЛГ, общий вид"
+      "webp": "images/ograzhdeniya-lestnic/olg-view.webp",
+      "alt": "Изображение ограждения лестницы OLG, общий вид"
     },
     {
       "label": "Чертёж ОЛГ 60°",

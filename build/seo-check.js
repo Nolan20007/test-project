@@ -1011,11 +1011,11 @@ function assertProductImageViewerSources() {
   assert(!viewer.includes('.product-thumb-cell img'), 'table thumbnails must not open as full-size product photos');
 
   const catalogViewers = [
-    { name: 'ОЛГ', page: 'series/1-450-3-7-94/ograzhdeniya-olg.html', images: [
-      'olg-45-illustration.jpg', 'olg-45-drawing-a.jpg', 'olg-60-drawing-a.jpg'
+    { name: 'ОЛГ', page: 'series/1-450-3-7-94/ograzhdeniya-olg.html', view: 'olg-view', images: [
+      'olg-view.webp', 'olg-45-drawing-a.jpg', 'olg-60-drawing-a.jpg'
     ]},
-    { name: 'ОЛХ', page: 'series/1-450-3-7-94/ograzhdeniya-olh.html', images: [
-      'olh-45-drawing-a.jpg', 'olh-60-drawing-a.jpg'
+    { name: 'ОЛХ', page: 'series/1-450-3-7-94/ograzhdeniya-olh.html', view: 'olh-view', images: [
+      'olh-view.webp', 'olh-45-drawing-a.jpg', 'olh-60-drawing-a.jpg'
     ]}
   ];
   for (const catalog of catalogViewers) {
@@ -1027,6 +1027,8 @@ function assertProductImageViewerSources() {
       .map(match => match[1]);
     assert.deepStrictEqual(actualGallery, catalog.images, catalog.name + ' catalog gallery must contain only the approved images in order');
     assert(/<img id="mainImage" src="\/images\/ograzhdeniya-lestnic\//.test(html), catalog.name + ' main gallery image must use a site-root URL');
+    assert(html.includes('<source id="mainSource" srcset="/images/ograzhdeniya-lestnic/' + catalog.view + '.webp" type="image/webp">'), catalog.name + ' main image must prefer WebP');
+    assert(html.includes('src="/images/ograzhdeniya-lestnic/' + catalog.view + '.png"'), catalog.name + ' main image must retain the PNG fallback');
     assert(!/changeImage\('images\//.test(html), catalog.name + ' image toggle must not use a page-relative image URL');
     for (const image of catalog.images) {
       const imagePath = 'images/ograzhdeniya-lestnic/' + image;
@@ -1039,15 +1041,33 @@ function assertProductImageViewerSources() {
   const olg60Rows = readCsv('data/olg60-products.csv');
   assert.strictEqual(olg60Rows.length, 12, 'ОЛГ 60° catalog must contain 12 products');
   olg60Rows.forEach(row => {
-    assert.strictEqual(row.image, 'images/ograzhdeniya-lestnic/olg-45-illustration.jpg', row.id + ': OLG 60° table thumbnail must use the approved general view');
+    assert.strictEqual(row.image, 'images/ograzhdeniya-lestnic/olg-view-card.webp', row.id + ': OLG 60° table thumbnail must use the optimized general view');
   });
   const olg60Group = JSON.parse(fs.readFileSync(path.join(root, 'data/product-groups/ograzhdenie-olg60-seriya-14503-794.json'), 'utf8'));
-  assert.strictEqual(olg60Group.schemaImage, 'images/ograzhdeniya-lestnic/olg-45-illustration.jpg', 'OLG 60° Product schema image must use the general view');
+  assert.strictEqual(olg60Group.schemaImage, 'images/ograzhdeniya-lestnic/olg-view.webp', 'OLG 60° Product schema image must use the general view');
   assert.deepStrictEqual(olg60Group.gallery.map(item => item.label), ['Вид 1', 'Чертёж ОЛГ 60°'], 'OLG 60° product gallery must show the general view before its drawing');
   assert.deepStrictEqual(olg60Group.gallery.map(item => item.webp), [
-    'images/ograzhdeniya-lestnic/olg-45-illustration.jpg',
+    'images/ograzhdeniya-lestnic/olg-view.webp',
     'images/ograzhdeniya-lestnic/olg-60-drawing-a.jpg'
   ], 'OLG 60° product gallery must use the general view and the 60-degree drawing');
+
+  const catalogImageExpectations = [
+    ['data/olg45-products.csv', 'images/ograzhdeniya-lestnic/olg-view-card.webp'],
+    ['data/olg60-products.csv', 'images/ograzhdeniya-lestnic/olg-view-card.webp'],
+    ['data/olh45-products.csv', 'images/ograzhdeniya-lestnic/olh-view-card.webp'],
+    ['data/olh60-products.csv', 'images/ograzhdeniya-lestnic/olh-view-card.webp']
+  ];
+  for (const [csvPath, expectedImage] of catalogImageExpectations) {
+    const rows = readCsv(csvPath);
+    assert.strictEqual(rows.length, 12, csvPath + ': expected 12 products');
+    rows.forEach(row => assert.strictEqual(row.image, expectedImage, row.id + ': table thumbnail must use the optimized shared catalog image'));
+  }
+  for (const stem of ['olg-view', 'olh-view']) {
+    for (const filename of [stem + '.png', stem + '.webp', stem + '-card.webp', stem + '-search.webp']) {
+      assert(fs.existsSync(path.join(root, 'images/ograzhdeniya-lestnic', filename)), 'guardrails: required image derivative is missing: ' + filename);
+    }
+  }
+  assert(!fs.existsSync(path.join(root, 'картинки/Ограждения лестниц.png')), 'guardrails: temporary source image must be moved out of картинки/');
 
   const imageGroups = [
     'ograzhdenie-olg45-seriya-14503-794',
