@@ -13,6 +13,7 @@ const EXCLUDE_BASENAMES = new Set([
     'android-chrome-192x192.png',
     'android-chrome-512x512.png',
     'favicon.ico',
+    'foto-1.png', // Остальные общие фото-1 остаются без повторной конвертации
 ]);
 
 function walkDir(dir, callback) {
@@ -51,7 +52,8 @@ async function run() {
         const ext = path.extname(fullPath).toLowerCase();
         const base = path.basename(fullPath);
         if (ext !== '.png') return;
-        if (EXCLUDE_BASENAMES.has(base)) return;
+        const relativePath = path.relative(IMAGES_DIR, fullPath).split(path.sep).join('/');
+        if (EXCLUDE_BASENAMES.has(base) && relativePath !== 'kolonny/foto-1.png') return;
         tasks.push({ fullPath, stat });
     });
 
