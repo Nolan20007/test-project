@@ -652,8 +652,12 @@ function assertSeries1450ColumnsCatalog() {
   assert.strictEqual((html.match(/id="nomenclature-container"/g) || []).length, 1, 'columns: KG and KX must share one nomenclature table');
   assert(html.includes('data-kolonny-filter="all"') && html.includes('data-kolonny-filter="KG"') && html.includes('data-kolonny-filter="KX"'), 'columns: All/KG/KX filter buttons are missing');
   assert(html.indexOf('id="item-KG-12"') < html.indexOf('id="item-KX-12"'), 'columns: KG rows must precede KX rows');
-  assert(html.includes('images/kolonny/foto-1.png'), 'columns: transparent common PNG photo is missing from catalog');
-  assert(fs.existsSync(path.join(root, 'images/kolonny/foto-1.png')), 'columns: transparent common PNG photo file is missing');
+  assert(html.includes('content="https://stremyanki-dlya-kolodcev.ru/images/kolonny/foto-1.webp"'), 'columns: Open Graph must use the optimized WebP photo');
+  assert(html.includes('<source id="mainSource" srcset="images/kolonny/foto-1.webp" type="image/webp">'), 'columns: main image must use WebP with PNG fallback');
+  assert(html.includes('src="images/kolonny/foto-1.png"'), 'columns: transparent PNG fallback is missing');
+  for (const image of ['foto-1.png', 'foto-1.webp', 'foto-card.webp', 'foto-search.webp']) {
+    assert(fs.existsSync(path.join(root, 'images/kolonny', image)), 'columns: required image derivative is missing: ' + image);
+  }
   assert(!fs.existsSync(path.join(root, 'images/kolonny/manifest.csv')), 'columns: obsolete source manifest must remain removed');
   const productGroups = [
     { prefix: 'KG', family: 'КГ', csv: 'data/kolonny-kg-products-seriya-1-450-3-7-94.csv' },
@@ -674,6 +678,8 @@ function assertSeries1450ColumnsCatalog() {
       assert(!/name=["']robots["'][^>]*content=["'][^"']*noindex/i.test(productHtml), group.family + ': verified product page must be indexable for ' + row.id);
       const images = String(row.images || '').split(';').map(value => value.trim()).filter(Boolean);
       assert.strictEqual(images.length, 2, group.family + ': each product must have photo and drawing for ' + row.id);
+      assert.strictEqual(row.image, 'images/kolonny/foto-card.webp', group.family + ': table must use optimized card thumbnail for ' + row.id);
+      assert.strictEqual(images[0], 'images/kolonny/foto-1.webp', group.family + ': product gallery must use the common WebP photo for ' + row.id);
       for (const image of images) {
         assert(fs.existsSync(path.join(root, image)), group.family + ': missing image ' + image);
         assert(productHtml.includes('../../' + image), group.family + ': gallery image missing from product page ' + image);

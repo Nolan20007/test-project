@@ -22,6 +22,7 @@ const CARD_IMAGES = [
   ['images/scoba-nm1-3900/vid-1.webp', 'images/scoba-nm1-3900/vid-card.webp'],
   ['images/soedinitelnye-elementy/ms-1-2-3-4.webp', 'images/soedinitelnye-elementy/ms-1-2-3-4-card.webp', 'ms-1-2-3-4-search.webp'],
   ['images/soedinitelnye-elementy/ms-5-6-7-8.webp', 'images/soedinitelnye-elementy/ms-5-6-7-8-card.webp', 'ms-5-6-7-8-search.webp'],
+  ['images/kolonny/foto-1.webp', 'images/kolonny/foto-card.webp', 'foto-search.webp'],
 ];
 
 async function run() {
