@@ -448,7 +448,7 @@ function assertSeries1450OPTGCatalog() {
   assert(page.includes('id="nomenclature-container"'), 'ОПТГ: nomenclature container is missing');
   assert.strictEqual((page.match(/<tr id="item-OPTG-/g) || []).length, 4, 'ОПТГ: table must list four models');
   assert(page.includes('id="mainImageWrapper"') && page.includes('class="characteristics-list"'), 'ОПТГ: top information block is incomplete');
-  assert(page.includes('images/ograzhdenie-opbg/vid-1.webp') && page.includes('images/ograzhdenie-optg/chertezh.webp'), 'ОПТГ: photo or original drawing is missing');
+  assert(page.includes('/images/ograzhdeniya-ploshchadok/vid-1.webp') && page.includes('/images/ograzhdeniya-ploshchadok/vid-2.webp') && page.includes('images/ograzhdenie-optg/chertezh.webp'), 'ОПТГ: both views or original drawing are missing');
   assert(page.includes('Ширина B') && page.includes('Высота H'), 'ОПТГ: width/height labels are missing');
   assert(!page.includes('L1, мм') && !page.includes('n, шт'), 'ОПТГ: unrelated dimensions must not be shown');
   assert(!/рублей за килограмм|масса изделия\s*[×x*]\s*200|стоимость рассчитывается по массе/i.test(page), 'ОПТГ: confidential pricing method must not be public');
@@ -463,7 +463,7 @@ function assertSeries1450OPTGCatalog() {
     assert(product, 'ОПТГ Product JSON-LD missing for ' + row.id);
     assert.strictEqual(String(product.sku), row.id, 'ОПТГ Product SKU differs from CSV for ' + row.id);
     assert.strictEqual(Number(product.offers && product.offers.price), Number(row.price), 'ОПТГ Product JSON-LD price differs from CSV for ' + row.id);
-    assert(html.includes('../../images/ograzhdenie-opbg/vid-1.webp') && html.includes('../../images/ograzhdenie-optg/chertezh.webp'), 'ОПТГ product gallery is incomplete for ' + row.id);
+    assert(html.includes('../../images/ograzhdeniya-ploshchadok/vid-1.webp') && html.includes('../../images/ograzhdeniya-ploshchadok/vid-2.webp') && html.includes('../../images/ograzhdenie-optg/chertezh.webp'), 'ОПТГ product gallery is incomplete for ' + row.id);
     assert(html.includes('<td>Ширина B</td><td>' + (Number(row.length) * 10) + ' мм</td>'), 'ОПТГ width differs from CSV for ' + row.id);
     assert(html.includes('<td>Высота H</td><td>' + row.height_mm + ' мм</td>'), 'ОПТГ height differs from CSV for ' + row.id);
     assert(html.includes('<td>Масса</td><td>' + Number(row.weight).toFixed(2).replace('.', ',') + ' кг</td>'), 'ОПТГ mass differs from CSV for ' + row.id);
@@ -473,7 +473,7 @@ function assertSeries1450OPTGCatalog() {
     assert(!html.includes('Цена по запросу'), 'ОПТГ price-by-request text must not appear for ' + row.id);
     assert(!/рублей за килограмм|масса изделия\s*[×x*]\s*200|стоимость рассчитывается по массе/i.test(html), 'ОПТГ confidential pricing method must not be public');
     const images = String(row.images || row.image || '').split(';').map(value => value.trim()).filter(Boolean);
-    assert.strictEqual(images.length, 2, 'ОПТГ must use one photo and one drawing for ' + row.id);
+    assert.strictEqual(images.length, 3, 'ОПТГ must use two shared views and one drawing for ' + row.id);
     for (const image of images) {
       assert(fs.existsSync(path.join(root, image)), 'ОПТГ missing product image ' + image);
       assert(html.includes('../../' + image), 'ОПТГ product gallery does not use ' + image + ' for ' + row.id);
@@ -491,7 +491,7 @@ function assertSeries1450OPTHCatalog() {
   assert(page.includes('id="nomenclature-container"'), 'ОПТХ: nomenclature container is missing');
   assert.strictEqual((page.match(/<tr id="item-OPTH-/g) || []).length, 4, 'ОПТХ: table must list four models');
   assert(page.includes('id="mainImageWrapper"') && page.includes('class="characteristics-list"'), 'ОПТХ: top information block is incomplete');
-  assert(page.includes('images/ograzhdenie-opth/vid-1.webp') && page.includes('images/ograzhdenie-opth/chertezh.webp'), 'ОПТХ: photo or original drawing is missing');
+  assert(page.includes('/images/ograzhdeniya-ploshchadok/vid-1.webp') && page.includes('/images/ograzhdeniya-ploshchadok/vid-2.webp') && page.includes('images/ograzhdenie-opth/chertezh.webp'), 'ОПТХ: both views or original drawing are missing');
   assert(page.includes('Ширина B') && page.includes('Высота H'), 'ОПТХ: width/height labels are missing');
   assert(page.includes('холодногнутого') && page.includes('50 × 2,5 мм'), 'ОПТХ: cold-formed profile specifications are missing');
   assert(!/рублей за килограмм|масса изделия\s*[×x*]\s*200|стоимость рассчитывается по массе/i.test(page), 'ОПТХ: confidential pricing method must not be public');
@@ -506,7 +506,7 @@ function assertSeries1450OPTHCatalog() {
     assert(product, 'ОПТХ Product JSON-LD missing for ' + row.id);
     assert.strictEqual(String(product.sku), row.id, 'ОПТХ Product SKU differs from CSV for ' + row.id);
     assert.strictEqual(Number(product.offers && product.offers.price), Number(row.price), 'ОПТХ Product JSON-LD price differs from CSV for ' + row.id);
-    assert(html.includes('../../images/ograzhdenie-opth/vid-1.webp') && html.includes('../../images/ograzhdenie-opth/chertezh.webp'), 'ОПТХ product gallery is incomplete for ' + row.id);
+    assert(html.includes('../../images/ograzhdeniya-ploshchadok/vid-1.webp') && html.includes('../../images/ograzhdeniya-ploshchadok/vid-2.webp') && html.includes('../../images/ograzhdenie-opth/chertezh.webp'), 'ОПТХ product gallery is incomplete for ' + row.id);
     assert(html.includes('<td>Ширина B</td><td>' + (Number(row.length) * 10) + ' мм</td>'), 'ОПТХ width differs from CSV for ' + row.id);
     assert(html.includes('<td>Высота H</td><td>' + row.height_mm + ' мм</td>'), 'ОПТХ height differs from CSV for ' + row.id);
     assert(html.includes('<td>Масса</td><td>' + Number(row.weight).toFixed(2).replace('.', ',') + ' кг</td>'), 'ОПТХ mass differs from CSV for ' + row.id);
@@ -516,7 +516,7 @@ function assertSeries1450OPTHCatalog() {
     assert(!html.includes('Цена по запросу'), 'ОПТХ price-by-request text must not appear for ' + row.id);
     assert(!/рублей за килограмм|масса изделия\s*[×x*]\s*200|стоимость рассчитывается по массе/i.test(html), 'ОПТХ confidential pricing method must not be public');
     const images = String(row.images || row.image || '').split(';').map(value => value.trim()).filter(Boolean);
-    assert.strictEqual(images.length, 2, 'ОПТХ must use one photo and one drawing for ' + row.id);
+    assert.strictEqual(images.length, 3, 'ОПТХ must use two shared views and one drawing for ' + row.id);
     for (const image of images) {
       assert(fs.existsSync(path.join(root, image)), 'ОПТХ missing product image ' + image);
       assert(html.includes('../../' + image), 'ОПТХ product gallery does not use ' + image + ' for ' + row.id);
@@ -906,7 +906,7 @@ function assertSeries1450OPBGCatalog() {
   assert(page.includes('id="nomenclature-container"'), 'ОПБГ: LGV-style nomenclature container is missing');
   assert.strictEqual((page.match(/<tr id="item-OPBG-/g) || []).length, 24, 'ОПБГ: nomenclature table must list 24 models');
   assert(page.includes('id="mainImageWrapper"') && page.includes('class="characteristics-list"'), 'ОПБГ: LGV-style top information block is incomplete');
-  assert(page.includes('images/ograzhdenie-opbg/vid-1.webp'), 'ОПБГ: shared hot-bent group photo is missing');
+  assert(page.includes('/images/ograzhdeniya-ploshchadok/vid-1.webp') && page.includes('/images/ograzhdeniya-ploshchadok/vid-2.webp'), 'ОПБГ: both shared views are required');
   assert(page.includes('images/ograzhdenie-opbg/chertezh-10.webp') && page.includes('images/ograzhdenie-opbg/chertezh-12.webp'), 'ОПБГ: both original AWStroy drawings are required');
   assert(!page.includes('angle-filter') && !page.includes('data-angle-filter'), 'ОПБГ: unrelated filters must not be present');
   assert(!/рублей за килограмм|масса изделия\s*[×x*]\s*200|стоимость рассчитывается по массе/i.test(page), 'ОПБГ: confidential pricing method must not be public');
@@ -923,8 +923,9 @@ function assertSeries1450OPBGCatalog() {
     assert.strictEqual(String(product.sku), row.id, 'ОПБГ Product SKU differs from CSV for ' + row.id);
     assert.strictEqual(Number(product.offers && product.offers.price), Number(row.price), 'ОПБГ Product JSON-LD price differs from CSV for ' + row.id);
     const drawing = String(row.id).startsWith('OPBG-10-') ? '../../images/ograzhdenie-opbg/chertezh-10.webp' : '../../images/ograzhdenie-opbg/chertezh-12.webp';
-    assert(productHtml.includes('../../images/ograzhdenie-opbg/vid-1.webp'), 'ОПБГ shared photo missing for ' + row.id);
+    assert(productHtml.includes('../../images/ograzhdeniya-ploshchadok/vid-1.webp') && productHtml.includes('../../images/ograzhdeniya-ploshchadok/vid-2.webp'), 'ОПБГ both shared views missing for ' + row.id);
     assert(productHtml.includes(drawing), 'ОПБГ correct original drawing missing for ' + row.id);
+    assert(String(row.images || '').split(';').filter(Boolean).length === 3, 'ОПБГ must use two views and one drawing for ' + row.id);
     assert(!/рублей за килограмм|масса изделия\s*[×x*]\s*200|стоимость рассчитывается по массе/i.test(productHtml), 'ОПБГ: confidential pricing method must not be public for ' + row.id);
   }
 }
@@ -940,7 +941,7 @@ function assertSeries1450OPBHCatalog() {
   assert(page.includes('id="nomenclature-container"'), 'ОПБХ: LGV-style nomenclature container is missing');
   assert.strictEqual((page.match(/<tr id="item-OPBH-/g) || []).length, 24, 'ОПБХ: nomenclature table must list 24 models');
   assert(page.includes('id="mainImageWrapper"') && page.includes('class="characteristics-list"'), 'ОПБХ: LGV-style top information block is incomplete');
-  assert(page.includes('images/ograzhdenie-opbh/vid-1.webp'), 'ОПБХ: shared cold-formed group photo is missing');
+  assert(page.includes('/images/ograzhdeniya-ploshchadok/vid-1.webp') && page.includes('/images/ograzhdeniya-ploshchadok/vid-2.webp'), 'ОПБХ: both shared views are required');
   assert(page.includes('images/ograzhdenie-opbh/chertezh-10.webp') && page.includes('images/ograzhdenie-opbh/chertezh-12.webp'), 'ОПБХ: both original AWStroy drawings are required');
   assert(!page.includes('angle-filter') && !page.includes('data-angle-filter'), 'ОПБХ: unrelated filters must not be present');
   assert(!/рублей за килограмм|масса изделия\s*[×x*]\s*200|стоимость рассчитывается по массе/i.test(page), 'ОПБХ: confidential pricing method must not be public');
@@ -957,12 +958,48 @@ function assertSeries1450OPBHCatalog() {
     assert.strictEqual(String(product.sku), row.id, 'ОПБХ Product SKU differs from CSV for ' + row.id);
     assert.strictEqual(Number(product.offers && product.offers.price), Number(row.price), 'ОПБХ Product JSON-LD price differs from CSV for ' + row.id);
     const drawing = String(row.id).startsWith('OPBH-10-') ? '../../images/ograzhdenie-opbh/chertezh-10.webp' : '../../images/ograzhdenie-opbh/chertezh-12.webp';
-    assert(productHtml.includes('../../images/ograzhdenie-opbh/vid-1.webp'), 'ОПБХ shared photo missing for ' + row.id);
+    assert(productHtml.includes('../../images/ograzhdeniya-ploshchadok/vid-1.webp') && productHtml.includes('../../images/ograzhdeniya-ploshchadok/vid-2.webp'), 'ОПБХ both shared views missing for ' + row.id);
     assert(productHtml.includes(drawing), 'ОПБХ correct original drawing missing for ' + row.id);
+    assert(String(row.images || '').split(';').filter(Boolean).length === 3, 'ОПБХ must use two views and one drawing for ' + row.id);
     assert(productHtml.includes('<td>Высота H</td><td>' + row.height_mm + ' мм</td>'), 'ОПБХ height differs from CSV for ' + row.id);
     assert(productHtml.includes('<td>Длина L</td><td>' + (Number(row.length) * 10) + ' мм</td>'), 'ОПБХ length differs from CSV for ' + row.id);
     assert(!/рублей за килограмм|масса изделия\s*[×x*]\s*200|стоимость рассчитывается по массе/i.test(productHtml), 'ОПБХ: confidential pricing method must not be public for ' + row.id);
   }
+}
+
+
+function assertPlatformRailingSharedViews() {
+  const imageDir = 'images/ograzhdeniya-ploshchadok';
+  for (const file of ['vid-1.png', 'vid-2.png', 'vid-1.webp', 'vid-2.webp', 'vid-1-card.webp', 'vid-2-card.webp']) {
+    assert(fs.existsSync(path.join(root, imageDir, file)), 'Ограждения площадок: missing shared image ' + file);
+  }
+  const seriesPage = fs.readFileSync(path.join(root, 'seriya-1-450-3-7-94.html'), 'utf8');
+  assert(seriesPage.includes('/images/ograzhdeniya-ploshchadok/vid-1-card.webp'), 'ОПБГ/ОПБХ series cards must share view 1 thumbnail');
+  assert(seriesPage.includes('/images/ograzhdeniya-ploshchadok/vid-2-card.webp'), 'ОПТГ/ОПТХ series cards must share view 2 thumbnail');
+  const pages = [
+    ['ОПБГ', 'series/1-450-3-7-94/ograzhdeniya-opbg.html', 1],
+    ['ОПБХ', 'series/1-450-3-7-94/ograzhdeniya-opbh.html', 1],
+    ['ОПТГ', 'series/1-450-3-7-94/ograzhdeniya-optg.html', 2],
+    ['ОПТХ', 'series/1-450-3-7-94/ograzhdeniya-opth.html', 2]
+  ];
+  for (const [label, file, initialView] of pages) {
+    const html = fs.readFileSync(path.join(root, file), 'utf8');
+    assert(html.includes('/images/ograzhdeniya-ploshchadok/vid-1.webp') && html.includes('/images/ograzhdeniya-ploshchadok/vid-2.webp'), label + ': both views must be present in the catalog gallery');
+    assert(html.includes('Вид 1') && html.includes('Вид 2'), label + ': both view controls must be present');
+    assert(html.includes('/images/ograzhdeniya-ploshchadok/vid-' + initialView + '.webp'), label + ': catalog must open on its assigned shared view');
+  }
+  for (const oldFile of [
+    'images/ograzhdenie-opbg/vid-1.webp',
+    'images/ograzhdenie-opbh/vid-1.webp',
+    'images/ograzhdenie-opth/vid-1.webp'
+  ]) assert(!fs.existsSync(path.join(root, oldFile)), 'Old duplicate platform photo must be removed: ' + oldFile);
+  for (const manifest of [
+    'images/ograzhdenie-opbg/manifest.csv',
+    'images/ograzhdenie-opbh/manifest.csv',
+    'images/ograzhdenie-optg/manifest.csv',
+    'images/ograzhdenie-opth/manifest.csv',
+    'awstroy-platform-railings/manifest.csv'
+  ]) assert(!fs.existsSync(path.join(root, manifest)), 'Obsolete platform image manifest must be removed: ' + manifest);
 }
 
 assertRobotsPolicy();
@@ -979,6 +1016,7 @@ assertSeries1450OPBGCatalog();
 assertSeries1450OPBHCatalog();
 assertSeries1450OPTGCatalog();
 assertSeries1450OPTHCatalog();
+assertPlatformRailingSharedViews();
 assertSeries1450PlatformCatalog();
 assertSeries1450AdditionalNoindexCatalogs();
 assertSeries1450ColumnsCatalog();
