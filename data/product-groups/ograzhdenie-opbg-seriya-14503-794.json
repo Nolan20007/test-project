@@ -55,7 +55,7 @@
   "schemaNameTemplate": "Ограждение площадки {model} серия 1.450.3-7.94",
   "schemaDescriptionTemplate": "Ограждение площадки {model} по серии 1.450.3-7.94. Длина {lengthCm} см ({lengthMm} мм), высота {heightMm} мм (H), масса {weightFormatted} кг.",
   "schemaMpnTemplate": "{id}",
-  "schemaImage": "images/ograzhdenie-opbg/vid-1.webp",
+  "schemaImage": "images/ograzhdeniya-ploshchadok/vid-1.webp",
   "schemaBrand": {
     "@type": "Brand",
     "name": "Лестницы и стремянки для колодцев"
