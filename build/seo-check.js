@@ -533,7 +533,7 @@ function assertSeries1450PlatformCatalog() {
     { code: 'PGV', id: 'ploshchadki-pgv-seriya-1-450-3-7-94', csv: 'data/pgv-products-seriya-1-450-3-7-94.csv', page: 'series/1-450-3-7-94/ploshchadki-pgv.html', count: 24 },
     { code: 'PGR', id: 'ploshchadki-pgr-seriya-1-450-3-7-94', csv: 'data/pgr-products-seriya-1-450-3-7-94.csv', page: 'series/1-450-3-7-94/ploshchadki-pgr.html', count: 24 }
   ];
-  const sharedPhotoFamilies = new Set(['PHF', 'PHV', 'PHR', 'PGF', 'PGR']);
+  const sharedPhotoFamilies = new Set(['PHF', 'PHV', 'PHR', 'PGF', 'PGV', 'PGR']);
   const sharedPhoto = 'images/ploshchadki/vid-1.webp';
   const sharedCard = 'images/ploshchadki/vid-1-card.webp';
   for (const file of ['images/ploshchadki/vid-1.png', sharedPhoto, sharedCard, 'images/ploshchadki/vid-1-search.webp']) {
@@ -565,9 +565,6 @@ function assertSeries1450PlatformCatalog() {
         assert.strictEqual(row.image, sharedCard, row.id + ': table thumbnail must use shared card image');
         assert.strictEqual(row.images, sharedPhoto + ';images/' + folder + '/chertezh.webp', row.id + ': product gallery must use shared image and own drawing');
       });
-    } else {
-      assert(page.includes('images/pgv/foto-1.png'), family.code + ': existing PGV image must remain unchanged');
-      assert(page.includes('images/pgv/chertezh.png'), family.code + ': existing PGV drawing must remain unchanged');
     }
     for (const row of rows) {
       const entry = productUrlRegistry.products[family.id] && productUrlRegistry.products[family.id][row.id];
