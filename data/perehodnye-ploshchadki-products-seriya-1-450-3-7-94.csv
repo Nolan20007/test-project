@@ -1,0 +1,7 @@
+id,name,length,width,weight,price,unit,available,image,material,description,images,release
+P2X-7,"Переходная площадка П2Х-7 по серии 1.450.3-7.94",0,,52.4,10480,шт,,images/default-product.svg,,"Выпуск 1; габариты и состав элементов — по спецификации КМ5.",images/default-product.svg,1
+P2X-9,"Переходная площадка П2Х-9 по серии 1.450.3-7.94",0,,57.2,11440,шт,,images/default-product.svg,,"Выпуск 1; габариты и состав элементов — по спецификации КМ5.",images/default-product.svg,1
+PG-7,"Переходная площадка ПГ-7 по серии 1.450.3-7.94",0,70,15.0,3000,шт,,images/default-product.svg,"L70×4,5","Выпуск 2; ширина 700 мм.",images/default-product.svg,2
+PG-9,"Переходная площадка ПГ-9 по серии 1.450.3-7.94",0,90,17.0,3400,шт,,images/default-product.svg,"L70×4,5","Выпуск 2; ширина 900 мм.",images/default-product.svg,2
+PPS-7,"Переходная площадка ППС-7 по серии 1.450.3-7.94",0,70,48.2,9640,шт,,images/default-product.svg,"L70×4,5","Выпуск 2; ширина 700 мм.",images/default-product.svg,2
+PPS-9,"Переходная площадка ППС-9 по серии 1.450.3-7.94",0,90,53.0,10600,шт,,images/default-product.svg,"L70×4,5","Выпуск 2; ширина 900 мм.",images/default-product.svg,2
