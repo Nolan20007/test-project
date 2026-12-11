@@ -1,0 +1,74 @@
+{
+  "id": "perehodnye-ploshchadki-p1-seriya-1-450-3-7-94",
+  "status": "active",
+  "template": "templates/master-template.html",
+  "productFolder": "perehodnye-ploshchadki-p1-seriya-1-450-3-7-94",
+  "catalogPage": "series/1-450-3-7-94/perehodnye-ploshchadki-p1.html",
+  "catalogTitle": "Переходные площадки П1 — серия 1.450.3-7.94",
+  "groupTitle": "Переходные площадки П1 серии 1.450.3-7.94",
+  "headerSubtitle": "Переход с наружной лестницы на площадку здания",
+  "project": "Серия 1.450.3-7.94",
+  "projectFromName": false,
+  "albumReference": "Серия 1.450.3-7.94",
+  "csv": "data/perehodnye-ploshchadki-p1-products.csv",
+  "productIds": [
+    "P1H-7",
+    "P1H-9",
+    "P1G-7",
+    "P1G-9"
+  ],
+  "productLengthField": "length",
+  "productLengthDivisor": 1,
+  "productNameTemplate": "Переходная площадка {model} по серии 1.450.3-7.94",
+  "headerTitleTemplate": "Переходная площадка {model} — серия 1.450.3-7.94",
+  "breadcrumbNameTemplate": "{model}",
+  "skuLineTemplate": "Марка: {model} | Ширина B: {widthMm} мм",
+  "cartItemNameTemplate": "Переходная площадка {model} по серии 1.450.3-7.94, ширина {widthMm} мм",
+  "seoTitleTemplate": "Переходная площадка {model} серия 1.450.3-7.94 — характеристики и цена",
+  "seoDescriptionTemplate": "Переходная площадка {model} по серии 1.450.3-7.94. Ширина {widthMm} мм, {material}, масса {weightFormatted} кг. Цена от {priceFormatted} ₽.",
+  "schemaNameTemplate": "Переходная площадка {model} по серии 1.450.3-7.94",
+  "schemaDescriptionTemplate": "Переходная площадка {model}. {rowDescription}. Ширина B {widthMm} мм, {material}, масса {weightFormatted} кг.",
+  "schemaMpnTemplate": "{id}",
+  "schemaImage": "images/series-1-450-3-7-94/perehodnye-ploshchadki/p1.webp",
+  "schemaBrand": {
+    "@type": "Brand",
+    "name": "Переходные площадки серии 1.450.3-7.94"
+  },
+  "schemaItemCondition": "https://schema.org/NewCondition",
+  "schemaSeller": {
+    "@type": "Organization",
+    "name": "ИП Гневашева Кристина Дмитриевна"
+  },
+  "construction": {
+    "type": "Переходная площадка П1",
+    "availableWidthsMm": [
+      700,
+      900
+    ],
+    "lengthRangeMm": [
+      0,
+      0
+    ]
+  },
+  "allowMissingLength": true,
+  "dimension1Label": "Ширина B",
+  "dimension2Label": "Масса",
+  "otherSizesLabel": "Другие исполнения переходных площадок П1",
+  "otherSizesLinkTextTemplate": "{model} — ширина {widthMm} мм",
+  "groupContentTemplate": "templates/group-content/perehodnye-ploshchadki-p1-seriya-1-450-3-7-94.html",
+  "cartLengthUnit": "none",
+  "buyButtonLabel": "Добавить в корзину",
+  "similarProducts": [],
+  "expectedProductCount": 4,
+  "hideStock": true,
+  "exactPrice": false,
+  "schemaImageFromMainImage": true,
+  "gallery": [
+    {
+      "label": "Вид 1",
+      "webp": "images/series-1-450-3-7-94/perehodnye-ploshchadki/p1.webp",
+      "alt": "Техническая визуализация переходной площадки П1"
+    }
+  ],
+  "schemaProductType": "Переходная площадка"
+}
