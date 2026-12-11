@@ -601,7 +601,7 @@ function assertSeries1450PlatformCatalog() {
 function assertSeries1450AdditionalNoindexCatalogs() {
   const sitemap = fs.readFileSync(path.join(root, 'sitemap.xml'), 'utf8');
   const catalogs = [
-    { file: 'series/1-450-3-7-94/perehodnye-ploshchadki.html', count: 6, label: 'transition platforms' },
+    { file: 'series/1-450-3-7-94/perehodnye-ploshchadki.html', label: 'transition platforms', redirect: true },
     { file: 'series/1-450-3-7-94/svyazi.html', count: 5, label: 'ties' }
   ];
 
@@ -609,6 +609,10 @@ function assertSeries1450AdditionalNoindexCatalogs() {
     const html = fs.readFileSync(path.join(root, catalog.file), 'utf8');
     assert(html.includes('name="robots" content="noindex, follow"'), catalog.label + ': category must remain noindex until source drawings are verified');
     assert(!sitemap.includes('/' + catalog.file), catalog.label + ': noindex category must not be in sitemap');
+    if (catalog.redirect) {
+      assert(html.includes('http-equiv="refresh"') && html.includes('/seriya-1-450-3-7-94.html'), 'transition platforms: legacy URL must redirect to the series index');
+      continue;
+    }
 
     let productPaths = [];
     if (catalog.label === 'ties') {
@@ -664,6 +668,55 @@ function assertSeries1450AdditionalNoindexCatalogs() {
   }
 }
 
+function assertSeries1450TransitionPlatformCatalogs() {
+  const sitemap = fs.readFileSync(path.join(root, 'sitemap.xml'), 'utf8');
+  const groups = [
+    { code: 'P1', id: 'perehodnye-ploshchadki-p1-seriya-1-450-3-7-94', csv: 'data/perehodnye-ploshchadki-p1-products.csv', page: 'series/1-450-3-7-94/perehodnye-ploshchadki-p1.html', image: 'images/series-1-450-3-7-94/perehodnye-ploshchadki/p1.webp', models: ['П1Х-7', 'П1Х-9', 'П1Г-7', 'П1Г-9'] },
+    { code: 'P2', id: 'perehodnye-ploshchadki-p2-seriya-1-450-3-7-94', csv: 'data/perehodnye-ploshchadki-p2-products.csv', page: 'series/1-450-3-7-94/perehodnye-ploshchadki-p2.html', image: 'images/series-1-450-3-7-94/perehodnye-ploshchadki/p2.webp', models: ['П2Х-7', 'П2Х-9', 'П2Г-7', 'П2Г-9'] }
+  ];
+  for (const group of groups) {
+    const rows = readCsv(group.csv);
+    assert.strictEqual(rows.length, 4, group.code + ': expected four executions');
+    const page = fs.readFileSync(path.join(root, group.page), 'utf8');
+    assert(page.includes('name="robots" content="index, follow"'), group.code + ': catalog must be indexable');
+    assert(sitemap.includes('/' + group.page), group.code + ': catalog must be in sitemap');
+    assert(page.includes('src="' + group.image + '"') && page.includes('src="/' + group.image + '"'), group.code + ': technical view must be used in the hero and table');
+    assert(page.includes('Техническая визуализация переходной площадки ' + group.code), group.code + ': image must not be described as a photograph');
+    const schemaMatch = page.match(/<script type="application\/ld\+json">([\s\S]*?"@type": "CollectionPage"[\s\S]*?)<\/script>/);
+    assert(schemaMatch, group.code + ': CollectionPage JSON-LD missing');
+    const collection = JSON.parse(schemaMatch[1]);
+    assert.strictEqual(collection.mainEntity.numberOfItems, 4, group.code + ': ItemList count differs from CSV');
+    for (const row of rows) {
+      const model = String(row.name).match(/П[12][ХГ]-\d+/);
+      assert(model && group.models.includes(model[0]), group.code + ': unexpected model name for ' + row.id);
+      const entry = productUrlRegistry.products[group.id] && productUrlRegistry.products[group.id][row.id];
+      assert(entry && entry.path, group.code + ': URL registry entry missing for ' + row.id);
+      const rowMatch = page.match(new RegExp('<tr id="item-' + row.id + '">[\\s\\S]*?<\\/tr>'));
+      assert(rowMatch, group.code + ': catalog row missing for ' + row.id);
+      assert(rowMatch[0].includes('href="' + entry.path + '"'), group.code + ': product link missing for ' + row.id);
+      assert(rowMatch[0].includes('data-price="' + Number(row.price) + '"'), group.code + ': cart price differs from CSV for ' + row.id);
+      assert(rowMatch[0].includes('data-item-id="' + row.id + '"'), group.code + ': cart SKU differs from CSV for ' + row.id);
+      const displayed = rowMatch[0].match(/<td>([^<]+) руб\.<\/td>/);
+      assert(displayed && displayed[1].replace(/[^\d]/g, '') === String(Number(row.price)), group.code + ': displayed price differs from CSV for ' + row.id);
+      const productPath = path.join(root, entry.path.replace(/^\//, ''));
+      assert(fs.existsSync(productPath), group.code + ': product page missing for ' + row.id);
+      assert(sitemap.includes(entry.path), group.code + ': product page missing from sitemap for ' + row.id);
+      const productHtml = fs.readFileSync(productPath, 'utf8');
+      const product = jsonLdObjects(productHtml, entry.path).find(item => item && item['@type'] === 'Product');
+      assert(product, group.code + ': Product JSON-LD missing for ' + row.id);
+      assert.strictEqual(String(product.sku), row.id, group.code + ': Product SKU differs from CSV for ' + row.id);
+      assert.strictEqual(Number(product.offers && product.offers.price), Number(row.price), group.code + ': Product price differs from CSV for ' + row.id);
+      assert(!productHtml.includes('Цена по запросу'), group.code + ': request-only price text must not appear for ' + row.id);
+      const galleryMatch = productHtml.match(/<script type="application\/json" id="product-gallery-data">([\s\S]*?)<\/script>/);
+      assert(galleryMatch, group.code + ': product gallery data missing for ' + row.id);
+      const gallery = JSON.parse(galleryMatch[1]);
+      assert.strictEqual(gallery.length, 1, group.code + ': expected one shared view for ' + row.id);
+      assert.strictEqual(gallery[0].label, 'Вид 1', group.code + ': gallery label mismatch for ' + row.id);
+      assert.strictEqual(gallery[0].src, '../../' + group.image, group.code + ': gallery image path mismatch for ' + row.id);
+    }
+  }
+  assert(!fs.existsSync(path.join(root, 'картинки/П1Г.webp')) && !fs.existsSync(path.join(root, 'картинки/П2Г.webp')), 'transition platforms: temporary source images must be moved to permanent storage');
+}
 function assertSeries1450ColumnsCatalog() {
   const file = 'series/1-450-3-7-94/kolonny.html';
   const html = fs.readFileSync(path.join(root, file), 'utf8');
@@ -1179,6 +1232,7 @@ function assertProductImageViewerSources() {
     }
   }
 }
+assertSeries1450TransitionPlatformCatalogs();
 assertProductImageViewerSources();
 assert(!/<link\b[^>]*rel=["']canonical["']/i.test(fs.readFileSync(path.join(root, '404.html'), 'utf8')), '404.html must not declare a canonical URL');
 console.log('SEO checks passed: ' + sitemapCount + ' sitemap URLs, ' + productCount + ' CSV-backed Product pages, ' + ntsFeedProducts + ' NTS feed products, robots policy and JSON-LD validated.');
