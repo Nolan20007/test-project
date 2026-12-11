@@ -233,10 +233,11 @@ function assertCsvProducts() {
       const isSeries1450Ladder = /^data\/l(?:gf|gr|xf|xv|xr)-products-seriya-1-450-3-7-94\.csv$/.test(csvFile);
       const isKolonny = /^data\/kolonny-(?:kg|kx)-products-seriya-1-450-3-7-94\.csv$/.test(csvFile);
       const isSvgTie = csvFile === 'data/svyazi-svg-products-seriya-1-450-3-7-94.csv';
-      const lengthCm = isSvgTie ? Number(row.validation_dimension_cm) : (isSeries1450Ladder || isKolonny) ? Number(row.height) / 10 : Number(row.length);
+      const isTransitionPlatform = csvFile === 'data/perehodnye-ploshchadki-p1-products.csv' || csvFile === 'data/perehodnye-ploshchadki-p2-products.csv';
+      const lengthCm = isTransitionPlatform ? 0 : isSvgTie ? Number(row.validation_dimension_cm) : (isSeries1450Ladder || isKolonny) ? Number(row.height) / 10 : Number(row.length);
       const widthMm = Number(row.width) * 10;
       const weight = Number(row.weight).toFixed(2).replace('.', ',');
-      assert(Number.isFinite(lengthCm) && lengthCm > 0, csvFile + '/' + row.id + ': invalid CSV length/height');
+      assert(isTransitionPlatform || (Number.isFinite(lengthCm) && lengthCm > 0), csvFile + '/' + row.id + ': invalid CSV length/height');
       if (!isKolonny) assert(Number.isFinite(widthMm) && widthMm > 0, csvFile + '/' + row.id + ': invalid CSV width');
       assert(Number.isFinite(Number(row.weight)) && Number(row.weight) > 0, csvFile + '/' + row.id + ': invalid CSV weight');
       const isConnector = csvFile === 'data/soedinitelnye-elementy-products.csv';
@@ -249,10 +250,12 @@ function assertCsvProducts() {
       const firstLabel = String(row.dimension1_label || (isConnector ? 'Ширина' : isLgv ? 'Высота изделия' : 'Длина'));
       const secondLabel = String(row.dimension2_label || (isConnector ? 'Высота' : 'Ширина'));
       const isL1L2 = csvFile === 'data/l-1-l-2-sk-2201-88-35-products.csv';
-      const firstDimensionMatches = isKolonny || isSvgTie
+      const firstDimensionMatches = isKolonny || isSvgTie || isTransitionPlatform
         ? object.description.includes('Ширина B ' + widthMm + ' мм')
         : false;
-      const firstDimensionMatchesLegacy = isKolonny
+      const firstDimensionMatchesLegacy = isTransitionPlatform
+        ? object.description.includes('Ширина B ' + widthMm + ' мм')
+        : isKolonny
         ? object.description.includes('Высота H ' + Number(row.height) + ' мм')
         : isLgv
         ? object.description.includes('высота ' + Number(row.height) + ' мм') &&
@@ -285,12 +288,16 @@ function assertCsvProducts() {
         const expectedTieHeight = String(row.height || '').trim() ? Number(row.height) + ' мм' : '—';
         assert(html.includes('<td>Высота H</td><td>' + expectedTieHeight + '</td>'), csvFile + '/' + row.id + ': visible tie height differs from CSV');
         assert(html.includes('<td>Ширина B</td><td>' + widthMm + ' мм</td>'), csvFile + '/' + row.id + ': visible tie width differs from CSV');
-      } else if (!isKolonny) {
+      } else if (!isKolonny && !isTransitionPlatform) {
         assert(object.description.includes(secondLabel.toLowerCase() + ' ' + widthMm + ' мм'), csvFile + '/' + row.id + ': second dimension label/value differs from CSV');
       }
       if (isSkoby || isConnector) {
         assert(html.includes('<td>' + firstLabel + '</td><td>' + row.length + ' см</td>'), csvFile + '/' + row.id + ': visible first dimension differs from CSV');
         assert(html.includes('<td>' + secondLabel + '</td><td>' + row.width + ' см</td>'), csvFile + '/' + row.id + ': visible second dimension differs from CSV');
+      }
+      if (isTransitionPlatform) {
+        assert(html.includes('<td>Ширина B</td><td>' + widthMm + ' мм</td>'), csvFile + '/' + row.id + ': visible transition platform width differs from CSV');
+        assert(html.includes(row.material), csvFile + '/' + row.id + ': transition platform profile type missing');
       }
       if (isKolonny) {
         assert(html.includes('<td>Высота H</td><td>' + row.height + ' мм</td>'), csvFile + '/' + row.id + ': visible column height differs from CSV');
