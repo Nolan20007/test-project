@@ -671,8 +671,8 @@ function assertSeries1450AdditionalNoindexCatalogs() {
 function assertSeries1450TransitionPlatformCatalogs() {
   const sitemap = fs.readFileSync(path.join(root, 'sitemap.xml'), 'utf8');
   const groups = [
-    { code: 'P1', id: 'perehodnye-ploshchadki-p1-seriya-1-450-3-7-94', csv: 'data/perehodnye-ploshchadki-p1-products.csv', page: 'series/1-450-3-7-94/perehodnye-ploshchadki-p1.html', image: 'images/series-1-450-3-7-94/perehodnye-ploshchadki/p1.webp', models: ['П1Х-7', 'П1Х-9', 'П1Г-7', 'П1Г-9'] },
-    { code: 'P2', id: 'perehodnye-ploshchadki-p2-seriya-1-450-3-7-94', csv: 'data/perehodnye-ploshchadki-p2-products.csv', page: 'series/1-450-3-7-94/perehodnye-ploshchadki-p2.html', image: 'images/series-1-450-3-7-94/perehodnye-ploshchadki/p2.webp', models: ['П2Х-7', 'П2Х-9', 'П2Г-7', 'П2Г-9'] }
+    { code: 'P1', title: 'П1', id: 'perehodnye-ploshchadki-p1-seriya-1-450-3-7-94', csv: 'data/perehodnye-ploshchadki-p1-products.csv', page: 'series/1-450-3-7-94/perehodnye-ploshchadki-p1.html', image: 'images/series-1-450-3-7-94/perehodnye-ploshchadki/p1.webp', models: ['П1Х-7', 'П1Х-9', 'П1Г-7', 'П1Г-9'] },
+    { code: 'P2', title: 'П2', id: 'perehodnye-ploshchadki-p2-seriya-1-450-3-7-94', csv: 'data/perehodnye-ploshchadki-p2-products.csv', page: 'series/1-450-3-7-94/perehodnye-ploshchadki-p2.html', image: 'images/series-1-450-3-7-94/perehodnye-ploshchadki/p2.webp', models: ['П2Х-7', 'П2Х-9', 'П2Г-7', 'П2Г-9'] }
   ];
   for (const group of groups) {
     const rows = readCsv(group.csv);
@@ -681,7 +681,7 @@ function assertSeries1450TransitionPlatformCatalogs() {
     assert(page.includes('name="robots" content="index, follow"'), group.code + ': catalog must be indexable');
     assert(sitemap.includes('/' + group.page), group.code + ': catalog must be in sitemap');
     assert(page.includes('src="' + group.image + '"') && page.includes('src="/' + group.image + '"'), group.code + ': technical view must be used in the hero and table');
-    assert(page.includes('Техническая визуализация переходной площадки ' + group.code), group.code + ': image must not be described as a photograph');
+    assert(page.includes('Техническая визуализация переходной площадки ' + group.title), group.code + ': image must not be described as a photograph');
     const schemaMatch = page.match(/<script type="application\/ld\+json">([\s\S]*?"@type": "CollectionPage"[\s\S]*?)<\/script>/);
     assert(schemaMatch, group.code + ': CollectionPage JSON-LD missing');
     const collection = JSON.parse(schemaMatch[1]);
