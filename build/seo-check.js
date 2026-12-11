@@ -52,7 +52,9 @@ const PRODUCT_CSV_FILES = [
   'data/pgr-products-seriya-1-450-3-7-94.csv',
   'data/kolonny-kg-products-seriya-1-450-3-7-94.csv',
   'data/kolonny-kx-products-seriya-1-450-3-7-94.csv',
-  'data/svyazi-svg-products-seriya-1-450-3-7-94.csv'
+  'data/svyazi-svg-products-seriya-1-450-3-7-94.csv',
+  'data/perehodnye-ploshchadki-p1-products.csv',
+  'data/perehodnye-ploshchadki-p2-products.csv'
 ];
 
 function parseCsvLine(line) {
