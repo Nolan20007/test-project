@@ -708,6 +708,8 @@ const ALL_HTML_FILES = [
   'series/1-450-3-7-94/lestnicy-lxv.html',
   'series/1-450-3-7-94/lestnicy-lxr.html',
   'series/1-450-3-7-94/ploshchadki.html',
+  'series/1-450-3-7-94/perehodnye-ploshchadki-p1.html',
+  'series/1-450-3-7-94/perehodnye-ploshchadki-p2.html',
   'series/1-450-3-7-94/ploshchadki-phf.html',
   'series/1-450-3-7-94/ploshchadki-phv.html',
   'series/1-450-3-7-94/ploshchadki-phr.html',
