@@ -4,9 +4,9 @@
   "template": "templates/master-template.html",
   "productFolder": "stremyanki-skh-seriya-14503-794",
   "catalogPage": "series/1-450-3-7-94/stremyanki-skh.html",
-  "catalogTitle": "Пожарные стремянки СХ — серия 1.450.3-7.94",
-  "groupTitle": "Пожарные стремянки СХ серии 1.450.3-7.94",
-  "headerSubtitle": "Пожарные стремянки из холодногнутых стальных профилей",
+  "catalogTitle": "Стремянки СХ — серия 1.450.3-7.94",
+  "groupTitle": "Стремянки СХ серии 1.450.3-7.94",
+  "headerSubtitle": "Стремянки из холодногнутых стальных профилей",
   "project": "Серия 1.450.3-7.94",
   "projectFromName": false,
   "albumReference": "Серия 1.450.3-7.94",
@@ -24,17 +24,17 @@
     "SX-70",
     "SX-82"
   ],
-  "productNameTemplate": "Пожарная стремянка {model}, высота {lengthCm} см",
-  "headerTitleTemplate": "Пожарная стремянка {model} — серия 1.450.3-7.94 ({lengthCm} см)",
-  "breadcrumbNameTemplate": "Пожарная стремянка {model}",
+  "productNameTemplate": "Стремянка {model}, высота {lengthCm} см",
+  "headerTitleTemplate": "Стремянка {model} — серия 1.450.3-7.94 ({lengthCm} см)",
+  "breadcrumbNameTemplate": "Стремянка {model}",
   "skuLineTemplate": "Артикул: {displayId} | Высота: {lengthMm} мм",
-  "cartItemNameTemplate": "Пожарная стремянка {model} по серии 1.450.3-7.94, высота {lengthMm} мм",
+  "cartItemNameTemplate": "Стремянка {model} по серии 1.450.3-7.94, высота {lengthMm} мм",
   "cartLengthUnit": "cm",
   "buyButtonLabel": "Добавить в корзину",
-  "seoTitleTemplate": "Пожарная стремянка {model} по серии 1.450.3-7.94, {lengthCm} см — купить",
-  "seoDescriptionTemplate": "Пожарная стремянка {model} из холодногнутого стального профиля по серии 1.450.3-7.94. Высота {lengthCm} см, ширина {widthMm} мм, масса {weightFormatted} кг.",
-  "schemaNameTemplate": "Пожарная стремянка {model} серия 1.450.3-7.94",
-  "schemaDescriptionTemplate": "Пожарная стремянка {model} по серии 1.450.3-7.94. Высота {lengthCm} см, ширина {widthMm} мм, масса {weightFormatted} кг.",
+  "seoTitleTemplate": "Стремянка {model} по серии 1.450.3-7.94, {lengthCm} см — купить",
+  "seoDescriptionTemplate": "Стремянка {model} из холодногнутого стального профиля по серии 1.450.3-7.94. Высота {lengthCm} см, ширина {widthMm} мм, масса {weightFormatted} кг.",
+  "schemaNameTemplate": "Стремянка {model} серия 1.450.3-7.94",
+  "schemaDescriptionTemplate": "Стремянка {model} по серии 1.450.3-7.94. Высота {lengthCm} см, ширина {widthMm} мм, масса {weightFormatted} кг.",
   "schemaMpnTemplate": "{id}",
   "schemaImage": "images/ssg1/vid-1.webp",
   "schemaBrand": {
@@ -47,7 +47,7 @@
     "name": "ИП Гневашева Кристина Дмитриевна"
   },
   "construction": {
-    "type": "Вертикальная пожарная стремянка из холодногнутого стального профиля",
+    "type": "Вертикальная стальная стремянка из холодногнутого стального профиля",
     "availableWidthsMm": [
       700
     ],
@@ -83,7 +83,7 @@
   "notes": [
     "Параметры подтверждены оригинальными листами серии 1.450.3-7.94.1, выпуск 1: высоты, ширина 700 мм, массы, число ступеней и основные элементы конструкции.",
     "Основные продольные элементы: 2 × L80×80×5; ступени: круглая сталь Ø18 мм. Число ступеней по типоразмерам указано в construction.rungCountByModel.",
-    "Общая фотография повторно не скачивается: используется уже имеющаяся фотография пожарных стремянок СГ. Оригинальный чертёж СХ-28 загружен с карточки AWСтрой и используется как общий чертёж группы."
+    "Общая фотография повторно не скачивается: используется уже имеющаяся фотография стремянок СГ. Оригинальный чертёж СХ-28 загружен с карточки AWСтрой и используется как общий чертёж группы."
   ],
   "stockText": "Наличие уточняется при заказе",
   "priceDisplayTemplate": "от {priceFormatted} ₽"

@@ -428,7 +428,7 @@ function assertSeries1450ColdFormedStairCatalog() {
     const product = jsonLdObjects(html, entry.path).find(item => item && item['@type'] === 'Product');
     assert(product, 'СХ Product JSON-LD missing for ' + row.id);
     assert.strictEqual(String(product.sku), row.id, 'СХ Product SKU differs from CSV for ' + row.id);
-    assert(html.includes('Пожарная стремянка СХ-' + row.id.slice(3)), 'СХ model label missing for ' + row.id);
+    assert(html.includes('Стремянка СХ-' + row.id.slice(3)), 'СХ model label missing for ' + row.id);
     assert(html.includes('Наличие уточняется при заказе'), 'СХ availability must not be presented as confirmed stock');
     assert(html.includes('images/ssg1/vid-1.webp'), 'СХ product page must reuse the SG product photo for ' + row.id);
     assert(html.includes('images/stremyanki-skh/chertezh-1.webp'), 'СХ product page must include the AWStroy drawing for ' + row.id);
