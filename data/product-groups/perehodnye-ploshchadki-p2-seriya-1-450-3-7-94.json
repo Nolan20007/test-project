@@ -27,7 +27,7 @@
   "seoTitleTemplate": "Переходная площадка {model} серия 1.450.3-7.94 — характеристики и цена",
   "seoDescriptionTemplate": "Переходная площадка {model} по серии 1.450.3-7.94. Ширина {widthMm} мм, {material}, масса {weightFormatted} кг. Цена от {priceFormatted} ₽.",
   "schemaNameTemplate": "Переходная площадка {model} по серии 1.450.3-7.94",
-  "schemaDescriptionTemplate": "Переходная площадка {model}. {rowDescription}. Ширина {widthMm} мм, {material}, масса {weightFormatted} кг.",
+  "schemaDescriptionTemplate": "Переходная площадка {model}. {rowDescription}. Ширина B {widthMm} мм, {material}, масса {weightFormatted} кг.",
   "schemaMpnTemplate": "{id}",
   "schemaImage": "images/series-1-450-3-7-94/perehodnye-ploshchadki/p2.webp",
   "schemaBrand": {
