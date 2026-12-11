@@ -4,9 +4,9 @@
   "template": "templates/master-template.html",
   "productFolder": "pozharnye-stremyanki-seriya-14503-794",
   "catalogPage": "ssg1.html",
-  "catalogTitle": "Пожарные стремянки СГ серия 1.450.3-7.94",
-  "groupTitle": "Пожарные стремянки СГ серия 1.450.3-7.94",
-  "headerSubtitle": "Пожарная стремянка для эвакуации и проведения аварийно-спасательных работ",
+  "catalogTitle": "Стремянки СГ серия 1.450.3-7.94",
+  "groupTitle": "Стремянки СГ серия 1.450.3-7.94",
+  "headerSubtitle": "Стальная стремянка для подъёма и спуска при обслуживании инженерных сооружений",
   "project": "Серия 1.450.3-7.94",
   "projectFromName": false,
   "albumReference": "Серия 1.450.3-7.94",
@@ -24,19 +24,19 @@
     "SG-70",
     "SG-82"
   ],
-  "productNameTemplate": "Пожарная стремянка {model}, высота {lengthCm} см",
-  "headerTitleTemplate": "Пожарная стремянка {model} — серия 1.450.3-7.94 ({lengthCm} см)",
+  "productNameTemplate": "Стремянка {model}, высота {lengthCm} см",
+  "headerTitleTemplate": "Стремянка {model} — серия 1.450.3-7.94 ({lengthCm} см)",
   "breadcrumbNameTemplate": "Стремянка {model}",
   "skuLineTemplate": "Артикул: {displayId} | Длина: {lengthMm} мм",
   "stockText": "✓ В наличии на складе",
   "priceDisplayTemplate": "от {priceFormatted} ₽",
-  "cartItemNameTemplate": "Пожарная стремянка {model} по серии 1.450.3-7.94, длина {lengthMm} мм",
+  "cartItemNameTemplate": "Стремянка {model} по серии 1.450.3-7.94, длина {lengthMm} мм",
   "cartLengthUnit": "cm",
   "buyButtonLabel": "Добавить в корзину",
-  "seoTitleTemplate": "Пожарная стремянка {model} по серии 1.450.3-7.94, {lengthCm} см — купить",
-  "seoDescriptionTemplate": "Купить пожарную стремянку {model} по серии 1.450.3-7.94, Выпуск 2. Высота {lengthCm} см, масса {weightFormatted} кг. От производителя, доставка по России.",
-  "schemaNameTemplate": "Пожарная стремянка Серия 1.450.3-7.94 {model}",
-  "schemaDescriptionTemplate": "Пожарная стремянка Серия 1.450.3-7.94 {model}. Высота {lengthCm} см, ширина {widthMm} мм, масса {weightFormatted} кг.",
+  "seoTitleTemplate": "Стремянка {model} по серии 1.450.3-7.94, {lengthCm} см — купить",
+  "seoDescriptionTemplate": "Купить стремянку {model} по серии 1.450.3-7.94, Выпуск 2. Высота {lengthCm} см, масса {weightFormatted} кг. От производителя, доставка по России.",
+  "schemaNameTemplate": "Стремянка Серия 1.450.3-7.94 {model}",
+  "schemaDescriptionTemplate": "Стремянка Серия 1.450.3-7.94 {model}. Высота {lengthCm} см, ширина {widthMm} мм, масса {weightFormatted} кг.",
   "schemaMpnTemplate": "{id}",
   "schemaImage": "images/ssg1/vid-search.webp",
   "schemaBrand": {
@@ -49,7 +49,7 @@
     "name": "ИП Гневашева Кристина Дмитриевна"
   },
   "construction": {
-    "type": "Вертикальная стационарная пожарная лестница типа П1",
+    "type": "Вертикальная стационарная стремянка типа П1",
     "availableWidthsMm": [
       700
     ],
@@ -62,17 +62,17 @@
     {
       "label": "Вид 1",
       "webp": "../../images/ssg1/vid-1.webp",
-      "alt": "Пожарная стремянка Серия 1.450.3-7.94 {model} — общий вид"
+      "alt": "Стремянка Серия 1.450.3-7.94 {model} — общий вид"
     },
     {
       "label": "Фото 1",
       "webp": "../../images/ssg1/foto-1.webp",
-      "alt": "Пожарная стремянка {model} — фотография 1"
+      "alt": "Стремянка {model} — фотография 1"
     },
     {
       "label": "Фото 2",
       "webp": "../../images/ssg1/foto-2.webp",
-      "alt": "Пожарная стремянка {model} — фотография 2"
+      "alt": "Стремянка {model} — фотография 2"
     },
     {
       "label": "Альбом",
@@ -82,11 +82,11 @@
     {
       "label": "Чертёж",
       "webp": "../../images/ssg1/chertezh.webp",
-      "alt": "Чертёж пожарной стремянки {model}"
+      "alt": "Чертёж стремянки {model}"
     }
   ],
   "notes": [
-    "SEO title, description, canonical URLs and Open Graph values reproduce the existing fire-stair pages.",
+    "SEO title, description, canonical URLs and Open Graph values reproduce the existing product pages.",
     "Product URLs are defined only in data/product-urls.json; never derive a URL from the SKU.",
     "Product JSON-LD uses images/ssg1/vid-search.webp, while Open Graph and the gallery use images/ssg1/vid-1.webp.",
     "Keep the exact legacy Product and BreadcrumbList structured data, including seller and item condition."
@@ -95,7 +95,7 @@
   "similarProducts": [
     "ograzhdenie-osg-seriya-14503-794"
   ],
-  "otherSizesLabel": "Пожарные стремянки СГ серии 1.450.3-7.94",
+  "otherSizesLabel": "Стремянки СГ серии 1.450.3-7.94",
   "otherSizesLinkTextTemplate": "{model} — {lengthCm} см",
   "similarProductLabelTemplate": "{model} — {lengthCm} см"
 }
