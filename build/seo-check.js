@@ -713,7 +713,7 @@ function assertSeries1450TransitionPlatformCatalogs() {
       assert(rowMatch[0].includes('data-price="' + Number(row.price) + '"'), group.code + ': cart price differs from CSV for ' + row.id);
       assert(rowMatch[0].includes('data-item-id="' + row.id + '"'), group.code + ': cart SKU differs from CSV for ' + row.id);
       assert(rowMatch[0].includes('<td>' + Number(row.width_mm) + '</td><td>' + Number(row.height) + '</td><td>' + Number(row.length_mm) + '</td>'), group.code + ': catalog dimensions differ from CSV for ' + row.id);
-      const displayed = rowMatch[0].match(/<td>([^<]+) руб\.<\/td>/);
+      const displayed = rowMatch[0].match(/<td(?:\s[^>]*)?>([^<]+) руб\.<\/td>/);
       assert(displayed && displayed[1].replace(/[^\d]/g, '') === String(Number(row.price)), group.code + ': displayed price differs from CSV for ' + row.id);
       const productPath = path.join(root, entry.path.replace(/^\//, ''));
       assert(fs.existsSync(productPath), group.code + ': product page missing for ' + row.id);
@@ -734,6 +734,26 @@ function assertSeries1450TransitionPlatformCatalogs() {
   }
   assert(!fs.existsSync(path.join(root, 'картинки/П1Г.png')) && !fs.existsSync(path.join(root, 'картинки/П2Г.png')) && !fs.existsSync(path.join(root, 'картинки/П1Г.webp')) && !fs.existsSync(path.join(root, 'картинки/П2Г.webp')), 'transition platforms: temporary source images must be moved to permanent storage');
 }
+function assertSeries1450PriceCellClasses() {
+  const catalogs = [
+    'series/1-450-3-7-94/perehodnye-ploshchadki-p1.html',
+    'series/1-450-3-7-94/perehodnye-ploshchadki-p2.html',
+    'series/1-450-3-7-94/ograzhdeniya-olg.html',
+    'series/1-450-3-7-94/ograzhdeniya-olh.html',
+    'series/1-450-3-7-94/ograzhdeniya-opbh.html'
+  ];
+  for (const file of catalogs) {
+    const html = fs.readFileSync(path.join(root, file), 'utf8');
+    const rows = [...html.matchAll(/<tr id="item-[^"]+"[^>]*>([\s\S]*?)<\/tr>/g)];
+    assert(rows.length > 0, file + ': generated nomenclature rows are missing');
+    assert(html.includes('.nomenclature-table td.weight-cell') && html.includes('.nomenclature-table td.price-cell'), file + ': semantic weight/price styles are missing');
+    rows.forEach((match, index) => {
+      assert(match[1].includes('class="weight-cell"'), file + ': row ' + (index + 1) + ' must mark the mass cell');
+      assert(match[1].includes('class="price-cell"'), file + ': row ' + (index + 1) + ' must mark the price cell');
+    });
+  }
+}
+
 function assertSeries1450ColumnsCatalog() {
   const file = 'series/1-450-3-7-94/kolonny.html';
   const html = fs.readFileSync(path.join(root, file), 'utf8');
@@ -1249,6 +1269,7 @@ function assertProductImageViewerSources() {
     }
   }
 }
+assertSeries1450PriceCellClasses();
 assertSeries1450TransitionPlatformCatalogs();
 assertProductImageViewerSources();
 assert(!/<link\b[^>]*rel=["']canonical["']/i.test(fs.readFileSync(path.join(root, '404.html'), 'utf8')), '404.html must not declare a canonical URL');
