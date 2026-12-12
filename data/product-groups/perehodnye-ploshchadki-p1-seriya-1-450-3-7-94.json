@@ -22,12 +22,12 @@
   "productNameTemplate": "Переходная площадка {model} по серии 1.450.3-7.94",
   "headerTitleTemplate": "Переходная площадка {model} — серия 1.450.3-7.94",
   "breadcrumbNameTemplate": "{model}",
-  "skuLineTemplate": "Марка: {model} | Ширина B: {widthMm} мм",
-  "cartItemNameTemplate": "Переходная площадка {model} по серии 1.450.3-7.94, ширина {widthMm} мм",
+  "skuLineTemplate": "Марка: {model} | Ширина B: {widthMm} мм | Высота H: 1360 мм | Длина: 980 мм",
+  "cartItemNameTemplate": "Переходная площадка {model} по серии 1.450.3-7.94, ширина {widthMm} мм, высота 1360 мм, длина 980 мм",
   "seoTitleTemplate": "Переходная площадка {model} серия 1.450.3-7.94 — характеристики и цена",
-  "seoDescriptionTemplate": "Переходная площадка {model} по серии 1.450.3-7.94. Ширина {widthMm} мм, {material}, масса {weightFormatted} кг. Цена от {priceFormatted} ₽.",
+  "seoDescriptionTemplate": "Переходная площадка {model} по серии 1.450.3-7.94. Ширина B {widthMm} мм, высота H 1360 мм, длина 980 мм, {material}, масса {weightFormatted} кг. Цена от {priceFormatted} ₽.",
   "schemaNameTemplate": "Переходная площадка {model} по серии 1.450.3-7.94",
-  "schemaDescriptionTemplate": "Переходная площадка {model}. {rowDescription}. Ширина B {widthMm} мм, {material}, масса {weightFormatted} кг.",
+  "schemaDescriptionTemplate": "Переходная площадка {model}. {rowDescription}. Ширина B {widthMm} мм, высота H 1360 мм, длина 980 мм, {material}, масса {weightFormatted} кг.",
   "schemaMpnTemplate": "{id}",
   "schemaImage": "images/series-1-450-3-7-94/perehodnye-ploshchadki/p1.webp",
   "schemaBrand": {
@@ -46,11 +46,11 @@
       900
     ],
     "lengthRangeMm": [
-      0,
-      0
-    ]
+      980,
+      980
+    ],
+    "heightMm": 1360
   },
-  "allowMissingLength": true,
   "dimension1Label": "Ширина B",
   "dimension2Label": "Масса",
   "otherSizesLabel": "Другие исполнения переходных площадок П1",

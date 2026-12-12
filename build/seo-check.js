@@ -234,10 +234,10 @@ function assertCsvProducts() {
       const isKolonny = /^data\/kolonny-(?:kg|kx)-products-seriya-1-450-3-7-94\.csv$/.test(csvFile);
       const isSvgTie = csvFile === 'data/svyazi-svg-products-seriya-1-450-3-7-94.csv';
       const isTransitionPlatform = csvFile === 'data/perehodnye-ploshchadki-p1-products.csv' || csvFile === 'data/perehodnye-ploshchadki-p2-products.csv';
-      const lengthCm = isTransitionPlatform ? 0 : isSvgTie ? Number(row.validation_dimension_cm) : (isSeries1450Ladder || isKolonny) ? Number(row.height) / 10 : Number(row.length);
+      const lengthCm = isTransitionPlatform ? Number(row.length) : isSvgTie ? Number(row.validation_dimension_cm) : (isSeries1450Ladder || isKolonny) ? Number(row.height) / 10 : Number(row.length);
       const widthMm = Number(row.width) * 10;
       const weight = Number(row.weight).toFixed(2).replace('.', ',');
-      assert(isTransitionPlatform || (Number.isFinite(lengthCm) && lengthCm > 0), csvFile + '/' + row.id + ': invalid CSV length/height');
+      assert(Number.isFinite(lengthCm) && lengthCm > 0, csvFile + '/' + row.id + ': invalid CSV length/height');
       if (!isKolonny) assert(Number.isFinite(widthMm) && widthMm > 0, csvFile + '/' + row.id + ': invalid CSV width');
       assert(Number.isFinite(Number(row.weight)) && Number(row.weight) > 0, csvFile + '/' + row.id + ': invalid CSV weight');
       const isConnector = csvFile === 'data/soedinitelnye-elementy-products.csv';
@@ -251,10 +251,10 @@ function assertCsvProducts() {
       const secondLabel = String(row.dimension2_label || (isConnector ? 'Высота' : 'Ширина'));
       const isL1L2 = csvFile === 'data/l-1-l-2-sk-2201-88-35-products.csv';
       const firstDimensionMatches = isKolonny || isSvgTie || isTransitionPlatform
-        ? object.description.includes('Ширина B ' + widthMm + ' мм')
+        ? object.description.includes('Ширина B ' + widthMm + ' мм') && object.description.includes('высота H ' + Number(row.height) + ' мм') && object.description.includes('длина ' + Number(row.length_mm) + ' мм')
         : false;
       const firstDimensionMatchesLegacy = isTransitionPlatform
-        ? object.description.includes('Ширина B ' + widthMm + ' мм')
+        ? object.description.includes('Ширина B ' + widthMm + ' мм') && object.description.includes('высота H ' + Number(row.height) + ' мм') && object.description.includes('длина ' + Number(row.length_mm) + ' мм')
         : isKolonny
         ? object.description.includes('Высота H ' + Number(row.height) + ' мм')
         : isLgv
@@ -297,6 +297,8 @@ function assertCsvProducts() {
       }
       if (isTransitionPlatform) {
         assert(html.includes('<td>Ширина B</td><td>' + widthMm + ' мм</td>'), csvFile + '/' + row.id + ': visible transition platform width differs from CSV');
+        assert(html.includes('<td>Высота H</td><td>' + Number(row.height) + ' мм</td>'), csvFile + '/' + row.id + ': visible transition platform height differs from CSV');
+        assert(html.includes('<td>Длина</td><td>' + Number(row.length_mm) + ' мм</td>'), csvFile + '/' + row.id + ': visible transition platform length differs from CSV');
         assert(html.includes(row.material), csvFile + '/' + row.id + ': transition platform profile type missing');
       }
       if (isKolonny) {
@@ -688,6 +690,9 @@ function assertSeries1450TransitionPlatformCatalogs() {
     assert(page.includes('name="robots" content="index, follow"'), group.code + ': catalog must be indexable');
     assert(sitemap.includes('/' + group.page), group.code + ': catalog must be in sitemap');
     assert(page.includes('src="' + group.image + '"') && page.includes('src="/' + group.image + '"'), group.code + ': technical view must be used in the hero and table');
+    const sourceImage = group.image.replace(/\\.webp$/i, '.png');
+    assert(fs.existsSync(path.join(root, sourceImage)) && fs.existsSync(path.join(root, group.image)), group.code + ': permanent PNG source and generated WebP must exist');
+    assert(page.includes('<th>Ширина B, мм</th><th>Высота H, мм</th><th>Длина, мм</th>'), group.code + ': catalog must show only the approved three dimensions');
     assert(page.includes('Техническая визуализация переходной площадки ' + group.title), group.code + ': image must not be described as a photograph');
     const schemaMatch = page.match(/<script type="application\/ld\+json">([\s\S]*?"@type": "CollectionPage"[\s\S]*?)<\/script>/);
     assert(schemaMatch, group.code + ': CollectionPage JSON-LD missing');
@@ -703,6 +708,7 @@ function assertSeries1450TransitionPlatformCatalogs() {
       assert(rowMatch[0].includes('href="' + entry.path + '"'), group.code + ': product link missing for ' + row.id);
       assert(rowMatch[0].includes('data-price="' + Number(row.price) + '"'), group.code + ': cart price differs from CSV for ' + row.id);
       assert(rowMatch[0].includes('data-item-id="' + row.id + '"'), group.code + ': cart SKU differs from CSV for ' + row.id);
+      assert(rowMatch[0].includes('<td>' + Number(row.width_mm) + '</td><td>' + Number(row.height) + '</td><td>' + Number(row.length_mm) + '</td>'), group.code + ': catalog dimensions differ from CSV for ' + row.id);
       const displayed = rowMatch[0].match(/<td>([^<]+) руб\.<\/td>/);
       assert(displayed && displayed[1].replace(/[^\d]/g, '') === String(Number(row.price)), group.code + ': displayed price differs from CSV for ' + row.id);
       const productPath = path.join(root, entry.path.replace(/^\//, ''));
@@ -722,7 +728,7 @@ function assertSeries1450TransitionPlatformCatalogs() {
       assert.strictEqual(gallery[0].src, '../../' + group.image, group.code + ': gallery image path mismatch for ' + row.id);
     }
   }
-  assert(!fs.existsSync(path.join(root, 'картинки/П1Г.webp')) && !fs.existsSync(path.join(root, 'картинки/П2Г.webp')), 'transition platforms: temporary source images must be moved to permanent storage');
+  assert(!fs.existsSync(path.join(root, 'картинки/П1Г.png')) && !fs.existsSync(path.join(root, 'картинки/П2Г.png')) && !fs.existsSync(path.join(root, 'картинки/П1Г.webp')) && !fs.existsSync(path.join(root, 'картинки/П2Г.webp')), 'transition platforms: temporary source images must be moved to permanent storage');
 }
 function assertSeries1450ColumnsCatalog() {
   const file = 'series/1-450-3-7-94/kolonny.html';
