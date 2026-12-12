@@ -744,7 +744,7 @@ function assertSeries1450PriceCellClasses() {
   ];
   for (const file of catalogs) {
     const html = fs.readFileSync(path.join(root, file), 'utf8');
-    const rows = [...html.matchAll(/<tr id="item-[^"]+"[^>]*>([\\s\\S]*?)<\\/tr>/g)];
+    const rows = [...html.matchAll(/<tr id="item-[^"]+"[^>]*>([\s\S]*?)<\/tr>/g)];
     assert(rows.length > 0, file + ': generated nomenclature rows are missing');
     assert(html.includes('.nomenclature-table td.weight-cell') && html.includes('.nomenclature-table td.price-cell'), file + ': semantic weight/price styles are missing');
     rows.forEach((match, index) => {
