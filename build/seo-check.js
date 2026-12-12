@@ -690,7 +690,7 @@ function assertSeries1450TransitionPlatformCatalogs() {
     assert(page.includes('name="robots" content="index, follow"'), group.code + ': catalog must be indexable');
     assert(sitemap.includes('/' + group.page), group.code + ': catalog must be in sitemap');
     assert(page.includes('src="' + group.image + '"') && page.includes('src="/' + group.image + '"'), group.code + ': technical view must be used in the hero and table');
-    const sourceImage = group.image.replace(/\\.webp$/i, '.png');
+    const sourceImage = group.image.replace(/\.webp$/i, '.png');
     assert(fs.existsSync(path.join(root, sourceImage)) && fs.existsSync(path.join(root, group.image)), group.code + ': permanent PNG source and generated WebP must exist');
     assert(page.includes('<th>Ширина B, мм</th><th>Высота H, мм</th><th>Длина, мм</th>'), group.code + ': catalog must show only the approved three dimensions');
     assert(page.includes('Техническая визуализация переходной площадки ' + group.title), group.code + ': image must not be described as a photograph');
