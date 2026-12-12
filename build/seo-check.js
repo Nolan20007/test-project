@@ -250,9 +250,13 @@ function assertCsvProducts() {
       const firstLabel = String(row.dimension1_label || (isConnector ? 'Ширина' : isLgv ? 'Высота изделия' : 'Длина'));
       const secondLabel = String(row.dimension2_label || (isConnector ? 'Высота' : 'Ширина'));
       const isL1L2 = csvFile === 'data/l-1-l-2-sk-2201-88-35-products.csv';
-      const firstDimensionMatches = isKolonny || isSvgTie || isTransitionPlatform
-        ? object.description.includes('Ширина B ' + widthMm + ' мм') && object.description.includes('высота H ' + Number(row.height) + ' мм') && object.description.includes('длина ' + Number(row.length_mm) + ' мм')
-        : false;
+      const firstDimensionMatches = isKolonny || isSvgTie
+        ? object.description.includes('Ширина B ' + widthMm + ' мм')
+        : isTransitionPlatform
+          ? object.description.includes('Ширина B ' + widthMm + ' мм') &&
+            object.description.includes('высота H ' + Number(row.height) + ' мм') &&
+            object.description.includes('длина ' + Number(row.length_mm) + ' мм')
+          : false;
       const firstDimensionMatchesLegacy = isTransitionPlatform
         ? object.description.includes('Ширина B ' + widthMm + ' мм') && object.description.includes('высота H ' + Number(row.height) + ' мм') && object.description.includes('длина ' + Number(row.length_mm) + ' мм')
         : isKolonny
