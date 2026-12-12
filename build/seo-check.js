@@ -639,7 +639,7 @@ function assertSeries1450AdditionalNoindexCatalogs() {
         assert(Number(row.price) > 0, 'ties: final price must be present in CSV for ' + row.id);
         assert(rowMatch[0].includes('data-price="' + Number(row.price) + '"'), 'ties: cart price differs from CSV for ' + row.id);
         assert(rowMatch[0].includes('data-item-id="' + row.id + '"'), 'ties: cart ID differs from CSV for ' + row.id);
-        const displayedPrice = rowMatch[0].match(/<td>([^<]+) руб\.<\/td>/);
+        const displayedPrice = rowMatch[0].match(/<td(?: class="price-cell")?>([^<]+) руб\.<\/td>/);
         assert(displayedPrice && displayedPrice[1].replace(/[^\d]/g, '') === String(Number(row.price)), 'ties: displayed price differs from CSV for ' + row.id);
         assert(rowMatch[0].includes('/images/series-1-450-3-7-94/svyazi.svg'), 'ties: SVG thumbnail is missing for ' + row.id);
         const link = rowMatch[0].match(/href=["'](\/products\/[^"']+)["']/);
