@@ -803,3 +803,8 @@ textarea[aria-invalid="true"]:focus {
         bottom: 8px !important;
     }
 }
+
+
+/* Единое оформление цены и массы во всех таблицах серии 1.450. */
+.nomenclature-table--series-1450 td.weight-cell { color: inherit !important; font-weight: 400 !important; }
+.nomenclature-table--series-1450 td.price-cell { color: var(--primary-color) !important; font-weight: 700 !important; }

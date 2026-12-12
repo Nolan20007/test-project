@@ -639,7 +639,7 @@ function assertSeries1450AdditionalNoindexCatalogs() {
         assert(Number(row.price) > 0, 'ties: final price must be present in CSV for ' + row.id);
         assert(rowMatch[0].includes('data-price="' + Number(row.price) + '"'), 'ties: cart price differs from CSV for ' + row.id);
         assert(rowMatch[0].includes('data-item-id="' + row.id + '"'), 'ties: cart ID differs from CSV for ' + row.id);
-        const displayedPrice = rowMatch[0].match(/<td>([^<]+) руб\.<\/td>/);
+        const displayedPrice = rowMatch[0].match(/<td(?: class="price-cell")?>([^<]+) руб\.<\/td>/);
         assert(displayedPrice && displayedPrice[1].replace(/[^\d]/g, '') === String(Number(row.price)), 'ties: displayed price differs from CSV for ' + row.id);
         assert(rowMatch[0].includes('/images/series-1-450-3-7-94/svyazi.svg'), 'ties: SVG thumbnail is missing for ' + row.id);
         const link = rowMatch[0].match(/href=["'](\/products\/[^"']+)["']/);
@@ -736,27 +736,51 @@ function assertSeries1450TransitionPlatformCatalogs() {
 }
 function assertSeries1450PriceCellClasses() {
   const catalogs = [
-    'series/1-450-3-7-94/perehodnye-ploshchadki-p1.html',
-    'series/1-450-3-7-94/perehodnye-ploshchadki-p2.html',
+    'lestnitsy-lgv-seriya-1-450-3-7-94.html',
+    'ograzhdenie-osg-seriya-1-450-3-7-94.html',
+    'ograzhdenie-oskh-seriya-1-450-3-7-94.html',
+    'series/1-450-3-7-94/stremyanki-skh.html',
     'series/1-450-3-7-94/ograzhdeniya-olg.html',
     'series/1-450-3-7-94/ograzhdeniya-olh.html',
-    'series/1-450-3-7-94/ograzhdeniya-opbh.html',
-    'series/1-450-3-7-94/stremyanki-skh.html',
+    'series/1-450-3-7-94/ograzhdeniya-oskh.html',
+    'series/1-450-3-7-94/ograzhdeniya-opbg.html',
     'series/1-450-3-7-94/ograzhdeniya-optg.html',
-    'series/1-450-3-7-94/ograzhdeniya-opth.html'
+    'series/1-450-3-7-94/ograzhdeniya-opbh.html',
+    'series/1-450-3-7-94/ograzhdeniya-opth.html',
+    'series/1-450-3-7-94/svyazi.html',
+    'series/1-450-3-7-94/kolonny.html',
+    'series/1-450-3-7-94/ploshchadki-pgv.html',
+    'series/1-450-3-7-94/ploshchadki-pgr.html',
+    'series/1-450-3-7-94/ploshchadki-pgf.html',
+    'series/1-450-3-7-94/ploshchadki-phv.html',
+    'series/1-450-3-7-94/ploshchadki-phf.html',
+    'series/1-450-3-7-94/ploshchadki-phr.html',
+    'series/1-450-3-7-94/perehodnye-ploshchadki-p1.html',
+    'series/1-450-3-7-94/perehodnye-ploshchadki-p2.html',
+    'series/1-450-3-7-94/lestnicy-lgf.html',
+    'series/1-450-3-7-94/lestnicy-lgr.html',
+    'series/1-450-3-7-94/lestnicy-lxv.html',
+    'series/1-450-3-7-94/lestnicy-lxf.html',
+    'series/1-450-3-7-94/lestnicy-lxr.html'
   ];
+  const commonCss = fs.readFileSync(path.join(root, 'css/common.css'), 'utf8');
+  assert(commonCss.includes('.nomenclature-table--series-1450 td.weight-cell') &&
+    commonCss.includes('font-weight: 400 !important') &&
+    commonCss.includes('.nomenclature-table--series-1450 td.price-cell') &&
+    commonCss.includes('font-weight: 700 !important'),
+    'series 1.450: shared price/weight styles must keep mass regular and price bold blue');
+
   for (const file of catalogs) {
     const html = fs.readFileSync(path.join(root, file), 'utf8');
     const rows = [...html.matchAll(/<tr id="item-[^"]+"[^>]*>([\s\S]*?)<\/tr>/g)];
     assert(rows.length > 0, file + ': generated nomenclature rows are missing');
-    assert(html.includes('.nomenclature-table td.weight-cell') && html.includes('.nomenclature-table td.price-cell'), file + ': semantic weight/price styles are missing');
+    assert(html.includes('nomenclature-table--series-1450'), file + ': shared series 1.450 table class is missing');
     rows.forEach((match, index) => {
       assert(match[1].includes('class="weight-cell"'), file + ': row ' + (index + 1) + ' must mark the mass cell');
       assert(match[1].includes('class="price-cell"'), file + ': row ' + (index + 1) + ' must mark the price cell');
     });
   }
 }
-
 function assertSeries1450ColumnsCatalog() {
   const file = 'series/1-450-3-7-94/kolonny.html';
   const html = fs.readFileSync(path.join(root, file), 'utf8');
