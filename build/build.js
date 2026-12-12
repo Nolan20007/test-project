@@ -375,6 +375,8 @@ function buildTable(products, enableCollapse, dimensionHeaders, options = {}) {
 
   const total = products.length;
   const needCollapse = enableCollapse && total > COLLAPSE_THRESHOLD;
+  const semanticPriceCells = options.semanticPriceCells === true || options.series1450PriceCells === true;
+  const tableClasses = ['nomenclature-table', options.compactTable ? 'nomenclature-table--compact' : '', options.series1450PriceCells ? 'nomenclature-table--series-1450' : ''].filter(Boolean).join(' ');
 
   const getRowPrice = p => { const csvPrice = parseFloat(String(p.price || '').replace(',', '.')) || 0; if (csvPrice > 0) return csvPrice; const weight = parseFloat(String(p.weight || '').replace(',', '.')); return Number(options.pricePerKg) > 0 && Number.isFinite(weight) && weight > 0 ? Math.round(weight * Number(options.pricePerKg)) : 0; };
   const hasPricedProducts = products.some(p => getRowPrice(p) > 0);
@@ -386,7 +388,7 @@ function buildTable(products, enableCollapse, dimensionHeaders, options = {}) {
   const hasSecondDimension = headers.length > 1;
   const extraDimensions = Array.isArray(options.extraDimensions) ? options.extraDimensions : [];
   const dimensionHeaderHtml = headers.map(header => '<th>' + esc(header) + '</th>').join('') + extraDimensions.map(item => '<th>' + esc(item.label) + '</th>').join('');
-  let html = `<table class="nomenclature-table${options.compactTable ? ' nomenclature-table--compact' : ''}"><thead><tr>
+  let html = `<table class="${tableClasses}"><thead><tr>
     ${options.hideThumbnail ? '' : '<th>' + esc(options.thumbnailHeader || 'Фото') + '</th>'}<th>Изделие</th>${options.hidePrimaryDimension ? extraDimensions.map(item => '<th>' + esc(item.label) + '</th>').join('') : dimensionHeaderHtml}${hasStepCount ? '<th>Ступени, шт</th>' : ''}
     <th>Масса, кг</th><th>Цена</th><th>ед. изм.</th>${hasAvailability ? '<th>Наличие</th>' : ''}${hasPricedProducts ? '<th>Количество</th><th>Корзина</th>' : ''}</tr></thead><tbody>`;
 
@@ -426,8 +428,8 @@ function buildTable(products, enableCollapse, dimensionHeaders, options = {}) {
     const extraDimensionCells = extraDimensions.map(item => { const raw = Number(p[item.field]); const divisor = Number(item.divisor) > 0 ? Number(item.divisor) : 1; const value = p[item.field] && Number.isFinite(raw) ? String(raw / divisor) : (p[item.field] || '—'); return `<td>${esc(value)}</td>`; }).join('');
     html += `<tr id="${anchor}"${hiddenStyle}>
       ${options.hideThumbnail ? '' : `<td class="product-thumb-cell">${imageHtml}</td>`}
-      <td>${nameHtml}</td>${options.hidePrimaryDimension ? '' : `<td>${length}</td>${hasSecondDimension ? `<td>${width}</td>` : ''}`}${extraDimensionCells}${stepsCell}<td${options.semanticPriceCells ? ' class="weight-cell"' : ''}>${weight}</td>
-      <td${options.semanticPriceCells ? ' class="price-cell"' : ''}>${priceCell}</td><td>${unit}</td>${hasAvailability ? `<td>${availabilityCell}</td>` : ''}${orderCells}
+      <td>${nameHtml}</td>${options.hidePrimaryDimension ? '' : `<td>${length}</td>${hasSecondDimension ? `<td>${width}</td>` : ''}`}${extraDimensionCells}${stepsCell}<td${semanticPriceCells ? ' class="weight-cell"' : ''}>${weight}</td>
+      <td${semanticPriceCells ? ' class="price-cell"' : ''}>${priceCell}</td><td>${unit}</td>${hasAvailability ? `<td>${availabilityCell}</td>` : ''}${orderCells}
     </tr>`;
   });
 
@@ -435,7 +437,7 @@ function buildTable(products, enableCollapse, dimensionHeaders, options = {}) {
 
   if (needCollapse) {
     const uid = 'tbl-' + Math.random().toString(36).slice(2, 8);
-    html = html.replace('<table class="nomenclature-table"', `<table id="${uid}" class="nomenclature-table"`);
+    html = html.replace('<table class="' + tableClasses + '"' , '<table id="' + uid + '" class="' + tableClasses + '"' );
     html += `<div class="table-toggle-wrap">
       <button type="button" class="table-toggle-btn" data-target="${uid}" data-total="${total}" onclick="toggleTableRows(this)">
         Показать все (${total}) ▾
@@ -1480,6 +1482,7 @@ function build() {
 
     const allProducts = [];
     const isPriceList = page.html === 'price-list.html';
+    const isSeries1450Catalog = page.html.startsWith('series/1-450-3-7-94/') || ['lestnitsy-lgv-seriya-1-450-3-7-94.html', 'ograzhdenie-osg-seriya-1-450-3-7-94.html', 'ograzhdenie-oskh-seriya-1-450-3-7-94.html'].includes(page.html);
 
     page.tables.forEach(t => {
       const csvFiles = Array.isArray(t.csvs) ? t.csvs : [t.csv];
@@ -1497,7 +1500,8 @@ function build() {
         products.sort((a, b) => Number(a.angle) - Number(b.angle) || Number(a.height) - Number(b.height) || String(a.id).localeCompare(String(b.id), 'ru'));
       }
       if (!isPriceList) allProducts.push(...products);
-      const newHtml = replaceContainer(html, t.id, buildTable(products, isPriceList, t.dimensionHeaders, t));
+      const tableOptions = isSeries1450Catalog ? { ...t, semanticPriceCells: true, series1450PriceCells: true } : t;
+      const newHtml = replaceContainer(html, t.id, buildTable(products, isPriceList, t.dimensionHeaders, tableOptions));
       if (newHtml !== html) {
         html = newHtml; changedThisPage = true;
         console.log(`  ✅ ${page.html} → #${t.id} (${products.length} строк из ${csvFiles.length} CSV)`);
