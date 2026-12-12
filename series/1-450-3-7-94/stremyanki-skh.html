@@ -474,7 +474,8 @@
         .nomenclature-table th { background-color: var(--primary-color); color: white; font-weight: 500; }
         .nomenclature-table tr:nth-child(even) { background-color: #f9f9f9; }
         .nomenclature-table td:nth-child(2) { font-weight: 500; color: var(--primary-color); }
-        .nomenclature-table td:nth-child(6) { font-weight: 600; color: var(--primary-color); white-space: nowrap; }
+        .nomenclature-table td.weight-cell { font-weight: 400; color: inherit; white-space: nowrap; }
+        .nomenclature-table td.price-cell { font-weight: 600; color: var(--primary-color); white-space: nowrap; }
         .nomenclature-table .availability-icon { color: #4CAF50; font-size: 1.2em; }
         /* Таблица СХ занимает ширину контейнера; на узких экранах прокручивается внутри него. */
         #nomenclature-container {
@@ -509,15 +510,6 @@
         .nomenclature-table.nomenclature-table--compact td:nth-child(8) { min-width: 126px; }
         .nomenclature-table.nomenclature-table--compact th:last-child,
         .nomenclature-table.nomenclature-table--compact td:last-child { min-width: 112px; }
-        /* В таблице СХ шестая колонка — цена, седьмая — единица измерения. */
-        .nomenclature-table.nomenclature-table--compact td:nth-child(6) {
-            font-weight: 600;
-            color: var(--primary-color);
-        }
-        .nomenclature-table.nomenclature-table--compact td:nth-child(7) {
-            font-weight: 400;
-            color: inherit;
-        }
         .angle-filter { width: 100%; justify-content: flex-start; box-sizing: border-box; }
         .series-pricing-title { text-align: left; }
 

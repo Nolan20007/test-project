@@ -740,7 +740,10 @@ function assertSeries1450PriceCellClasses() {
     'series/1-450-3-7-94/perehodnye-ploshchadki-p2.html',
     'series/1-450-3-7-94/ograzhdeniya-olg.html',
     'series/1-450-3-7-94/ograzhdeniya-olh.html',
-    'series/1-450-3-7-94/ograzhdeniya-opbh.html'
+    'series/1-450-3-7-94/ograzhdeniya-opbh.html',
+    'series/1-450-3-7-94/stremyanki-skh.html',
+    'series/1-450-3-7-94/ograzhdeniya-optg.html',
+    'series/1-450-3-7-94/ograzhdeniya-opth.html'
   ];
   for (const file of catalogs) {
     const html = fs.readFileSync(path.join(root, file), 'utf8');
