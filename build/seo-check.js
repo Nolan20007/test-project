@@ -713,7 +713,7 @@ function assertSeries1450TransitionPlatformCatalogs() {
       assert(rowMatch[0].includes('data-price="' + Number(row.price) + '"'), group.code + ': cart price differs from CSV for ' + row.id);
       assert(rowMatch[0].includes('data-item-id="' + row.id + '"'), group.code + ': cart SKU differs from CSV for ' + row.id);
       assert(rowMatch[0].includes('<td>' + Number(row.width_mm) + '</td><td>' + Number(row.height) + '</td><td>' + Number(row.length_mm) + '</td>'), group.code + ': catalog dimensions differ from CSV for ' + row.id);
-      const displayed = rowMatch[0].match(/<td>([^<]+) руб\.<\/td>/);
+      const displayed = rowMatch[0].match(/<td(?:\s[^>]*)?>([^<]+) руб\.<\/td>/);
       assert(displayed && displayed[1].replace(/[^\d]/g, '') === String(Number(row.price)), group.code + ': displayed price differs from CSV for ' + row.id);
       const productPath = path.join(root, entry.path.replace(/^\//, ''));
       assert(fs.existsSync(productPath), group.code + ': product page missing for ' + row.id);
