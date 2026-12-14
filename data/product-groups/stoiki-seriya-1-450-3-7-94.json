@@ -61,5 +61,6 @@
   "indexable": false,
   "hideGallery": true,
   "hideStock": true,
-  "schemaImageFromMainImage": false
+  "schemaImageFromMainImage": false,
+  "exactPrice": true
 }
