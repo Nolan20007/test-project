@@ -889,6 +889,8 @@ function assertSeries1450StandPages() {
     assert(!sitemap.includes(productPath), row.id + ': noindex product page must not be in sitemap');
     const html = fs.readFileSync(absolute, 'utf8');
     assert(html.includes('name="robots" content="noindex, follow"'), row.id + ': page must remain noindex until approved drawing is supplied');
+    const displayModel = row.name.match(/СТХ-22|СТлХ-22|СТГ-22|СТлГ-22/)[0];
+    assert(html.includes(displayModel), row.id + ': Cyrillic model mark must be displayed');
     assert(html.includes('<td>Высота Hс</td><td>2200 мм</td>'), row.id + ': height differs from source');
     assert(html.includes('<td>Масса</td><td>' + Number(row.weight).toFixed(2).replace('.', ',') + ' кг</td>'), row.id + ': mass differs from source');
     assert(html.includes('data-price="' + Number(row.price) + '"'), row.id + ': final price missing');
