@@ -13,7 +13,8 @@
   "csv": "data/dobornye-elementy-products.csv",
   "productIds": [
     "D1X",
-    "D2",
+    "D2X",
+    "D2G",
     "D3X-1",
     "D3X-2",
     "D4X-1",
@@ -102,7 +103,7 @@
   "cartLengthUnit": "none",
   "buyButtonLabel": "Добавить в корзину",
   "similarProducts": [],
-  "expectedProductCount": 46,
+  "expectedProductCount": 47,
   "hideGallery": true,
   "hideStock": true,
   "exactPrice": false,
