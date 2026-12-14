@@ -859,6 +859,7 @@ function assertSeries1450ColumnsCatalog() {
   assert.strictEqual(new Set(links).size, 24, 'columns: product links must be unique');
 }
 
+// Keep the stand catalog and product pages noindex until approved AWСтрой visuals are available.
 function assertSeries1450StandPages() {
   const csvFile = 'data/stoiki-products-seriya-1-450-3-7-94.csv';
   const pagePath = 'series/1-450-3-7-94/stoiki.html';
