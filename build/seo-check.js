@@ -324,8 +324,7 @@ function assertCsvProducts() {
       if (isStand) {
         const visibleWeight = Number(row.weight).toFixed(2).replace('.', ',');
         assert(html.includes('<td>Высота Hс</td><td>' + Number(row.height) + ' мм</td>'), csvFile + '/' + row.id + ': stand height differs from source');
-        assert(html.includes('<td>Исполнение</td><td>' + row.execution + '</td>'), csvFile + '/' + row.id + ': stand execution differs from CSV');
-        assert(html.includes('<td>Вариант</td><td>' + row.variant + '</td>'), csvFile + '/' + row.id + ': stand variant differs from CSV');
+        assert(html.includes('<td>Исполнение</td><td>' + row.description + '</td>'), csvFile + '/' + row.id + ': stand execution/variant differs from CSV');
         assert(html.includes('<td>Масса</td><td>' + visibleWeight + ' кг</td>'), csvFile + '/' + row.id + ': stand mass differs from CSV');
         assert(html.includes('data-price="' + Number(row.price) + '"'), csvFile + '/' + row.id + ': final stand price missing from cart controls');
         assert(html.includes('Добавить в корзину'), csvFile + '/' + row.id + ': standard cart control missing');
@@ -894,6 +893,9 @@ function assertSeries1450StandPages() {
     assert(html.includes('<td>Масса</td><td>' + Number(row.weight).toFixed(2).replace('.', ',') + ' кг</td>'), row.id + ': mass differs from source');
     assert(html.includes('data-price="' + Number(row.price) + '"'), row.id + ': final price missing');
     assert(!html.includes('Цена по запросу'), row.id + ': final price must be public');
+    const formattedPrice = Number(row.price).toLocaleString('ru-RU');
+    assert(html.includes(formattedPrice + ' ₽'), row.id + ': exact final price must be shown without a "from" prefix');
+    assert(!html.includes('от ' + formattedPrice + ' ₽'), row.id + ': stands must show exact prices, not "from" prices');
     assert(!/class=["']mp-gallery["']/.test(html), row.id + ': placeholder product gallery must remain absent');
     const schema = jsonLdObjects(html, productPath)[0];
     assert(schema && schema['@type'] === 'Product', row.id + ': Product JSON-LD missing');
