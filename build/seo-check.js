@@ -1326,6 +1326,8 @@ function assertSeries1450DobornyCatalog() {
   assert(page.includes('id="nomenclature-container"'), 'Doborny catalog nomenclature container is missing');
   assert(page.includes('Номенклатура доборных элементов'), 'Doborny catalog heading is missing');
   assert(page.includes('Количество позиций:</strong><span class="description">46</span>'), 'Doborny catalog count must match the CSV');
+  const seriesPage = fs.readFileSync(path.join(root, 'seriya-1-450-3-7-94.html'), 'utf8');
+  assert(seriesPage.includes('<p><strong>Номенклатура:</strong> 46 позиций, выпуски 1 и 2</p>'), 'Series landing card must show the current 46-position doborny catalog');
   assert(page.includes('<h1>Доборные элементы серии 1.450.3-7.94</h1>'), 'Doborny catalog H1 must identify the correct group');
   assert(page.includes('"position": 3, "name": "Доборные элементы", "item": "' + SITE_URL + '/series/1-450-3-7-94/dobornye-elementy.html"'), 'Doborny BreadcrumbList must point to the correct catalog');
   assert(!page.includes('"name": "Лестницы ЛГВ"') && !page.includes('<h1>Лестницы ЛГВ'), 'Copied LGV breadcrumb/header must not remain in doborny catalog');
