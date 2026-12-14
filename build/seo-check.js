@@ -54,7 +54,8 @@ const PRODUCT_CSV_FILES = [
   'data/kolonny-kx-products-seriya-1-450-3-7-94.csv',
   'data/svyazi-svg-products-seriya-1-450-3-7-94.csv',
   'data/perehodnye-ploshchadki-p1-products.csv',
-  'data/perehodnye-ploshchadki-p2-products.csv'
+  'data/perehodnye-ploshchadki-p2-products.csv',
+  'data/dobornye-elementy-products.csv'
 ];
 
 function parseCsvLine(line) {
@@ -234,11 +235,12 @@ function assertCsvProducts() {
       const isKolonny = /^data\/kolonny-(?:kg|kx)-products-seriya-1-450-3-7-94\.csv$/.test(csvFile);
       const isSvgTie = csvFile === 'data/svyazi-svg-products-seriya-1-450-3-7-94.csv';
       const isTransitionPlatform = csvFile === 'data/perehodnye-ploshchadki-p1-products.csv' || csvFile === 'data/perehodnye-ploshchadki-p2-products.csv';
-      const lengthCm = isTransitionPlatform ? Number(row.length) : isSvgTie ? Number(row.validation_dimension_cm) : (isSeries1450Ladder || isKolonny) ? Number(row.height) / 10 : Number(row.length);
+      const isDobor = csvFile === 'data/dobornye-elementy-products.csv';
+      const lengthCm = isDobor ? (String(row.length || '').trim() ? Number(row.length) / 10 : 0) : isTransitionPlatform ? Number(row.length) : isSvgTie ? Number(row.validation_dimension_cm) : (isSeries1450Ladder || isKolonny) ? Number(row.height) / 10 : Number(row.length);
       const widthMm = Number(row.width) * 10;
       const weight = Number(row.weight).toFixed(2).replace('.', ',');
-      assert(Number.isFinite(lengthCm) && lengthCm > 0, csvFile + '/' + row.id + ': invalid CSV length/height');
-      if (!isKolonny) assert(Number.isFinite(widthMm) && widthMm > 0, csvFile + '/' + row.id + ': invalid CSV width');
+      if (!isDobor) assert(Number.isFinite(lengthCm) && lengthCm > 0, csvFile + '/' + row.id + ': invalid CSV length/height');
+      if (!isKolonny && !isDobor) assert(Number.isFinite(widthMm) && widthMm > 0, csvFile + '/' + row.id + ': invalid CSV width');
       assert(Number.isFinite(Number(row.weight)) && Number(row.weight) > 0, csvFile + '/' + row.id + ': invalid CSV weight');
       const isConnector = csvFile === 'data/soedinitelnye-elementy-products.csv';
       const isSkoby = csvFile === 'data/skoby-dlya-kolodcev-products.csv';
@@ -250,14 +252,14 @@ function assertCsvProducts() {
       const firstLabel = String(row.dimension1_label || (isConnector ? 'Ширина' : isLgv ? 'Высота изделия' : 'Длина'));
       const secondLabel = String(row.dimension2_label || (isConnector ? 'Высота' : 'Ширина'));
       const isL1L2 = csvFile === 'data/l-1-l-2-sk-2201-88-35-products.csv';
-      const firstDimensionMatches = isKolonny || isSvgTie
+      const firstDimensionMatches = isDobor ? true : isKolonny || isSvgTie
         ? object.description.includes('Ширина B ' + widthMm + ' мм')
         : isTransitionPlatform
           ? object.description.includes('Ширина B ' + widthMm + ' мм') &&
             object.description.includes('высота H ' + Number(row.height) + ' мм') &&
             object.description.includes('длина ' + Number(row.length_mm) + ' мм')
           : false;
-      const firstDimensionMatchesLegacy = isTransitionPlatform
+      const firstDimensionMatchesLegacy = isDobor ? true : isTransitionPlatform
         ? object.description.includes('Ширина B ' + widthMm + ' мм') && object.description.includes('высота H ' + Number(row.height) + ' мм') && object.description.includes('длина ' + Number(row.length_mm) + ' мм')
         : isKolonny
         ? object.description.includes('Высота H ' + Number(row.height) + ' мм')
@@ -292,7 +294,7 @@ function assertCsvProducts() {
         const expectedTieHeight = String(row.height || '').trim() ? Number(row.height) + ' мм' : '—';
         assert(html.includes('<td>Высота H</td><td>' + expectedTieHeight + '</td>'), csvFile + '/' + row.id + ': visible tie height differs from CSV');
         assert(html.includes('<td>Ширина B</td><td>' + widthMm + ' мм</td>'), csvFile + '/' + row.id + ': visible tie width differs from CSV');
-      } else if (!isKolonny && !isTransitionPlatform) {
+      } else if (!isKolonny && !isTransitionPlatform && !isDobor) {
         assert(object.description.includes(secondLabel.toLowerCase() + ' ' + widthMm + ' мм'), csvFile + '/' + row.id + ': second dimension label/value differs from CSV');
       }
       if (isSkoby || isConnector) {
@@ -310,6 +312,14 @@ function assertCsvProducts() {
         assert(html.includes('<td>Масса</td><td>' + Number(row.weight).toFixed(2).replace('.', ',') + ' кг</td>'), csvFile + '/' + row.id + ': visible column weight differs from CSV');
         const expectedCartCall = ',' + Number(row.price) + ',' + (Number(row.height) / 10) + ',' + Number(row.weight) + ')';
         assert(html.includes(expectedCartCall), csvFile + '/' + row.id + ': cart must receive column height in centimetres');
+      }
+      if (isDobor) {
+        assert(html.includes(row.description), csvFile + '/' + row.id + ': confirmed description/dimensions missing from product page');
+        assert(html.includes('<td>Масса</td><td>' + weight + ' кг</td>'), csvFile + '/' + row.id + ': visible mass differs from CSV');
+        assert(html.includes('data-price="' + Number(row.price) + '"'), csvFile + '/' + row.id + ': final price missing from cart controls');
+        assert(html.includes('Добавить в корзину'), csvFile + '/' + row.id + ': standard cart control missing');
+        assert(!html.includes('Цена по запросу'), csvFile + '/' + row.id + ': priced dobor element must not be quote-only');
+        assert(!/class=["']mp-gallery["']/.test(html) && !object.image, csvFile + '/' + row.id + ': image/gallery must remain absent until supplied');
       }
       if (isLgv) {
         assert(html.includes('<td>Высота изделия</td><td>' + row.height + ' мм (' + (Number(row.height) / 10) + ' см)</td>'), csvFile + '/' + row.id + ': visible product height differs from CSV');
@@ -1296,7 +1306,56 @@ function assertProductImageViewerSources() {
     }
   }
 }
+function assertSeries1450DobornyCatalog() {
+  const pagePath = 'series/1-450-3-7-94/dobornye-elementy.html';
+  const csvPath = 'data/dobornye-elementy-products.csv';
+  const groupId = 'dobornye-elementy-seriya-1-450-3-7-94';
+  const page = fs.readFileSync(path.join(root, pagePath), 'utf8');
+  const rows = readCsv(csvPath);
+  assert.strictEqual(rows.length, 46, 'Doborny catalog must contain 46 verified executions');
+  const d2Row = rows.find(row => row.id === 'D2');
+  assert(d2Row, 'Common Doborny D2 execution is missing');
+  assert.strictEqual(Number(d2Row.weight), 0.3, 'Doborny D2 mass must match the original nomenclature');
+  assert.strictEqual(Number(d2Row.price), 60, 'Doborny D2 final price must match its confirmed mass');
+  assert(!rows.some(row => row.id === 'D2X' || row.id === 'D2G'), 'D2 must remain a single common mark without X/G suffixes');
+  const v4 = rows.find(row => row.id === 'V-4');
+  assert(v4, 'Doborny DВ-4 execution is missing');
+  assert.strictEqual(Number(v4.weight), 11.9, 'Doborny DВ-4 mass must match the original KM6.1 schedule');
+  assert.strictEqual(Number(v4.price), 2380, 'Doborny DВ-4 final price must match its corrected mass');
+  assert(page.includes('name="robots" content="index, follow"'), 'Doborny catalog must be indexable');
+  assert(page.includes('id="nomenclature-container"'), 'Doborny catalog nomenclature container is missing');
+  assert(page.includes('Номенклатура доборных элементов'), 'Doborny catalog heading is missing');
+  assert(page.includes('Количество позиций:</strong><span class="description">46</span>'), 'Doborny catalog count must match the CSV');
+  const seriesPage = fs.readFileSync(path.join(root, 'seriya-1-450-3-7-94.html'), 'utf8');
+  assert(seriesPage.includes('<p><strong>Номенклатура:</strong> 46 позиций, выпуски 1 и 2</p>'), 'Series landing card must show the current 46-position doborny catalog');
+  assert(page.includes('<h1>Доборные элементы серии 1.450.3-7.94</h1>'), 'Doborny catalog H1 must identify the correct group');
+  assert(page.includes('"position": 3, "name": "Доборные элементы", "item": "' + SITE_URL + '/series/1-450-3-7-94/dobornye-elementy.html"'), 'Doborny BreadcrumbList must point to the correct catalog');
+  assert(!page.includes('"name": "Лестницы ЛГВ"') && !page.includes('<h1>Лестницы ЛГВ'), 'Copied LGV breadcrumb/header must not remain in doborny catalog');
+  assert(!page.includes('<th>Фото</th>') && !page.includes('<div class="image-section">'), 'Doborny catalog must not display product photos');
+  assert(page.includes('class="weight-cell"') && page.includes('class="price-cell"'), 'Doborny catalog must use semantic mass and price cells');
+  for (const row of rows) {
+    const entry = productUrlRegistry.products[groupId] && productUrlRegistry.products[groupId][row.id];
+    assert(entry && entry.path, 'Doborny product URL missing for ' + row.id);
+    assert(page.includes('href="' + entry.path + '"'), 'Doborny catalog link missing for ' + row.id);
+    assert(page.includes('id="item-' + row.id + '"'), 'Doborny catalog row missing for ' + row.id);
+    assert(page.includes('data-item-id="' + row.id + '"'), 'Doborny cart ID differs from CSV for ' + row.id);
+    assert(page.includes('data-price="' + Number(row.price) + '"'), 'Doborny table price differs from CSV for ' + row.id);
+    const productPath = entry.path.replace(/^\/+/, '');
+    const productHtml = fs.readFileSync(path.join(root, productPath), 'utf8');
+    const product = jsonLdObjects(productHtml, entry.path).find(item => item && item['@type'] === 'Product');
+    assert(product, 'Doborny Product JSON-LD missing for ' + row.id);
+    assert.strictEqual(String(product.sku), row.id, 'Doborny Product SKU differs from CSV for ' + row.id);
+    assert.strictEqual(Number(product.offers && product.offers.price), Number(row.price), 'Doborny Product price differs from CSV for ' + row.id);
+    assert(product.description.includes('масса ' + Number(row.weight).toFixed(2).replace('.', ',') + ' кг'), 'Doborny Product JSON-LD mass differs from CSV for ' + row.id);
+    assert(productHtml.includes(row.description), 'Doborny confirmed parameters missing from product page for ' + row.id);
+    assert(productHtml.includes('<td>Масса</td><td>' + Number(row.weight).toFixed(2).replace('.', ',') + ' кг</td>'), 'Doborny visible mass differs from CSV for ' + row.id);
+    assert(!product.image && !productHtml.includes('class="mp-gallery"'), 'Doborny product pages must remain without photos for ' + row.id);
+    assert(!productHtml.includes('Цена по запросу'), 'Priced dobor product must not show quote-only text for ' + row.id);
+    assert(!/200\s*руб\s*\/\s*кг|масса\s*[×x*]\s*200/i.test(productHtml), 'Internal pricing method must not be public for ' + row.id);
+  }
+}
 assertSeries1450PriceCellClasses();
+assertSeries1450DobornyCatalog();
 assertSeries1450TransitionPlatformCatalogs();
 assertProductImageViewerSources();
 assert(!/<link\b[^>]*rel=["']canonical["']/i.test(fs.readFileSync(path.join(root, '404.html'), 'utf8')), '404.html must not declare a canonical URL');
