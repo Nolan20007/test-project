@@ -1312,7 +1312,7 @@ function assertSeries1450DobornyCatalog() {
   const groupId = 'dobornye-elementy-seriya-1-450-3-7-94';
   const page = fs.readFileSync(path.join(root, pagePath), 'utf8');
   const rows = readCsv(csvPath);
-  assert.strictEqual(rows.length, 46, 'Doborny catalog must contain 46 verified executions');
+  assert.strictEqual(rows.length, 47, 'Doborny catalog must contain 47 verified executions');
   assert(page.includes('name="robots" content="index, follow"'), 'Doborny catalog must be indexable');
   assert(page.includes('id="nomenclature-container"'), 'Doborny catalog nomenclature container is missing');
   assert(page.includes('Номенклатура доборных элементов'), 'Doborny catalog heading is missing');
