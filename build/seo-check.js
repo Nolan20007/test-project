@@ -55,7 +55,8 @@ const PRODUCT_CSV_FILES = [
   'data/svyazi-svg-products-seriya-1-450-3-7-94.csv',
   'data/perehodnye-ploshchadki-p1-products.csv',
   'data/perehodnye-ploshchadki-p2-products.csv',
-  'data/dobornye-elementy-products.csv'
+  'data/dobornye-elementy-products.csv',
+  'data/stoiki-products-seriya-1-450-3-7-94.csv'
 ];
 
 function parseCsvLine(line) {
@@ -213,8 +214,10 @@ function assertCsvProducts() {
 
   for (const file of productFiles) {
     const html = fs.readFileSync(file, 'utf8');
-    const isSvgTiePage = file.split(path.sep).join('/').includes('/products/svyazi-seriya-1-450-3-7-94/');
-    if (/<meta\b[^>]*name=["']robots["'][^>]*content=["'][^"']*noindex/i.test(html) && !isSvgTiePage) continue;
+    const normalizedFile = file.split(path.sep).join('/');
+    const isSvgTiePage = normalizedFile.includes('/products/svyazi-seriya-1-450-3-7-94/');
+    const isStandPage = normalizedFile.includes('/products/stoiki-seriya-1-450-3-7-94/');
+    if (/<meta\b[^>]*name=["']robots["'][^>]*content=["'][^"']*noindex/i.test(html) && !isSvgTiePage && !isStandPage) continue;
     for (const object of jsonLdObjects(html, path.relative(root, file))) {
       if (object && object['@type'] === 'Product' && object.sku) {
         assert(!productsBySku.has(String(object.sku)), 'duplicate Product JSON-LD sku: ' + object.sku);
@@ -234,13 +237,14 @@ function assertCsvProducts() {
       const isSeries1450Ladder = /^data\/l(?:gf|gr|xf|xv|xr)-products-seriya-1-450-3-7-94\.csv$/.test(csvFile);
       const isKolonny = /^data\/kolonny-(?:kg|kx)-products-seriya-1-450-3-7-94\.csv$/.test(csvFile);
       const isSvgTie = csvFile === 'data/svyazi-svg-products-seriya-1-450-3-7-94.csv';
+      const isStand = csvFile === 'data/stoiki-products-seriya-1-450-3-7-94.csv';
       const isTransitionPlatform = csvFile === 'data/perehodnye-ploshchadki-p1-products.csv' || csvFile === 'data/perehodnye-ploshchadki-p2-products.csv';
       const isDobor = csvFile === 'data/dobornye-elementy-products.csv';
-      const lengthCm = isDobor ? (String(row.length || '').trim() ? Number(row.length) / 10 : 0) : isTransitionPlatform ? Number(row.length) : isSvgTie ? Number(row.validation_dimension_cm) : (isSeries1450Ladder || isKolonny) ? Number(row.height) / 10 : Number(row.length);
+      const lengthCm = isStand ? Number(row.height) / 10 : isDobor ? (String(row.length || '').trim() ? Number(row.length) / 10 : 0) : isTransitionPlatform ? Number(row.length) : isSvgTie ? Number(row.validation_dimension_cm) : (isSeries1450Ladder || isKolonny) ? Number(row.height) / 10 : Number(row.length);
       const widthMm = Number(row.width) * 10;
       const weight = Number(row.weight).toFixed(2).replace('.', ',');
       if (!isDobor) assert(Number.isFinite(lengthCm) && lengthCm > 0, csvFile + '/' + row.id + ': invalid CSV length/height');
-      if (!isKolonny && !isDobor) assert(Number.isFinite(widthMm) && widthMm > 0, csvFile + '/' + row.id + ': invalid CSV width');
+      if (!isKolonny && !isDobor && !isStand) assert(Number.isFinite(widthMm) && widthMm > 0, csvFile + '/' + row.id + ': invalid CSV width');
       assert(Number.isFinite(Number(row.weight)) && Number(row.weight) > 0, csvFile + '/' + row.id + ': invalid CSV weight');
       const isConnector = csvFile === 'data/soedinitelnye-elementy-products.csv';
       const isSkoby = csvFile === 'data/skoby-dlya-kolodcev-products.csv';
@@ -252,14 +256,18 @@ function assertCsvProducts() {
       const firstLabel = String(row.dimension1_label || (isConnector ? 'Ширина' : isLgv ? 'Высота изделия' : 'Длина'));
       const secondLabel = String(row.dimension2_label || (isConnector ? 'Высота' : 'Ширина'));
       const isL1L2 = csvFile === 'data/l-1-l-2-sk-2201-88-35-products.csv';
-      const firstDimensionMatches = isDobor ? true : isKolonny || isSvgTie
+      const firstDimensionMatches = isDobor ? true : isStand
+        ? object.description.includes('Высота Hс ' + Number(row.height) + ' мм')
+        : isKolonny || isSvgTie
         ? object.description.includes('Ширина B ' + widthMm + ' мм')
         : isTransitionPlatform
           ? object.description.includes('Ширина B ' + widthMm + ' мм') &&
             object.description.includes('высота H ' + Number(row.height) + ' мм') &&
             object.description.includes('длина ' + Number(row.length_mm) + ' мм')
           : false;
-      const firstDimensionMatchesLegacy = isDobor ? true : isTransitionPlatform
+      const firstDimensionMatchesLegacy = isDobor ? true : isStand
+        ? object.description.includes('Высота Hс ' + Number(row.height) + ' мм')
+        : isTransitionPlatform
         ? object.description.includes('Ширина B ' + widthMm + ' мм') && object.description.includes('высота H ' + Number(row.height) + ' мм') && object.description.includes('длина ' + Number(row.length_mm) + ' мм')
         : isKolonny
         ? object.description.includes('Высота H ' + Number(row.height) + ' мм')
@@ -294,7 +302,7 @@ function assertCsvProducts() {
         const expectedTieHeight = String(row.height || '').trim() ? Number(row.height) + ' мм' : '—';
         assert(html.includes('<td>Высота H</td><td>' + expectedTieHeight + '</td>'), csvFile + '/' + row.id + ': visible tie height differs from CSV');
         assert(html.includes('<td>Ширина B</td><td>' + widthMm + ' мм</td>'), csvFile + '/' + row.id + ': visible tie width differs from CSV');
-      } else if (!isKolonny && !isTransitionPlatform && !isDobor) {
+      } else if (!isKolonny && !isTransitionPlatform && !isDobor && !isStand) {
         assert(object.description.includes(secondLabel.toLowerCase() + ' ' + widthMm + ' мм'), csvFile + '/' + row.id + ': second dimension label/value differs from CSV');
       }
       if (isSkoby || isConnector) {
@@ -312,6 +320,17 @@ function assertCsvProducts() {
         assert(html.includes('<td>Масса</td><td>' + Number(row.weight).toFixed(2).replace('.', ',') + ' кг</td>'), csvFile + '/' + row.id + ': visible column weight differs from CSV');
         const expectedCartCall = ',' + Number(row.price) + ',' + (Number(row.height) / 10) + ',' + Number(row.weight) + ')';
         assert(html.includes(expectedCartCall), csvFile + '/' + row.id + ': cart must receive column height in centimetres');
+      }
+      if (isStand) {
+        const visibleWeight = Number(row.weight).toFixed(2).replace('.', ',');
+        assert(html.includes('<td>Высота Hс</td><td>' + Number(row.height) + ' мм</td>'), csvFile + '/' + row.id + ': stand height differs from source');
+        assert(html.includes('<td>Исполнение</td><td>' + row.description + '</td>'), csvFile + '/' + row.id + ': stand execution/variant differs from CSV');
+        assert(html.includes('<td>Масса</td><td>' + visibleWeight + ' кг</td>'), csvFile + '/' + row.id + ': stand mass differs from CSV');
+        assert(html.includes('data-price="' + Number(row.price) + '"'), csvFile + '/' + row.id + ': final stand price missing from cart controls');
+        assert(html.includes('Добавить в корзину'), csvFile + '/' + row.id + ': standard cart control missing');
+        assert(!html.includes('Цена по запросу'), csvFile + '/' + row.id + ': priced stand must not be quote-only');
+        assert(!/class=["']mp-gallery["']/.test(html) && !object.image, csvFile + '/' + row.id + ': stand gallery/image must remain absent until approved drawings are supplied');
+        assert(/name=["']robots["'][^>]*content=["']noindex, follow["']/.test(html), csvFile + '/' + row.id + ': stand page must remain noindex until approved drawings are supplied');
       }
       if (isDobor) {
         assert(html.includes(row.description), csvFile + '/' + row.id + ': confirmed description/dimensions missing from product page');
@@ -840,35 +859,55 @@ function assertSeries1450ColumnsCatalog() {
   assert.strictEqual(new Set(links).size, 24, 'columns: product links must be unique');
 }
 
+// Keep the stand catalog and product pages noindex until approved AWСтрой visuals are available.
 function assertSeries1450StandPages() {
-  const page = fs.readFileSync(path.join(root, 'series/1-450-3-7-94/stoiki.html'), 'utf8');
+  const csvFile = 'data/stoiki-products-seriya-1-450-3-7-94.csv';
+  const pagePath = 'series/1-450-3-7-94/stoiki.html';
+  const groupId = 'stoiki-seriya-1-450-3-7-94';
+  const rows = readCsv(csvFile);
+  const page = fs.readFileSync(path.join(root, pagePath), 'utf8');
   const sitemap = fs.readFileSync(path.join(root, 'sitemap.xml'), 'utf8');
-  assert(page.includes('name="robots" content="noindex, follow"'), 'stands category must remain noindex until drawings are added');
-  assert(!sitemap.includes('/series/1-450-3-7-94/stoiki.html'), 'stands category must not be in sitemap while noindex');
-  const products = [
-    { id: 'STX-22', mark: 'СТХ-22', slug: 'stoika-stx-22', height: 2200, mass: null },
-    { id: 'STLX-22', mark: 'СТлХ-22', slug: 'stoika-stlx-22', height: 2200, mass: null },
-    { id: 'STG-22', mark: 'СТГ-22', slug: 'stoika-stg-22', height: 2200, mass: '17,0' }
-  ];
-  assert.strictEqual((page.match(/class="series-product-card"/g) || []).length, 3, 'stands: expected three unique model cards');
-  for (const product of products) {
-    const file = 'products/stoiki-seriya-1-450-3-7-94/' + product.slug + '.html';
-    assert(fs.existsSync(path.join(root, file)), 'stand page missing: ' + product.mark);
-    assert(page.includes('href="/' + file + '"'), 'stand link missing: ' + product.mark);
-    const html = fs.readFileSync(path.join(root, file), 'utf8');
-    assert(html.includes('name="robots" content="noindex, follow"'), product.mark + ': page must remain noindex until original drawing is added');
-    assert(!sitemap.includes('/' + file), product.mark + ': noindex page must not be in sitemap');
-    assert(html.includes('<td>Высота H</td><td>' + product.height + ' мм</td>'), product.mark + ': height differs from source');
-    if (product.mass) assert(html.includes('<td>Масса</td><td>' + product.mass + ' кг</td>'), product.mark + ': mass differs from source');
-    else assert(html.includes('<td>Масса</td><td>Не указана в доступной ведомости выпуска 1</td>'), product.mark + ': missing mass qualification');
-    assert(html.includes('Цена по запросу'), product.mark + ': missing price-by-request');
-    assert(!html.includes('В наличии на складе'), product.mark + ': unconfirmed stock must not be shown');
-    const productJson = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
-    assert(productJson, product.mark + ': Product JSON-LD missing');
-    const schema = JSON.parse(productJson[1]);
-    assert.strictEqual(schema.sku, product.id, product.mark + ': SKU differs');
-    assert(!schema.offers, product.mark + ': no unconfirmed Offer should be emitted');
+  const seriesHome = fs.readFileSync(path.join(root, 'seriya-1-450-3-7-94.html'), 'utf8');
+  const group = JSON.parse(fs.readFileSync(path.join(root, 'data/product-groups/' + groupId + '.json'), 'utf8'));
+  const expectedIds = ['STX-22', 'STLX-22', 'STG-22', 'STLG-22'];
+  assert.strictEqual(rows.length, 4, 'stands: expected four unique executions');
+  assert.deepStrictEqual(rows.map(row => row.id), expectedIds, 'stands: model order or IDs changed');
+  assert(page.includes('name="robots" content="noindex, follow"'), 'stands category must remain noindex until approved original drawings are supplied');
+  assert(!sitemap.includes('/' + pagePath), 'stands category must not be in sitemap while noindex');
+  assert.strictEqual((page.match(/<tr id="item-(?:STX|STLX|STG|STLG)-22">/g) || []).length, 4, 'stands: catalog table must contain four rows');
+  assert(page.includes('Номенклатура стоек — 4 исполнения'), 'stands: catalog heading must show four executions');
+  assert(page.includes('Высота Hс, мм') && page.includes('Исполнение') && page.includes('Вариант'), 'stands: catalog dimensions are incomplete');
+  assert(seriesHome.includes('СТХ-22, СТлХ-22, СТГ-22, СТлГ-22'), 'stands: series homepage must list all four executions');
+  assert.strictEqual(group.indexable, false, 'stands product group must remain non-indexable until approved drawings are supplied');
+  assert.strictEqual(group.hideGallery, true, 'stands product pages must not show placeholder galleries');
+  assert.deepStrictEqual(group.productIds, expectedIds, 'stands: product group IDs differ from the CSV');
+  for (const row of rows) {
+    const productPath = getProductPathById(row.id);
+    assert(productPath, 'stands URL registry missing ' + row.id);
+    const absolute = path.join(root, productPath.slice(1));
+    assert(fs.existsSync(absolute), 'stand page missing: ' + row.id);
+    assert(page.includes('href="' + productPath + '"'), 'stand link missing: ' + row.id);
+    assert(!sitemap.includes(productPath), row.id + ': noindex product page must not be in sitemap');
+    const html = fs.readFileSync(absolute, 'utf8');
+    assert(html.includes('name="robots" content="noindex, follow"'), row.id + ': page must remain noindex until approved drawing is supplied');
+    const displayModel = row.name.match(/СТХ-22|СТлХ-22|СТГ-22|СТлГ-22/)[0];
+    assert(html.includes(displayModel), row.id + ': Cyrillic model mark must be displayed');
+    assert(html.includes('<td>Высота Hс</td><td>2200 мм</td>'), row.id + ': height differs from source');
+    assert(html.includes('<td>Масса</td><td>' + Number(row.weight).toFixed(2).replace('.', ',') + ' кг</td>'), row.id + ': mass differs from source');
+    assert(html.includes('data-price="' + Number(row.price) + '"'), row.id + ': final price missing');
+    assert(!html.includes('Цена по запросу'), row.id + ': final price must be public');
+    const formattedPrice = Number(row.price).toLocaleString('ru-RU');
+    assert(html.includes(formattedPrice + ' ₽'), row.id + ': exact final price must be shown without a "from" prefix');
+    assert(!html.includes('от ' + formattedPrice + ' ₽'), row.id + ': stands must show exact prices, not "from" prices');
+    assert(!/class=["']mp-gallery["']/.test(html), row.id + ': placeholder product gallery must remain absent');
+    const schema = jsonLdObjects(html, productPath)[0];
+    assert(schema && schema['@type'] === 'Product', row.id + ': Product JSON-LD missing');
+    assert.strictEqual(schema.sku, row.id, row.id + ': Product JSON-LD SKU differs');
+    assert(schema.offers && Number(schema.offers.price) === Number(row.price), row.id + ': Product JSON-LD price differs from CSV');
+    assert(!schema.image, row.id + ': no unapproved image should be emitted in Product JSON-LD');
   }
+  assert(!page.includes('Цена по запросу'), 'stands catalog must not contain quote-only price text');
+  assert(!/рублей за килограмм|масса изделия\s*[×x*]\s*200|стоимость рассчитывается по массе/i.test(page), 'stands: confidential pricing method must not be public');
 }
 
 

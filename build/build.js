@@ -154,6 +154,8 @@ const PAGES = [
   { html: 'series/1-450-3-7-94/kolonny.html', tables: [
       { id: 'nomenclature-container', csvs: ['data/kolonny-kg-products-seriya-1-450-3-7-94.csv', 'data/kolonny-kx-products-seriya-1-450-3-7-94.csv'], hidePrimaryDimension: true, extraDimensions: [{ field: 'height', label: 'Высота H, мм' }], compactTable: true, hideAvailability: true, rootRelativePaths: true, cartLengthField: 'height', cartLengthDivisor: 10 }
   ] },
+  // Стойки: четыре исполнения, таблица без неподтверждённых изображений.
+  { html: 'series/1-450-3-7-94/stoiki.html', tables: [{ id: 'nomenclature-container', csv: 'data/stoiki-products-seriya-1-450-3-7-94.csv', hidePrimaryDimension: true, extraDimensions: [{ field: 'height', label: 'Высота Hс, мм' }, { field: 'execution', label: 'Исполнение' }, { field: 'variant', label: 'Вариант' }], hideThumbnail: true, compactTable: true, hideAvailability: true, rootRelativePaths: true, semanticPriceCells: true, exactPrice: true }] },
   { html: 'series/1-450-3-7-94/ploshchadki-pgv.html', tables: [{ id: 'nomenclature-container', csv: 'data/pgv-products-seriya-1-450-3-7-94.csv', dimensionHeaders: ['Длина, см', 'Ширина, см'], compactTable: true, hideAvailability: true, rootRelativePaths: true }] },
   { html: 'series/1-450-3-7-94/ploshchadki-pgr.html', tables: [{ id: 'nomenclature-container', csv: 'data/pgr-products-seriya-1-450-3-7-94.csv', dimensionHeaders: ['Длина, см', 'Ширина, см'], compactTable: true, hideAvailability: true, rootRelativePaths: true }] },
   { html: 'series/1-450-3-7-94/ploshchadki-pgf.html', tables: [{ id: 'nomenclature-container', csv: 'data/pgf-products-seriya-1-450-3-7-94.csv', dimensionHeaders: ['Длина, см', 'Ширина, см'], compactTable: true, hideAvailability: true, rootRelativePaths: true }] },
@@ -718,6 +720,7 @@ const ALL_HTML_FILES = [
   'series/1-450-3-7-94/ploshchadki-phr.html',
   'series/1-450-3-7-94/ploshchadki-pgf.html',
   'series/1-450-3-7-94/kolonny.html',
+  'series/1-450-3-7-94/stoiki.html',
   'series/1-450-3-7-94/ploshchadki-pgv.html',
   'series/1-450-3-7-94/ploshchadki-pgr.html',
   'series/1-450-3-7-94/stremyanki-skh.html',
@@ -1397,7 +1400,7 @@ function updateLlmsProductLinks() {
 }
 
 function buildSitemap(productPages) {
-  const excludedPages = new Set(['404.html', 'cart.html']);
+  const excludedPages = new Set(['404.html', 'cart.html', 'series/1-450-3-7-94/stoiki.html']);
   const indexableProductPages = productPages.filter(file => {
     const html = fs.readFileSync(path.resolve(__dirname, '..', file), 'utf8');
     return !/<meta\b[^>]*name=["']robots["'][^>]*content=["'][^"']*noindex/i.test(html);

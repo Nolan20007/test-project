@@ -4297,6 +4297,20 @@
       "R-9": {
         "path": "/products/dobornye-elementy-seriya-1-450-3-7-94/doborny-element-r-9.html"
       }
+    },
+    "stoiki-seriya-1-450-3-7-94": {
+      "STX-22": {
+        "path": "/products/stoiki-seriya-1-450-3-7-94/stoika-stx-22.html"
+      },
+      "STLX-22": {
+        "path": "/products/stoiki-seriya-1-450-3-7-94/stoika-stlx-22.html"
+      },
+      "STG-22": {
+        "path": "/products/stoiki-seriya-1-450-3-7-94/stoika-stg-22.html"
+      },
+      "STLG-22": {
+        "path": "/products/stoiki-seriya-1-450-3-7-94/stoika-stlg-22.html"
+      }
     }
   },
   "legacyAliases": {
