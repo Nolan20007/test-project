@@ -1313,6 +1313,10 @@ function assertSeries1450DobornyCatalog() {
   const page = fs.readFileSync(path.join(root, pagePath), 'utf8');
   const rows = readCsv(csvPath);
   assert.strictEqual(rows.length, 47, 'Doborny catalog must contain 47 verified executions');
+  const v4 = rows.find(row => row.id === 'V-4');
+  assert(v4, 'Doborny DВ-4 execution is missing');
+  assert.strictEqual(Number(v4.weight), 11.9, 'Doborny DВ-4 mass must match the original KM6.1 schedule');
+  assert.strictEqual(Number(v4.price), 2380, 'Doborny DВ-4 final price must match its corrected mass');
   assert(page.includes('name="robots" content="index, follow"'), 'Doborny catalog must be indexable');
   assert(page.includes('id="nomenclature-container"'), 'Doborny catalog nomenclature container is missing');
   assert(page.includes('Номенклатура доборных элементов'), 'Doborny catalog heading is missing');
