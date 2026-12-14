@@ -1312,7 +1312,12 @@ function assertSeries1450DobornyCatalog() {
   const groupId = 'dobornye-elementy-seriya-1-450-3-7-94';
   const page = fs.readFileSync(path.join(root, pagePath), 'utf8');
   const rows = readCsv(csvPath);
-  assert.strictEqual(rows.length, 47, 'Doborny catalog must contain 47 verified executions');
+  assert.strictEqual(rows.length, 46, 'Doborny catalog must contain 46 verified executions');
+  const d2Row = rows.find(row => row.id === 'D2');
+  assert(d2Row, 'Common Doborny D2 execution is missing');
+  assert.strictEqual(Number(d2Row.weight), 0.3, 'Doborny D2 mass must match the original nomenclature');
+  assert.strictEqual(Number(d2Row.price), 60, 'Doborny D2 final price must match its confirmed mass');
+  assert(!rows.some(row => row.id === 'D2X' || row.id === 'D2G'), 'D2 must remain a single common mark without X/G suffixes');
   const v4 = rows.find(row => row.id === 'V-4');
   assert(v4, 'Doborny DВ-4 execution is missing');
   assert.strictEqual(Number(v4.weight), 11.9, 'Doborny DВ-4 mass must match the original KM6.1 schedule');
@@ -1320,6 +1325,7 @@ function assertSeries1450DobornyCatalog() {
   assert(page.includes('name="robots" content="index, follow"'), 'Doborny catalog must be indexable');
   assert(page.includes('id="nomenclature-container"'), 'Doborny catalog nomenclature container is missing');
   assert(page.includes('Номенклатура доборных элементов'), 'Doborny catalog heading is missing');
+  assert(page.includes('Количество позиций:</strong><span class="description">46</span>'), 'Doborny catalog count must match the CSV');
   assert(page.includes('<h1>Доборные элементы серии 1.450.3-7.94</h1>'), 'Doborny catalog H1 must identify the correct group');
   assert(page.includes('"position": 3, "name": "Доборные элементы", "item": "' + SITE_URL + '/series/1-450-3-7-94/dobornye-elementy.html"'), 'Doborny BreadcrumbList must point to the correct catalog');
   assert(!page.includes('"name": "Лестницы ЛГВ"') && !page.includes('<h1>Лестницы ЛГВ'), 'Copied LGV breadcrumb/header must not remain in doborny catalog');
