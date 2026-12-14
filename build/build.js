@@ -1400,7 +1400,7 @@ function updateLlmsProductLinks() {
 }
 
 function buildSitemap(productPages) {
-  const excludedPages = new Set(['404.html', 'cart.html']);
+  const excludedPages = new Set(['404.html', 'cart.html', 'series/1-450-3-7-94/stoiki.html']);
   const indexableProductPages = productPages.filter(file => {
     const html = fs.readFileSync(path.resolve(__dirname, '..', file), 'utf8');
     return !/<meta\b[^>]*name=["']robots["'][^>]*content=["'][^"']*noindex/i.test(html);
