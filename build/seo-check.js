@@ -1320,6 +1320,9 @@ function assertSeries1450DobornyCatalog() {
   assert(page.includes('name="robots" content="index, follow"'), 'Doborny catalog must be indexable');
   assert(page.includes('id="nomenclature-container"'), 'Doborny catalog nomenclature container is missing');
   assert(page.includes('Номенклатура доборных элементов'), 'Doborny catalog heading is missing');
+  assert(page.includes('<h1>Доборные элементы серии 1.450.3-7.94</h1>'), 'Doborny catalog H1 must identify the correct group');
+  assert(page.includes('"position": 3, "name": "Доборные элементы", "item": "' + SITE_URL + '/series/1-450-3-7-94/dobornye-elementy.html"'), 'Doborny BreadcrumbList must point to the correct catalog');
+  assert(!page.includes('"name": "Лестницы ЛГВ"') && !page.includes('<h1>Лестницы ЛГВ'), 'Copied LGV breadcrumb/header must not remain in doborny catalog');
   assert(!page.includes('<th>Фото</th>') && !page.includes('<div class="image-section">'), 'Doborny catalog must not display product photos');
   assert(page.includes('class="weight-cell"') && page.includes('class="price-cell"'), 'Doborny catalog must use semantic mass and price cells');
   for (const row of rows) {
