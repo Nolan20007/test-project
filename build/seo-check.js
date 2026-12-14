@@ -1306,7 +1306,41 @@ function assertProductImageViewerSources() {
     }
   }
 }
+function assertSeries1450DobornyCatalog() {
+  const pagePath = 'series/1-450-3-7-94/dobornye-elementy.html';
+  const csvPath = 'data/dobornye-elementy-products.csv';
+  const groupId = 'dobornye-elementy-seriya-1-450-3-7-94';
+  const page = fs.readFileSync(path.join(root, pagePath), 'utf8');
+  const rows = readCsv(csvPath);
+  assert.strictEqual(rows.length, 46, 'Doborny catalog must contain 46 verified executions');
+  assert(page.includes('name="robots" content="index, follow"'), 'Doborny catalog must be indexable');
+  assert(page.includes('id="nomenclature-container"'), 'Doborny catalog nomenclature container is missing');
+  assert(page.includes('Номенклатура доборных элементов'), 'Doborny catalog heading is missing');
+  assert(!page.includes('<th>Фото</th>') && !page.includes('<div class="image-section">'), 'Doborny catalog must not display product photos');
+  assert(page.includes('class="weight-cell"') && page.includes('class="price-cell"'), 'Doborny catalog must use semantic mass and price cells');
+  for (const row of rows) {
+    const entry = productUrlRegistry.products[groupId] && productUrlRegistry.products[groupId][row.id];
+    assert(entry && entry.path, 'Doborny product URL missing for ' + row.id);
+    assert(page.includes('href="' + entry.path + '"'), 'Doborny catalog link missing for ' + row.id);
+    assert(page.includes('id="item-' + row.id + '"'), 'Doborny catalog row missing for ' + row.id);
+    assert(page.includes('data-item-id="' + row.id + '"'), 'Doborny cart ID differs from CSV for ' + row.id);
+    assert(page.includes('data-price="' + Number(row.price) + '"'), 'Doborny table price differs from CSV for ' + row.id);
+    const productPath = entry.path.replace(/^\\/+/, '');
+    const productHtml = fs.readFileSync(path.join(root, productPath), 'utf8');
+    const product = jsonLdObjects(productHtml, entry.path).find(item => item && item['@type'] === 'Product');
+    assert(product, 'Doborny Product JSON-LD missing for ' + row.id);
+    assert.strictEqual(String(product.sku), row.id, 'Doborny Product SKU differs from CSV for ' + row.id);
+    assert.strictEqual(Number(product.offers && product.offers.price), Number(row.price), 'Doborny Product price differs from CSV for ' + row.id);
+    assert(product.description.includes('масса ' + Number(row.weight).toFixed(2).replace('.', ',') + ' кг'), 'Doborny Product JSON-LD mass differs from CSV for ' + row.id);
+    assert(productHtml.includes(row.description), 'Doborny confirmed parameters missing from product page for ' + row.id);
+    assert(productHtml.includes('<td>Масса</td><td>' + Number(row.weight).toFixed(2).replace('.', ',') + ' кг</td>'), 'Doborny visible mass differs from CSV for ' + row.id);
+    assert(!product.image && !productHtml.includes('class="mp-gallery"'), 'Doborny product pages must remain without photos for ' + row.id);
+    assert(!productHtml.includes('Цена по запросу'), 'Priced dobor product must not show quote-only text for ' + row.id);
+    assert(!/200\\s*руб\\s*\\/\\s*кг|масса\\s*[×x*]\\s*200/i.test(productHtml), 'Internal pricing method must not be public for ' + row.id);
+  }
+}
 assertSeries1450PriceCellClasses();
+assertSeries1450DobornyCatalog();
 assertSeries1450TransitionPlatformCatalogs();
 assertProductImageViewerSources();
 assert(!/<link\b[^>]*rel=["']canonical["']/i.test(fs.readFileSync(path.join(root, '404.html'), 'utf8')), '404.html must not declare a canonical URL');
