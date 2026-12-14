@@ -1325,7 +1325,7 @@ function assertSeries1450DobornyCatalog() {
     assert(page.includes('id="item-' + row.id + '"'), 'Doborny catalog row missing for ' + row.id);
     assert(page.includes('data-item-id="' + row.id + '"'), 'Doborny cart ID differs from CSV for ' + row.id);
     assert(page.includes('data-price="' + Number(row.price) + '"'), 'Doborny table price differs from CSV for ' + row.id);
-    const productPath = entry.path.replace(/^\\/+/, '');
+    const productPath = entry.path.replace(/^\/+/, '');
     const productHtml = fs.readFileSync(path.join(root, productPath), 'utf8');
     const product = jsonLdObjects(productHtml, entry.path).find(item => item && item['@type'] === 'Product');
     assert(product, 'Doborny Product JSON-LD missing for ' + row.id);
@@ -1336,7 +1336,7 @@ function assertSeries1450DobornyCatalog() {
     assert(productHtml.includes('<td>Масса</td><td>' + Number(row.weight).toFixed(2).replace('.', ',') + ' кг</td>'), 'Doborny visible mass differs from CSV for ' + row.id);
     assert(!product.image && !productHtml.includes('class="mp-gallery"'), 'Doborny product pages must remain without photos for ' + row.id);
     assert(!productHtml.includes('Цена по запросу'), 'Priced dobor product must not show quote-only text for ' + row.id);
-    assert(!/200\\s*руб\\s*\\/\\s*кг|масса\\s*[×x*]\\s*200/i.test(productHtml), 'Internal pricing method must not be public for ' + row.id);
+    assert(!/200\s*руб\s*\/\s*кг|масса\s*[×x*]\s*200/i.test(productHtml), 'Internal pricing method must not be public for ' + row.id);
   }
 }
 assertSeries1450PriceCellClasses();
