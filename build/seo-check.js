@@ -434,6 +434,21 @@ function assertSeries1450LadderCatalog() {
     const group = JSON.parse(fs.readFileSync(path.join(root, 'data/product-groups/' + family.id + '.json'), 'utf8'));
     assert.strictEqual(group.schemaImage, fullImage, family.code + ': Product schema must use its own full-size image');
     assert.strictEqual(group.schemaImageFromMainImage, true, family.code + ': Product schema must inherit main image');
+    if (family.code === 'LGV') {
+      for (const row of rows) {
+        assert.strictEqual(row.image, cardImage, 'LGV: CSV table thumbnail must use its own card image for ' + row.id);
+        assert.strictEqual(String(row.images || '').split(';')[0], fullImage, 'LGV: product gallery must start with its own full-size image for ' + row.id);
+        const entry = productUrlRegistry.products[family.id] && productUrlRegistry.products[family.id][row.id];
+        assert(entry && entry.path, 'LGV: URL registry entry missing for ' + row.id);
+        const htmlPath = path.join(root, entry.path.replace(/^\\/+/, ''));
+        assert(fs.existsSync(htmlPath), 'LGV: generated product page missing for ' + row.id);
+        const html = fs.readFileSync(htmlPath, 'utf8');
+        assert(html.includes('../../' + fullImage), 'LGV: product gallery must use its own full-size image for ' + row.id);
+        const product = jsonLdObjects(html, entry.path).find(item => item && item['@type'] === 'Product');
+        assert(product && String(product.image || '').includes('/' + fullImage), 'LGV: Product JSON-LD must use its own full-size image for ' + row.id);
+      }
+      continue;
+    }
     for (const row of rows) {
       assert.strictEqual(row.image, cardImage, family.code + ': CSV table thumbnail must use its own card image for ' + row.id);
       assert.strictEqual(String(row.images || '').split(';')[0], fullImage, family.code + ': product gallery must start with its own full-size image for ' + row.id);
