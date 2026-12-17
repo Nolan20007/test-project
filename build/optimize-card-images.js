@@ -31,7 +31,7 @@ const CARD_IMAGES = [
   ['images/stoiki/vid-1.webp', 'images/stoiki/vid-card.webp', 'vid-search.webp'],
   ['images/lgf/vid-1.webp', 'images/lgf/vid-card.webp', 'vid-search.webp'],
   ['images/lgr/vid-1.webp', 'images/lgr/vid-card.webp', 'vid-search.webp'],
-  ['images/lgv/vid-1.webp', 'images/lgv/vid-card.webp', 'vid-search.webp'],
+  ['images/lgv/vid-1.png', 'images/lgv/vid-card-v2.webp', 'vid-search.webp'],
   ['images/lxf/vid-1.webp', 'images/lxf/vid-card.webp', 'vid-search.webp'],
   ['images/lxr/vid-1.webp', 'images/lxr/vid-card.webp', 'vid-search.webp'],
   ['images/lxv/vid-1.webp', 'images/lxv/vid-card.webp', 'vid-search.webp'],
