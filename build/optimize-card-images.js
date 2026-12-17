@@ -28,6 +28,7 @@ const CARD_IMAGES = [
   ['images/ograzhdeniya-ploshchadok/vid-1.webp', 'images/ograzhdeniya-ploshchadok/vid-1-card.webp', 'vid-1-search.webp'],
   ['images/ograzhdeniya-ploshchadok/vid-2.webp', 'images/ograzhdeniya-ploshchadok/vid-2-card.webp', 'vid-2-search.webp'],
   ['images/ploshchadki/vid-1.webp', 'images/ploshchadki/vid-1-card.webp', 'vid-1-search.webp'],
+  ['images/stoiki/vid-1.webp', 'images/stoiki/vid-card.webp', 'vid-search.webp'],
 ];
 
 async function run() {
