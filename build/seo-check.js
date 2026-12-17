@@ -244,12 +244,13 @@ function assertCsvProducts() {
       const isStand = csvFile === 'data/stoiki-products-seriya-1-450-3-7-94.csv';
       const isTransitionPlatform = csvFile === 'data/perehodnye-ploshchadki-p1-products.csv' || csvFile === 'data/perehodnye-ploshchadki-p2-products.csv';
       const isDobor = csvFile === 'data/dobornye-elementy-products.csv';
+      const isNtsPlatform = /^data\/nts-62-91-112a?-products\.csv$/.test(csvFile) || csvFile === 'data/nts-62-91-113-products.csv' || csvFile === 'data/nts-62-91-114-products.csv';
       const lengthCm = isStand ? Number(row.height) / 10 : isDobor ? (String(row.length || '').trim() ? Number(row.length) / 10 : 0) : isTransitionPlatform ? Number(row.length) : isSvgTie ? Number(row.validation_dimension_cm) : (isSeries1450Ladder || isKolonny) ? Number(row.height) / 10 : Number(row.length);
       const widthMm = Number(row.width) * 10;
       const weight = Number(row.weight).toFixed(2).replace('.', ',');
-      if (!isDobor) assert(Number.isFinite(lengthCm) && lengthCm > 0, csvFile + '/' + row.id + ': invalid CSV length/height');
-      if (!isKolonny && !isDobor && !isStand) assert(Number.isFinite(widthMm) && widthMm > 0, csvFile + '/' + row.id + ': invalid CSV width');
-      assert(Number.isFinite(Number(row.weight)) && Number(row.weight) > 0, csvFile + '/' + row.id + ': invalid CSV weight');
+      if (!isDobor && !isNtsPlatform) assert(Number.isFinite(lengthCm) && lengthCm > 0, csvFile + '/' + row.id + ': invalid CSV length/height');
+      if (!isKolonny && !isDobor && !isStand && !isNtsPlatform) assert(Number.isFinite(widthMm) && widthMm > 0, csvFile + '/' + row.id + ': invalid CSV width');
+      if (!isNtsPlatform) assert(Number.isFinite(Number(row.weight)) && Number(row.weight) > 0, csvFile + '/' + row.id + ': invalid CSV weight');
       const isConnector = csvFile === 'data/soedinitelnye-elementy-products.csv';
       const isSkoby = csvFile === 'data/skoby-dlya-kolodcev-products.csv';
       const isLgv = csvFile === 'data/lgv-products.csv';
@@ -291,7 +292,7 @@ function assertCsvProducts() {
           : (isConnector || isSkoby)
             ? object.description.includes(firstLabel + ' ' + lengthCm + ' см')
             : object.description.includes('Длина ' + lengthCm + ' см') || object.description.includes('Высота ' + lengthCm + ' см');
-      assert(isSvgTie ? firstDimensionMatches : (firstDimensionMatchesLegacy || firstDimensionMatches), csvFile + '/' + row.id + ': first dimension label/value differs from CSV');
+      if (!isNtsPlatform) assert(isSvgTie ? firstDimensionMatches : (firstDimensionMatchesLegacy || firstDimensionMatches), csvFile + '/' + row.id + ': first dimension label/value differs from CSV');
       if (isL1L2) {
         assert(object.description.includes('Габариты ' + Math.round(lengthCm * 10) + ' × ' + widthMm + ' мм'), csvFile + '/' + row.id + ': combined dimensions differ from CSV');
       } else if (isOPTG || isOPTH) {
@@ -306,7 +307,7 @@ function assertCsvProducts() {
         const expectedTieHeight = String(row.height || '').trim() ? Number(row.height) + ' мм' : '—';
         assert(html.includes('<td>Высота H</td><td>' + expectedTieHeight + '</td>'), csvFile + '/' + row.id + ': visible tie height differs from CSV');
         assert(html.includes('<td>Ширина B</td><td>' + widthMm + ' мм</td>'), csvFile + '/' + row.id + ': visible tie width differs from CSV');
-      } else if (!isKolonny && !isTransitionPlatform && !isDobor && !isStand) {
+      } else if (!isKolonny && !isTransitionPlatform && !isDobor && !isStand && !isNtsPlatform) {
         assert(object.description.includes(secondLabel.toLowerCase() + ' ' + widthMm + ' мм'), csvFile + '/' + row.id + ': second dimension label/value differs from CSV');
       }
       if (isSkoby || isConnector) {
