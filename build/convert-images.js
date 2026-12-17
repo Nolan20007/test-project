@@ -146,6 +146,31 @@ async function run() {
         }
     }
 
+    // Оригинальные чертежи лестниц ЛХФ (выпуск 1): исходные JPEG сохраняются,
+    // для каталога и карточек создаются lossless WebP.
+    const lxfDrawings = [
+        { source: 'lxf/chertezh-45-source.jpeg', output: 'lxf/chertezh-45.webp' },
+        { source: 'lxf/chertezh-60-source.jpeg', output: 'lxf/chertezh-60.webp' }
+    ];
+    for (const drawing of lxfDrawings) {
+        const inputPath = path.join(IMAGES_DIR, drawing.source);
+        const outputPath = path.join(IMAGES_DIR, drawing.output);
+        if (!fs.existsSync(inputPath)) {
+            console.error('✗ Не найден оригинальный чертёж ЛХФ: ' + drawing.source);
+            failed++;
+            continue;
+        }
+        try {
+            await sharp(inputPath).rotate().webp({ lossless: true, effort: 6 }).toFile(outputPath);
+            const outputSize = fs.statSync(outputPath).size;
+            console.log('✓ ' + drawing.source + ' → images/' + drawing.output + ' (' + formatBytes(outputSize) + ', lossless)');
+            converted++;
+        } catch (err) {
+            console.error('✗ ' + drawing.source + ' — ошибка: ' + err.message);
+            failed++;
+        }
+    }
+
     console.log('\n=== Итог ===');
     console.log(`Сконвертировано: ${converted}`);
     console.log(`Пропущено (исключения): ${skipped}`);
