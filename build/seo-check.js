@@ -501,8 +501,6 @@ function assertSeries1450ColdFormedStairCatalog() {
   assert(!/пожарных стремянок СГ|модели СГ/.test(page), 'СХ category must not retain SG copy');
 
   for (const row of rows) {
-    assert.strictEqual(row.image, 'images/ograzhdenie-osg/vid-card.webp', 'ОСХ card image must reuse the shared vid-card.webp for ' + row.id);
-    assert.strictEqual(row.images, 'images/ograzhdenie-osg/vid-1.webp;images/ograzhdenie-oskh/chertezh-1.webp', 'ОСХ gallery must use the shared full view and the group drawing for ' + row.id);
     const entry = productUrlRegistry.products[groupId] && productUrlRegistry.products[groupId][row.id];
     assert(entry && entry.path, 'СХ URL registry entry missing for ' + row.id);
     assert(page.includes('href="' + entry.path + '"'), 'СХ category link missing for ' + row.id);
@@ -1162,6 +1160,8 @@ function assertSeries1450OSKHCatalog() {
   assert(!/рублей за килограмм|масса изделия\s*[×x*]\s*200|стоимость рассчитывается по массе/i.test(page), 'ОСХ: confidential pricing method must not be public');
 
   for (const row of rows) {
+    assert.strictEqual(row.image, 'images/ograzhdenie-osg/vid-card.webp', 'ОСХ card image must reuse the shared vid-card.webp for ' + row.id);
+    assert.strictEqual(row.images, 'images/ograzhdenie-osg/vid-1.webp;images/ograzhdenie-oskh/chertezh-1.webp', 'ОСХ gallery must use the shared full view and the group drawing for ' + row.id);
     const entry = productUrlRegistry.products[groupId] && productUrlRegistry.products[groupId][row.id];
     assert(entry && entry.path, 'ОСХ URL registry entry missing for ' + row.id);
     assert(page.includes('href="' + entry.path + '"'), 'ОСХ group table link missing for ' + row.id);
