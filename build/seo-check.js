@@ -430,6 +430,14 @@ function assertSeries1450LadderCatalog() {
     assert.strictEqual(rows.length, 21, family.code + ': expected 21 ladder models');
     const page = fs.readFileSync(path.join(root, family.page), 'utf8');
     assert(page.includes(fullImage), family.code + ': catalog main image/gallery must use its own full-size image');
+    if (family.code === 'LXR') {
+      for (const angle of ['45', '60']) {
+        assert(fs.existsSync(path.join(root, 'images/lxr/chertezh-' + angle + '-source.jpeg')), 'LXR: original ' + angle + ' drawing source is missing');
+        assert(fs.existsSync(path.join(root, 'images/lxr/chertezh-' + angle + '.webp')), 'LXR: converted ' + angle + ' drawing is missing');
+        assert(page.includes('images/lxr/chertezh-' + angle + '.webp'), 'LXR: catalog must offer the original ' + angle + ' drawing');
+      }
+      assert(!page.includes('ladder-drawing-lhr.webp'), 'LXR: catalog must not use the old cropped drawing');
+    }
     if (family.code === 'LXV') assert(page.includes('foto-lxv-awstroy.webp'), 'LXV catalog gallery must retain its approved photo');
     if (family.code !== 'LGV') {
       assert(page.includes('id="nomenclature-container"'), family.code + ': nomenclature table container is missing');
@@ -482,6 +490,13 @@ function assertSeries1450LadderCatalog() {
         assert(html.includes('../../' + expectedDrawing), 'LGF: product page must use the matching original AWStroy drawing for ' + row.id);
         assert(!html.includes('chertezh-lg-45-1.webp') && !html.includes('chertezh-lg-60-1.webp'), 'LGF: product page must not use the unrelated generic drawing for ' + row.id);
         assert(!html.includes('chertezh-stupen-f.webp') && !html.includes('Ступени</button>'), 'LGF: product page must not show the unrelated stair-step gallery item for ' + row.id);
+      }
+      if (family.code === 'LXR') {
+        const expectedDrawing = 'images/lxr/chertezh-' + row.angle + '.webp';
+        const rowImages = String(row.images || '').split(';').filter(Boolean);
+        assert.deepStrictEqual(rowImages, [fullImage, expectedDrawing], 'LXR: product gallery must contain only Вид 1 and the matching original angle drawing for ' + row.id);
+        assert(html.includes('../../' + expectedDrawing), 'LXR: product page must use the matching original drawing for ' + row.id);
+        assert(!html.includes('ladder-photo-lgr-lhr.webp') && !html.includes('ladder-drawing-lhr.webp') && !html.includes('изображение 2'), 'LXR: product page must not contain the unrelated photo or old cropped drawing for ' + row.id);
       }
       const product = jsonLdObjects(html, entry.path).find(item => item && item['@type'] === 'Product');
       assert(product, family.code + ': Product JSON-LD object missing for ' + row.id);
