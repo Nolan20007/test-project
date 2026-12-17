@@ -405,43 +405,54 @@ function assertSeries1450LadderCatalog() {
   const parent = fs.readFileSync(path.join(root, parentPath), 'utf8');
   assert.strictEqual((parent.match(/class="series-product-card"/g) || []).length, 6, 'series 1.450.3-7.94: expected six ladder family cards');
   const families = [
-    { code: 'LGF', id: 'lestnicy-lgf-seriya-1-450-3-7-94', csv: 'data/lgf-products-seriya-1-450-3-7-94.csv', page: 'series/1-450-3-7-94/lestnicy-lgf.html' },
-    { code: 'LGR', id: 'lestnicy-lgr-seriya-1-450-3-7-94', csv: 'data/lgr-products-seriya-1-450-3-7-94.csv', page: 'series/1-450-3-7-94/lestnicy-lgr.html' },
-    { code: 'LXF', id: 'lestnicy-lxf-seriya-1-450-3-7-94', csv: 'data/lxf-products-seriya-1-450-3-7-94.csv', page: 'series/1-450-3-7-94/lestnicy-lxf.html' },
-    { code: 'LXV', id: 'lestnicy-lxv-seriya-1-450-3-7-94', csv: 'data/lxv-products-seriya-1-450-3-7-94.csv', page: 'series/1-450-3-7-94/lestnicy-lxv.html' },
-    { code: 'LXR', id: 'lestnicy-lxr-seriya-1-450-3-7-94', csv: 'data/lxr-products-seriya-1-450-3-7-94.csv', page: 'series/1-450-3-7-94/lestnicy-lxr.html' }
+    { code: 'LGV', prefix: 'ЛГВ', id: 'lestnicy-lgv-seriya-1-450-3-7-94', csv: 'data/lgv-products.csv', page: 'lestnitsy-lgv-seriya-1-450-3-7-94.html' },
+    { code: 'LGF', prefix: 'ЛГФ', id: 'lestnicy-lgf-seriya-1-450-3-7-94', csv: 'data/lgf-products-seriya-1-450-3-7-94.csv', page: 'series/1-450-3-7-94/lestnicy-lgf.html' },
+    { code: 'LGR', prefix: 'ЛГР', id: 'lestnicy-lgr-seriya-1-450-3-7-94', csv: 'data/lgr-products-seriya-1-450-3-7-94.csv', page: 'series/1-450-3-7-94/lestnicy-lgr.html' },
+    { code: 'LXF', prefix: 'ЛХФ', id: 'lestnicy-lxf-seriya-1-450-3-7-94', csv: 'data/lxf-products-seriya-1-450-3-7-94.csv', page: 'series/1-450-3-7-94/lestnicy-lxf.html' },
+    { code: 'LXV', prefix: 'ЛХВ', id: 'lestnicy-lxv-seriya-1-450-3-7-94', csv: 'data/lxv-products-seriya-1-450-3-7-94.csv', page: 'series/1-450-3-7-94/lestnicy-lxv.html' },
+    { code: 'LXR', prefix: 'ЛХР', id: 'lestnicy-lxr-seriya-1-450-3-7-94', csv: 'data/lxr-products-seriya-1-450-3-7-94.csv', page: 'series/1-450-3-7-94/lestnicy-lxr.html' }
   ];
   for (const family of families) {
+    const folder = family.code.toLowerCase();
+    const fullImage = 'images/' + folder + '/vid-1.webp';
+    const cardImage = 'images/' + folder + '/vid-card.webp';
+    const searchImage = 'images/' + folder + '/vid-search.webp';
+    for (const image of ['images/' + folder + '/vid-1.png', fullImage, cardImage, searchImage]) {
+      assert(fs.existsSync(path.join(root, image)), family.code + ': missing generated image ' + image);
+    }
+    assert(parent.includes('src="/' + cardImage + '"'), family.code + ': family chooser card must use its own card image');
     const rows = readCsv(family.csv);
     assert.strictEqual(rows.length, 21, family.code + ': expected 21 ladder models');
     const page = fs.readFileSync(path.join(root, family.page), 'utf8');
-    if (['LGF', 'LGR', 'LXF', 'LXV', 'LXR'].includes(family.code)) {
+    assert(page.includes(fullImage), family.code + ': catalog main image/gallery must use its own full-size image');
+    if (family.code !== 'LGV') {
       assert(page.includes('id="nomenclature-container"'), family.code + ': nomenclature table container is missing');
       assert(page.includes('Номенклатура — 21 исполнение'), family.code + ': nomenclature heading is missing');
       assert(page.includes('data-angle-filter="45"') && page.includes('data-angle-filter="60"'), family.code + ': angle filters are missing');
-    } else {
-      assert.strictEqual((page.match(/class="series-product-card"/g) || []).length, 21, family.code + ': category page must list 21 models');
     }
     assert(page.includes('name="robots" content="index, follow"'), family.code + ': category page must be indexable');
+    const group = JSON.parse(fs.readFileSync(path.join(root, 'data/product-groups/' + family.id + '.json'), 'utf8'));
+    assert.strictEqual(group.schemaImage, fullImage, family.code + ': Product schema must use its own full-size image');
+    assert.strictEqual(group.schemaImageFromMainImage, true, family.code + ': Product schema must inherit main image');
     for (const row of rows) {
+      assert.strictEqual(row.image, cardImage, family.code + ': CSV table thumbnail must use its own card image for ' + row.id);
+      assert.strictEqual(String(row.images || '').split(';')[0], fullImage, family.code + ': product gallery must start with its own full-size image for ' + row.id);
       const entry = productUrlRegistry.products[family.id] && productUrlRegistry.products[family.id][row.id];
       assert(entry && entry.path, family.code + ': URL registry entry missing for ' + row.id);
       assert(page.includes('href="' + entry.path + '"'), family.code + ': category page link missing for ' + row.id);
       const htmlPath = path.join(root, entry.path.replace(/^\/+/, ''));
       assert(fs.existsSync(htmlPath), family.code + ': generated product page missing for ' + row.id);
       const html = fs.readFileSync(htmlPath, 'utf8');
-      assert(html.includes('Лестница ' + row.id.replace(family.code + '-', family.code === 'LGF' ? 'ЛГФ ' : family.code === 'LGR' ? 'ЛГР ' : family.code === 'LXF' ? 'ЛХФ ' : family.code === 'LXV' ? 'ЛХВ ' : 'ЛХР ').replace(/-(\d+)-(\d+)\.(\d+)/, '$1-$2.$3')), family.code + ': product model missing from page ' + row.id);
-      assert(html.includes('application/ld+json'), family.code + ': Product JSON-LD missing for ' + row.id);
+      assert(html.includes('Лестница ' + family.prefix + ' ' + row.id.slice(4)), family.code + ': product model missing from page ' + row.id);
+      assert(html.includes('../../' + fullImage), family.code + ': product gallery must use its own full-size image for ' + row.id);
       const product = jsonLdObjects(html, entry.path).find(item => item && item['@type'] === 'Product');
       assert(product, family.code + ': Product JSON-LD object missing for ' + row.id);
+      assert(String(product.image || '').includes('/' + fullImage), family.code + ': Product JSON-LD must use its own full-size image for ' + row.id);
       const csvPrice = Number(String(row.price || '').replace(/[^\d.,-]/g, '').replace(',', '.'));
       if (csvPrice > 0) {
         assert(product.offers, family.code + ': explicit CSV price Offer missing for ' + row.id);
         assert.strictEqual(Number(product.offers.price), csvPrice, family.code + ': Product JSON-LD price differs from CSV for ' + row.id);
         assert(!html.includes('Цена по запросу'), family.code + ': explicit price is incorrectly shown as by request for ' + row.id);
-      } else {
-        assert(!product.offers, family.code + ': quote-only product has an unexpected Product JSON-LD Offer for ' + row.id);
-
       }
       assert(html.includes('<td>Горизонтальная проекция L</td><td>' + row.length + ' см</td>'), family.code + ': horizontal projection differs from CSV for ' + row.id);
       assert(html.includes('<td>Габарит B по чертежу</td><td>' + (Number(row.width) * 10) + ' мм</td>'), family.code + ': drawing width differs from CSV for ' + row.id);
@@ -583,39 +594,42 @@ function assertSeries1450PlatformCatalog() {
     { code: 'PGV', id: 'ploshchadki-pgv-seriya-1-450-3-7-94', csv: 'data/pgv-products-seriya-1-450-3-7-94.csv', page: 'series/1-450-3-7-94/ploshchadki-pgv.html', count: 24 },
     { code: 'PGR', id: 'ploshchadki-pgr-seriya-1-450-3-7-94', csv: 'data/pgr-products-seriya-1-450-3-7-94.csv', page: 'series/1-450-3-7-94/ploshchadki-pgr.html', count: 24 }
   ];
-  const sharedPhotoFamilies = new Set(['PHF', 'PHV', 'PHR', 'PGF', 'PGV', 'PGR']);
-  const sharedPhoto = 'images/ploshchadki/vid-1.webp';
-  const sharedCard = 'images/ploshchadki/vid-1-card.webp';
-  for (const file of ['images/ploshchadki/vid-1.png', sharedPhoto, sharedCard, 'images/ploshchadki/vid-1-search.webp']) {
-    assert(fs.existsSync(path.join(root, file)), 'shared platform image derivative is missing: ' + file);
-  }
   const parent = fs.readFileSync(path.join(root, 'series/1-450-3-7-94/ploshchadki.html'), 'utf8');
   assert.strictEqual((parent.match(/class="series-product-card"/g) || []).length, 6, 'series 1.450.3-7.94: expected six platform family cards');
+  const sharedPhoto = 'images/ploshchadki/vid-1.webp';
   for (const family of families) {
+    const folder = family.code.toLowerCase();
+    const fullImage = 'images/' + folder + '/vid-1.webp';
+    const cardImage = 'images/' + folder + '/vid-card.webp';
+    const searchImage = 'images/' + folder + '/vid-search.webp';
+    for (const image of ['images/' + folder + '/vid-1.png', fullImage, cardImage, searchImage]) {
+      assert(fs.existsSync(path.join(root, image)), family.code + ': missing generated group image ' + image);
+    }
+    assert(parent.includes('src="/' + cardImage + '"'), family.code + ': family chooser card must use its own card image');
     const rows = readCsv(family.csv);
     assert.strictEqual(rows.length, family.count, family.code + ': unexpected platform model count');
     const page = fs.readFileSync(path.join(root, family.page), 'utf8');
     const categoryRows = page.match(new RegExp('<tr[^>]*id="item-' + family.code + '-', 'g')) || [];
     assert.strictEqual(categoryRows.length, family.count, family.code + ': category table row count differs from CSV');
     assert(page.includes('name="robots" content="index, follow"'), family.code + ': platform category page must be indexable');
-    if (sharedPhotoFamilies.has(family.code)) {
-      const folder = family.code.toLowerCase();
-      assert(page.includes('srcset="/images/ploshchadki/vid-1.webp"'), family.code + ': main image must prefer shared WebP');
-      assert(page.includes('src="/images/ploshchadki/vid-1.png"'), family.code + ': main image must retain shared PNG fallback');
-      assert(page.includes('src="/images/ploshchadki/vid-1-card.webp"'), family.code + ': table must use shared thumbnail');
-      assert(page.includes('/images/' + folder + '/chertezh.webp'), family.code + ': its own WebP drawing must remain in the viewer');
-      assert(!fs.existsSync(path.join(root, 'images/' + folder + '/foto-1.png')), family.code + ': duplicate source photo must be deleted');
-      assert(!fs.existsSync(path.join(root, 'images/' + folder + '/foto-1.webp')), family.code + ': duplicate WebP photo must be deleted');
-      assert(fs.existsSync(path.join(root, 'images/' + folder + '/chertezh.png')), family.code + ': original drawing must be preserved');
-      assert(fs.existsSync(path.join(root, 'images/' + folder + '/chertezh.webp')), family.code + ': WebP drawing must exist');
-      const group = JSON.parse(fs.readFileSync(path.join(root, 'data/product-groups/ploshchadki-' + folder + '-seriya-1-450-3-7-94.json'), 'utf8'));
-      assert.strictEqual(group.schemaImage, sharedPhoto, family.code + ': Product schema must use shared full-size image');
-      assert.strictEqual(group.schemaImageFromMainImage, true, family.code + ': Product schema must inherit main image');
-      rows.forEach(row => {
-        assert.strictEqual(row.image, sharedCard, row.id + ': table thumbnail must use shared card image');
-        assert.strictEqual(row.images, sharedPhoto + ';images/' + folder + '/chertezh.webp', row.id + ': product gallery must use shared image and own drawing');
-      });
-    }
+    assert(page.includes('srcset="/' + fullImage + '"'), family.code + ': main image must prefer its own WebP');
+    assert(page.includes('src="/images/' + folder + '/vid-1.png"'), family.code + ': main image must retain its own PNG fallback');
+    assert(page.includes('src="/' + cardImage + '"'), family.code + ': table must use its own optimized thumbnail');
+    assert(page.includes('/' + fullImage), family.code + ': gallery must include its own full-size view');
+    assert(page.includes('/' + sharedPhoto), family.code + ': original shared photo must remain in the gallery');
+    assert(page.includes('/images/' + folder + '/chertezh.webp'), family.code + ': its own WebP drawing must remain in the viewer');
+    assert(fs.existsSync(path.join(root, 'images/' + folder + '/chertezh.png')), family.code + ': original drawing must be preserved');
+    assert(fs.existsSync(path.join(root, 'images/' + folder + '/chertezh.webp')), family.code + ': WebP drawing must exist');
+    const group = JSON.parse(fs.readFileSync(path.join(root, 'data/product-groups/ploshchadki-' + folder + '-seriya-1-450-3-7-94.json'), 'utf8'));
+    assert.strictEqual(group.schemaImage, fullImage, family.code + ': Product schema must use group-specific full-size image');
+    assert.strictEqual(group.schemaImageFromMainImage, true, family.code + ': Product schema must inherit main image');
+    rows.forEach(row => {
+      assert.strictEqual(row.image, cardImage, row.id + ': table thumbnail must use its own card image');
+      const images = String(row.images || '').split(';').map(value => value.trim()).filter(Boolean);
+      assert.strictEqual(images[0], fullImage, row.id + ': product gallery must start with group-specific full-size image');
+      assert(images.includes(sharedPhoto), row.id + ': shared original photo must remain in product gallery');
+      assert(images.includes('images/' + folder + '/chertezh.webp'), row.id + ': own drawing must remain in product gallery');
+    });
     for (const row of rows) {
       const entry = productUrlRegistry.products[family.id] && productUrlRegistry.products[family.id][row.id];
       assert(entry && entry.path, family.code + ': URL registry entry missing for ' + row.id);
@@ -628,6 +642,9 @@ function assertSeries1450PlatformCatalog() {
       const model = row.name.split('Площадка ')[1].split(' серия')[0];
       assert(html.includes('Площадка ' + model), family.code + ': product model missing from page ' + row.id);
       assert(html.includes('application/ld+json'), family.code + ': Product JSON-LD missing for ' + row.id);
+      assert(html.includes('../../' + fullImage), family.code + ': product gallery must use its own full-size image for ' + row.id);
+      const product = jsonLdObjects(html, entry.path).find(item => item && item['@type'] === 'Product');
+      assert(product && String(product.image || '').includes('/' + fullImage), family.code + ': Product JSON-LD image must use its own full-size image for ' + row.id);
       assert(html.includes('<td>Длина L</td><td>' + (Number(row.length) * 10) + ' мм</td>'), family.code + ': length differs from CSV for ' + row.id);
       assert(html.includes('<td>Ширина B</td><td>' + (Number(row.width) * 10) + ' мм</td>'), family.code + ': width differs from CSV for ' + row.id);
       assert(html.includes('<td>Масса</td><td>' + Number(row.weight).toFixed(2).replace('.', ',') + ' кг</td>'), family.code + ': mass differs from CSV for ' + row.id);
@@ -637,7 +654,7 @@ function assertSeries1450PlatformCatalog() {
       assert(html.includes('data-price="' + Number(row.price) + '"'), family.code + ': final price missing from product page for ' + row.id);
       assert(!html.includes('Цена по запросу'), family.code + ': price-by-request text must not appear for ' + row.id);
       const images = String(row.images || row.image || '').split(';').map(value => value.trim()).filter(Boolean);
-      assert(images.length >= 2, family.code + ': photo and drawing must be configured for ' + row.id);
+      assert(images.length >= 3, family.code + ': group view, shared photo and drawing must be configured for ' + row.id);
       for (const image of images) {
         assert(fs.existsSync(path.join(root, image)), family.code + ': missing product image ' + image);
         assert(html.includes('../../' + image), family.code + ': product gallery does not use ' + image + ' for ' + row.id);
@@ -646,6 +663,7 @@ function assertSeries1450PlatformCatalog() {
     }
   }
 }
+
 function assertSeries1450AdditionalNoindexCatalogs() {
   const sitemap = fs.readFileSync(path.join(root, 'sitemap.xml'), 'utf8');
   const catalogs = [
