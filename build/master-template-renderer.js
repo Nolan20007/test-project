@@ -74,7 +74,8 @@ function renderMasterProduct(template, group, row, rows, relatedVariantGroups = 
   const heightValue = Number(heightRaw);
   const heightMm = heightRaw && Number.isFinite(heightValue) && heightValue > 0 ? heightValue : '—';
   const heightMmFormatted = heightMm === '—' ? '—' : heightMm + ' мм';
-  const weight = Number(String(row.weight).replace(',', '.'));
+  const weightRaw = String(row.weight == null ? '' : row.weight).trim();
+  const weight = weightRaw ? Number(weightRaw.replace(',', '.')) : (group.allowMissingWeight ? 0 : NaN);
   const csvPrice = Number(String(row.price || '').replace(/[^\d.,-]/g, '').replace(',', '.'));
   const price = csvPrice > 0 ? csvPrice : (Number(group.pricePerKg) > 0 ? Math.round(weight * Number(group.pricePerKg)) : 0);
   const stepCount = Number(row.step_count);
@@ -85,7 +86,7 @@ function renderMasterProduct(template, group, row, rows, relatedVariantGroups = 
   const invalidLength = group.allowMissingLength
     ? (!lengthMissing && (!Number.isFinite(lengthCm) || lengthCm <= 0 || lengthCm * 10 < group.construction.lengthRangeMm[0] || lengthCm * 10 > group.construction.lengthRangeMm[1]))
     : (!Number.isFinite(lengthCm) || lengthCm <= 0 || lengthCm * 10 < group.construction.lengthRangeMm[0] || lengthCm * 10 > group.construction.lengthRangeMm[1]);
-  if (!Number.isFinite(lengthCm) || !Number.isFinite(weight) || invalidWidth || invalidLength || weight <= 0 || (row.step_count && !hasStepCount)) {
+  if ((!group.allowMissingLength && !Number.isFinite(lengthCm)) || (!group.allowMissingWeight && (!Number.isFinite(weight) || weight <= 0)) || invalidWidth || invalidLength || (row.step_count && !hasStepCount)) {
     throw new Error('Invalid dimensions or weight for ' + row.id);
   }
 
@@ -95,7 +96,7 @@ function renderMasterProduct(template, group, row, rows, relatedVariantGroups = 
   const model = getProductModel(row, groupContent);
   const values = {
     id: String(row.id), displayId: group.id === 'lestnicy-lgv-seriya-1-450-3-7-94' ? String(row.id).replace(/^LGV-/i, 'ЛГВ ') : group.id === 'svyazi-seriya-1-450-3-7-94' ? String(model) : group.id === 'lestnica-podvesnaya-l-16' ? String(row.id).replace(/^L-16-/i, 'Л-16-') : group.id === 'l-1-l-2-sk-2201-88-35' ? String(row.id).replace(/^L-/i, 'Л-') : /^kl-1-(?:25|28)$/.test(group.id) ? String(row.id).replace(/^KL-/i, 'КЛ-').replace(/-28$/i, '') : group.id === 'lestnicy-nts-62-91-111' ? String(row.id).replace(/^NTSS-/i, 'НТСС-').replace(/-S(\d+)$/i, '-С$1') : group.id === 'lestnicy-nts-62-91-111a' ? String(model) : group.id === 'lestnicy-nts-62-91-111b' ? String(row.id).replace(/^NTSB-L/i, 'Л-') : /^lestnicy-teplovyh-setej-ts-(?:50|63)$/.test(group.id) ? String(row.id).replace(/^TS-(?:50|63)-/i, 'ТС-') : group.id === 'soedinitelnye-elementy' ? String(row.id).replace(/^MS-/i, 'МС-').replace(/-902$/i, '') : group.id === 'skoby-dlya-kolodcev' ? String(row.id).replace(/^GS-/i, 'ГС-').replace(/^MN-/i, 'МН-').replace(/^SK-/i, 'СК-') : /^vl-2-l-19-(?:22|25|28)$/.test(group.id) ? String(row.id).replace(/^VL-/i, 'ВЛ-') : group.id === 'l-19' ? String(row.id).replace(/^L-/i, 'Л-') : group.id === 'pozharnye-stremyanki-seriya-14503-794' ? String(row.id).replace(/^SG-/i, 'СГ-') : group.id === 'stremyanki-skh-seriya-14503-794' ? String(row.id).replace(/^SX-/i, 'СХ-') : group.id === 'ograzhdenie-osg-seriya-14503-794' ? String(row.id).replace(/^OSG-/i, 'ОСГ-') : group.id === 'ograzhdenie-oskh-seriya-14503-794' ? String(row.id).replace(/^OSX-/i, 'ОСХ-') : /^stremyanki-tpr-90[12]-/.test(group.id) ? String(row.id).replace(/^C/i, 'С') : String(row.id), model, skuModel: group.id === 'lestnicy-nts-62-91-111' ? String(model) : model, lengthCm, lengthMm: Math.round(lengthCm * 10), stepLengthCm, angle, heightMm,
-    widthCm, widthMm, heightMmFormatted, weight, weightFormatted: weight.toFixed(2).replace('.', ','),
+    widthCm, widthMm, heightMmFormatted, weight, weightFormatted: weight > 0 ? weight.toFixed(2).replace('.', ',') : '—',
     price, priceFormatted: price > 0 ? price.toLocaleString('ru-RU') : 'по запросу',
     stepCount: hasStepCount ? stepCount : '',
     stepCountFormatted: hasStepCount ? stepCount + ' шт.' : '',
@@ -195,7 +196,7 @@ function renderMasterProduct(template, group, row, rows, relatedVariantGroups = 
         [group.normativeLabel || 'Нормативный документ', project],
         ['Длина', lengthCm + ' см (' + Math.round(lengthCm * 10) + ' мм)'],
         ['Ширина', widthDisplay],
-        ['Масса', weight.toLocaleString('ru-RU') + ' кг']
+        ['Масса', weight > 0 ? weight.toLocaleString('ru-RU') + ' кг' : '—']
       ];
   if (!Array.isArray(group.specifications)) {
     if (hasStepCount) specifications.push(['Количество ступеней', stepCount + ' шт.']);
