@@ -34,6 +34,7 @@ on:
       - 'build/build.js'
       - 'build/master-template-renderer.js'
       - 'build/seo-check.js'
+      - 'build/convert-images.js'
       - 'build/download-fonts.js'
       - 'build/optimize-card-images.js'
       - 'build/render-ladder-technical-drawings.py'
