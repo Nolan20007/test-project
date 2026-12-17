@@ -95,6 +95,33 @@ async function run() {
         }
     }
 
+    // Оригинальные чертежи ограждений лестниц: сохраняем JPG-источники,
+    // а для каталогов и карточек генерируем WebP без потери качества.
+    const railingDrawings = [
+        'ograzhdeniya-lestnic/olg-45-drawing-a.jpg',
+        'ograzhdeniya-lestnic/olg-60-drawing-a.jpg',
+        'ograzhdeniya-lestnic/olh-45-drawing-a.jpg',
+        'ograzhdeniya-lestnic/olh-60-drawing-a.jpg'
+    ];
+    for (const relativePath of railingDrawings) {
+        const inputPath = path.join(IMAGES_DIR, relativePath);
+        const outputPath = inputPath.replace(/\\.jpg$/i, '.webp');
+        if (!fs.existsSync(inputPath)) {
+            console.error('✗ Не найден оригинальный чертёж: ' + relativePath);
+            failed++;
+            continue;
+        }
+        try {
+            await sharp(inputPath).rotate().webp({ lossless: true, effort: 6 }).toFile(outputPath);
+            const outputSize = fs.statSync(outputPath).size;
+            console.log('✓ ' + relativePath + ' → ' + path.relative(ROOT, outputPath) + ' (' + formatBytes(outputSize) + ', lossless)');
+            converted++;
+        } catch (err) {
+            console.error('✗ ' + relativePath + ' — ошибка: ' + err.message);
+            failed++;
+        }
+    }
+
     console.log('\n=== Итог ===');
     console.log(`Сконвертировано: ${converted}`);
     console.log(`Пропущено (исключения): ${skipped}`);
