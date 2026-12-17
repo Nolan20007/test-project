@@ -31,7 +31,7 @@
   "schemaNameTemplate": "Стойка {model} по серии 1.450.3-7.94",
   "schemaDescriptionTemplate": "Стойка {model} по серии 1.450.3-7.94. Высота Hс {heightMm} мм, {rowDescription}, масса {weightFormatted} кг.",
   "schemaMpnTemplate": "{id}",
-  "schemaImage": "images/default-product.svg",
+  "schemaImage": "images/stoiki/vid-1.webp",
   "schemaBrand": {
     "@type": "Brand",
     "name": "Стойки серии 1.450.3-7.94"
