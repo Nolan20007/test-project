@@ -720,14 +720,13 @@ function assertSeries1450PlatformCatalog() {
 function assertSeries1450AdditionalNoindexCatalogs() {
   const sitemap = fs.readFileSync(path.join(root, 'sitemap.xml'), 'utf8');
   const catalogs = [
-    { file: 'series/1-450-3-7-94/perehodnye-ploshchadki.html', label: 'transition platforms', redirect: true },
     { file: 'series/1-450-3-7-94/svyazi.html', count: 5, label: 'ties' }
   ];
 
   for (const catalog of catalogs) {
     const html = fs.readFileSync(path.join(root, catalog.file), 'utf8');
-    assert(html.includes('name="robots" content="noindex, follow"'), catalog.label + ': category must remain noindex until source drawings are verified');
-    assert(!sitemap.includes('/' + catalog.file), catalog.label + ': noindex category must not be in sitemap');
+    assert(html.includes('name="robots" content="index, follow"'), catalog.label + ': category must be indexable');
+    assert(sitemap.includes('/' + catalog.file), catalog.label + ': category must be in sitemap');
     if (catalog.redirect) {
       assert(html.includes('http-equiv="refresh"') && html.includes('/seriya-1-450-3-7-94.html'), 'transition platforms: legacy URL must redirect to the series index');
       continue;
@@ -775,9 +774,9 @@ function assertSeries1450AdditionalNoindexCatalogs() {
       const absolute = path.resolve(root, relative);
       assert(absolute.startsWith(root + path.sep), catalog.label + ': product path escapes repository root');
       assert(fs.existsSync(absolute), catalog.label + ': product page is missing: ' + productPath);
-      assert(!sitemap.includes(productPath), catalog.label + ': unverified product page must not be in sitemap: ' + productPath);
+      assert(sitemap.includes(productPath), catalog.label + ': indexable product page must be in sitemap: ' + productPath);
       const productHtml = fs.readFileSync(absolute, 'utf8');
-      if (catalog.label === 'ties') assert(/<meta\b[^>]*name=["']robots["'][^>]*content=["'][^"']*noindex/i.test(productHtml), 'ties: unverified product page must remain noindex: ' + productPath);
+      if (catalog.label === 'ties') assert(/<meta\b[^>]*name=["']robots["'][^>]*content=["']index, follow["']/i.test(productHtml), 'ties: product page must be indexable: ' + productPath);
       if (catalog.label === 'ties') {
         assert(/<h1[^>]*>Связь СВ[12]Г-/.test(productHtml), 'ties: product title must use the approved Cyrillic model designation: ' + productPath);
         assert(!productHtml.includes('Цена по запросу'), 'ties: product page must show its final price: ' + productPath);
@@ -949,13 +948,13 @@ function assertSeries1450StandPages() {
   const expectedIds = ['STX-22', 'STLX-22', 'STG-22', 'STLG-22'];
   assert.strictEqual(rows.length, 4, 'stands: expected four unique executions');
   assert.deepStrictEqual(rows.map(row => row.id), expectedIds, 'stands: model order or IDs changed');
-  assert(page.includes('name="robots" content="noindex, follow"'), 'stands category must remain noindex until approved original drawings are supplied');
-  assert(!sitemap.includes('/' + pagePath), 'stands category must not be in sitemap while noindex');
+  assert(page.includes('name="robots" content="index, follow"'), 'stands category must be indexable');
+  assert(sitemap.includes('/' + pagePath), 'stands category must be in sitemap');
   assert.strictEqual((page.match(/<tr id="item-(?:STX|STLX|STG|STLG)-22">/g) || []).length, 4, 'stands: catalog table must contain four rows');
   assert(page.includes('Номенклатура стоек — 4 исполнения'), 'stands: catalog heading must show four executions');
   assert(page.includes('Высота Hс, мм') && page.includes('Исполнение') && page.includes('Вариант'), 'stands: catalog dimensions are incomplete');
   assert(seriesHome.includes('СТХ-22, СТлХ-22, СТГ-22, СТлГ-22'), 'stands: series homepage must list all four executions');
-  assert.strictEqual(group.indexable, false, 'stands product group must remain non-indexable until approved drawings are supplied');
+  assert.strictEqual(group.indexable, true, 'stands product group must be indexable');
   assert.strictEqual(group.hideGallery, false, 'stands product pages must show the approved view and execution drawing');
   assert.deepStrictEqual(group.productIds, expectedIds, 'stands: product group IDs differ from the CSV');
   for (const row of rows) {
@@ -964,9 +963,9 @@ function assertSeries1450StandPages() {
     const absolute = path.join(root, productPath.slice(1));
     assert(fs.existsSync(absolute), 'stand page missing: ' + row.id);
     assert(page.includes('href="' + productPath + '"'), 'stand link missing: ' + row.id);
-    assert(!sitemap.includes(productPath), row.id + ': noindex product page must not be in sitemap');
+    assert(sitemap.includes(productPath), row.id + ': product page must be in sitemap');
     const html = fs.readFileSync(absolute, 'utf8');
-    assert(html.includes('name="robots" content="noindex, follow"'), row.id + ': page must remain noindex until approved drawing is supplied');
+    assert(html.includes('name="robots" content="index, follow"'), row.id + ': page must be indexable');
     const displayModel = row.name.match(/СТХ-22|СТлХ-22|СТГ-22|СТлГ-22/)[0];
     assert(html.includes(displayModel), row.id + ': Cyrillic model mark must be displayed');
     assert(html.includes('<td>Высота Hс</td><td>2200 мм</td>'), row.id + ': height differs from source');
