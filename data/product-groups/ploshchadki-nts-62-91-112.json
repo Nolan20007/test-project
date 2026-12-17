@@ -1,0 +1,71 @@
+{
+  "id": "ploshchadki-nts-62-91-112",
+  "status": "active",
+  "template": "templates/master-template.html",
+  "productFolder": "ploshchadki-nts-62-91-112",
+  "catalogPage": "nts-62-91-112.html",
+  "catalogTitle": "Стационарные металлические площадки под люки НТС 62-91",
+  "groupTitle": "Стационарные металлические площадки под люки НТС 62-91",
+  "headerSubtitle": "Стальные площадки по нормалям тепловых сетей НТС 62-91",
+  "project": "НТС 62-91-112",
+  "projectFromName": false,
+  "schemaProductType": "Площадка для тепловых сетей",
+  "normativeLabel": "Нормативный документ",
+  "albumReference": "НТС 62-91",
+  "albumNote": "Стационарные металлические площадки под люки",
+  "construction": {
+    "type": "Сварная металлическая площадка",
+    "material": "Сталь",
+    "availableWidthsMm": [],
+    "lengthRangeMm": [
+      1,
+      100000
+    ]
+  },
+  "csv": "data/nts-62-91-112-products.csv",
+  "productIds": [
+    "NTS112-1000",
+    "NTS112-1500",
+    "NTS112-2000"
+  ],
+  "groupContentTemplate": "templates/group-content/ploshchadki-nts-62-91-112.html",
+  "productNameTemplate": "{model} по НТС 62-91",
+  "skuLineTemplate": "Артикул: {displayId}",
+  "stockText": "Наличие и срок изготовления уточняйте у производителя",
+  "seoTitleTemplate": "{productName} — НТС 62-91",
+  "seoDescriptionTemplate": "{productName}. Металлическая площадка для обслуживания инженерных сетей по нормалям НТС 62-91.",
+  "schemaNameTemplate": "{productName}",
+  "schemaDescriptionTemplate": "{productName}. Схематическое изображение конструкции.",
+  "schemaMpnTemplate": "{id}",
+  "schemaImage": "../../images/nts-62-91-112/vid-1.svg",
+  "schemaItemCondition": "https://schema.org/NewCondition",
+  "schemaSeller": {
+    "@type": "Organization",
+    "name": "ИП Гневашева Кристина Дмитриевна"
+  },
+  "allowMissingWidth": true,
+  "allowMissingLength": true,
+  "allowMissingWeight": true,
+  "hideStock": true,
+  "specifications": [
+    {
+      "label": "Нормативный документ",
+      "value": "НТС 62-91"
+    },
+    {
+      "label": "Назначение",
+      "value": "Стационарные металлические площадки под люки"
+    },
+    {
+      "label": "Изображение",
+      "value": "Временная схематическая SVG-иллюстрация; не является рабочим чертежом"
+    }
+  ],
+  "gallery": [
+    {
+      "label": "Схема (временно)",
+      "webp": "../../images/nts-62-91-112/vid-1.svg",
+      "alt": "Стационарные металлические площадки под люки — временная схематическая SVG-иллюстрация, не технический чертёж"
+    }
+  ]
+}

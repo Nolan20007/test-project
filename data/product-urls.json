@@ -4311,6 +4311,47 @@
       "STLG-22": {
         "path": "/products/stoiki-seriya-1-450-3-7-94/stoika-stlg-22.html"
       }
+    },
+    "ploshchadki-nts-62-91-112": {
+      "NTS112-1000": {
+        "path": "/products/ploshchadki-nts-62-91-112/ploshchadka-h-1000.html"
+      },
+      "NTS112-1500": {
+        "path": "/products/ploshchadki-nts-62-91-112/ploshchadka-h-1500.html"
+      },
+      "NTS112-2000": {
+        "path": "/products/ploshchadki-nts-62-91-112/ploshchadka-h-2000.html"
+      }
+    },
+    "ploshchadki-nts-62-91-112a": {
+      "NTS112A-1500": {
+        "path": "/products/ploshchadki-nts-62-91-112a/ploshchadka-m-1500.html"
+      },
+      "NTS112A-2000": {
+        "path": "/products/ploshchadki-nts-62-91-112a/ploshchadka-m-2000.html"
+      },
+      "NTS112A-3000": {
+        "path": "/products/ploshchadki-nts-62-91-112a/ploshchadka-m-3000.html"
+      }
+    },
+    "ploshchadki-nts-62-91-113": {
+      "NTS113-600": {
+        "path": "/products/ploshchadki-nts-62-91-113/ploshchadka-a-600.html"
+      },
+      "NTS113-900": {
+        "path": "/products/ploshchadki-nts-62-91-113/ploshchadka-a-900.html"
+      }
+    },
+    "ploshchadki-nts-62-91-114": {
+      "NTS114-KP-6x7-12": {
+        "path": "/products/ploshchadki-nts-62-91-114/ploshchadka-kp-6x7-12.html"
+      },
+      "NTS114-KP-9x12-15": {
+        "path": "/products/ploshchadki-nts-62-91-114/ploshchadka-kp-9x12-15.html"
+      },
+      "NTS114-KP-12x13-18": {
+        "path": "/products/ploshchadki-nts-62-91-114/ploshchadka-kp-12x13-18.html"
+      }
     }
   },
   "legacyAliases": {
