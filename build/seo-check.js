@@ -406,6 +406,9 @@ function assertSeries1450LadderCatalog() {
   assert.strictEqual((parent.match(/class="series-product-card"/g) || []).length, 6, 'series 1.450.3-7.94: expected six ladder family cards');
   const seriesLanding = fs.readFileSync(path.join(root, 'seriya-1-450-3-7-94.html'), 'utf8');
   assert(seriesLanding.includes('src="/images/lgv/vid-card-v2.webp"'), 'LGV series landing card must use the refreshed card thumbnail');
+  const homePage = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  assert(homePage.includes('src="images/lgv/vid-card-v2.webp"'), 'LGV homepage card must use the refreshed card thumbnail');
+  assert(!homePage.includes('src="images/lgv/vid-card.png"'), 'LGV homepage must not use the obsolete card thumbnail');
   const families = [
     { code: 'LGV', prefix: 'ЛГВ', id: 'lestnicy-lgv-seriya-1-450-3-7-94', csv: 'data/lgv-products.csv', page: 'lestnitsy-lgv-seriya-1-450-3-7-94.html' },
     { code: 'LGF', prefix: 'ЛГФ', id: 'lestnicy-lgf-seriya-1-450-3-7-94', csv: 'data/lgf-products-seriya-1-450-3-7-94.csv', page: 'series/1-450-3-7-94/lestnicy-lgf.html' },
@@ -440,6 +443,8 @@ function assertSeries1450LadderCatalog() {
       for (const row of rows) {
         assert.strictEqual(row.image, cardImage, 'LGV: CSV table thumbnail must use its own card image for ' + row.id);
         assert.strictEqual(String(row.images || '').split(';')[0], fullImage, 'LGV: product gallery must start with its own full-size image for ' + row.id);
+        assert.strictEqual(String(row.images || '').split(';').filter(image => image === fullImage || image === 'images/lgv/vid-1.png').length, 1, 'LGV: product gallery must contain the new Вид 1 only once for ' + row.id);
+        assert(!String(row.images || '').split(';').includes('images/lgv/vid-1.png'), 'LGV: product gallery must not repeat Вид 1 as a PNG for ' + row.id);
         const entry = productUrlRegistry.products[family.id] && productUrlRegistry.products[family.id][row.id];
         assert(entry && entry.path, 'LGV: URL registry entry missing for ' + row.id);
         const htmlPath = path.join(root, entry.path.replace(/^\/+/, ''));
