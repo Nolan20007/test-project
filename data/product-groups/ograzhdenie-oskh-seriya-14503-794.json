@@ -67,18 +67,6 @@
       "ОСХ-60": 10
     }
   },
-  "gallery": [
-    {
-      "label": "Вид 1",
-      "webp": "../../images/ograzhdenie-osg/vid-1.webp",
-      "alt": "Ограждение стремянки {model} — общий вид"
-    },
-    {
-      "label": "Чертёж",
-      "webp": "../../images/ograzhdenie-oskh/chertezh-1.webp",
-      "alt": "Оригинальный чертёж ограждения стремянки {model} серии 1.450.3-7.94"
-    }
-  ],
   "expectedProductCount": 8,
   "productIdPrefix": "OSX-",
   "otherSizesLabel": "Ограждения стремянок ОСХ серии 1.450.3-7.94",
@@ -90,5 +78,6 @@
     "Подтверждены восемь типоразмеров ОСХ-12—ОСХ-60, высота, ширина 700 мм, радиус R350, профиль элементов 40×4 мм, количество элементов и масса.",
     "Количество элементов по графе nог: ОСХ-12 — 2; ОСХ-18 — 3; ОСХ-24 — 4; ОСХ-30 — 5; ОСХ-36 — 6; ОСХ-42 — 7; ОСХ-48 — 8; ОСХ-60 — 10.",
     "Источники: https://szzmk.ru/docs/skan/lestnicy-ograzhdeniya/1-450-3-7-94/kholodnognytyy/streamyanki-ograzhdeniy/1.png ; https://szzmk.ru/docs/skan/lestnicy-ograzhdeniya/1-450-3-7-94/kholodnognytyy/streamyanki-ograzhdeniy/3.png ; https://szzmk.ru/docs/skan/lestnicy-ograzhdeniya/1-450-3-7-94/kholodnognytyy/streamyanki-ograzhdeniy/4.png"
-  ]
+  ],
+  "schemaImageFromMainImage": true
 }
