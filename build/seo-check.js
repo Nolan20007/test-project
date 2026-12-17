@@ -336,7 +336,7 @@ function assertCsvProducts() {
         const expectedStandImages = String(row.images || '').split(';').filter(Boolean);
         assert.strictEqual(standGallery.length, expectedStandImages.length, csvFile + '/' + row.id + ': stand gallery item count differs from CSV');
         expectedStandImages.forEach((imagePath, index) => assert.strictEqual(standGallery[index].src, '../../' + imagePath, csvFile + '/' + row.id + ': stand gallery image differs from CSV at position ' + index));
-        assert(/name=["']robots["'][^>]*content=["']noindex, follow["']/.test(html), csvFile + '/' + row.id + ': stand page must remain noindex until approved drawings are supplied');
+        assert(/name=["']robots["'][^>]*content=["']index, follow["']/.test(html), csvFile + '/' + row.id + ': stand page must be indexable');
       }
       if (isDobor) {
         assert(html.includes(row.description), csvFile + '/' + row.id + ': confirmed description/dimensions missing from product page');
