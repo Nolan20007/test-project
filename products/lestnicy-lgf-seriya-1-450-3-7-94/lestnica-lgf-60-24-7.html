@@ -284,7 +284,6 @@
                         <div class="image-toggle" id="product-gallery-controls">
                             <button type="button" class="image-toggle__btn active" onclick="event.stopPropagation(); changeImage(0)">Вид 1</button>
                             <button type="button" class="image-toggle__btn" onclick="event.stopPropagation(); changeImage(1)">Чертёж</button>
-                            <button type="button" class="image-toggle__btn" onclick="event.stopPropagation(); changeImage(2)">Ступени</button>
                         </div>
                     </div>
                 </div>
@@ -521,15 +520,13 @@ function copyEmailToClipboard(btn) {
     <div class="lightbox-content" onclick="event.stopPropagation()">
         <button class="close-btn" type="button" aria-label="Закрыть просмотр" onclick="closeLightbox()">&times;</button>
         <div class="gallery-container" id="lightbox-gallery"><div class="gallery-item"><img src="../../images/lgf/vid-1.webp" alt="Лестница ЛГФ 60-24.7 по серии 1.450.3-7.94 — вид 1" loading="lazy" decoding="async"></div>
-            <div class="gallery-item"><img src="../../images/series-1-450-3-7-94/chertezh-lg-60-1.webp" alt="Лестница ЛГФ 60-24.7 по серии 1.450.3-7.94 — чертёж" loading="lazy" decoding="async"></div>
-            <div class="gallery-item"><img src="../../images/series-1-450-3-7-94/chertezh-stupen-f.webp" alt="Лестница ЛГФ 60-24.7 по серии 1.450.3-7.94 — ступени" loading="lazy" decoding="async"></div></div>
+            <div class="gallery-item"><img src="../../images/series-1-450-3-7-94/chertezh-lgf-60-awstroy.webp" alt="Лестница ЛГФ 60-24.7 по серии 1.450.3-7.94 — чертёж" loading="lazy" decoding="async"></div></div>
         <div class="modal-nav" id="lightbox-nav"><button type="button" data-slide="0" onclick="scrollToSlide(0)" class="active">Вид 1</button>
-            <button type="button" data-slide="1" onclick="scrollToSlide(1)">Чертёж</button>
-            <button type="button" data-slide="2" onclick="scrollToSlide(2)">Ступени</button></div>
+            <button type="button" data-slide="1" onclick="scrollToSlide(1)">Чертёж</button></div>
     </div>
 </div>
 
-<script type="application/json" id="product-gallery-data">[{"label":"Вид 1","src":"../../images/lgf/vid-1.webp","alt":"Лестница ЛГФ 60-24.7 по серии 1.450.3-7.94 — вид 1"},{"label":"Чертёж","src":"../../images/series-1-450-3-7-94/chertezh-lg-60-1.webp","alt":"Лестница ЛГФ 60-24.7 по серии 1.450.3-7.94 — чертёж"},{"label":"Ступени","src":"../../images/series-1-450-3-7-94/chertezh-stupen-f.webp","alt":"Лестница ЛГФ 60-24.7 по серии 1.450.3-7.94 — ступени"}]</script>
+<script type="application/json" id="product-gallery-data">[{"label":"Вид 1","src":"../../images/lgf/vid-1.webp","alt":"Лестница ЛГФ 60-24.7 по серии 1.450.3-7.94 — вид 1"},{"label":"Чертёж","src":"../../images/series-1-450-3-7-94/chertezh-lgf-60-awstroy.webp","alt":"Лестница ЛГФ 60-24.7 по серии 1.450.3-7.94 — чертёж"}]</script>
 
 <script>function updateOtherSizesOverflow(panel) {
   if (!panel || panel.hidden) return;
