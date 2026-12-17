@@ -329,7 +329,13 @@ function assertCsvProducts() {
         assert(html.includes('data-price="' + Number(row.price) + '"'), csvFile + '/' + row.id + ': final stand price missing from cart controls');
         assert(html.includes('Добавить в корзину'), csvFile + '/' + row.id + ': standard cart control missing');
         assert(!html.includes('Цена по запросу'), csvFile + '/' + row.id + ': priced stand must not be quote-only');
-        assert(!/class=["']mp-gallery["']/.test(html) && !object.image, csvFile + '/' + row.id + ': stand gallery/image must remain absent until approved drawings are supplied');
+        assert(/class=["']mp-gallery["']/.test(html) && Boolean(object.image), csvFile + '/' + row.id + ': approved stand view and drawing must appear in the product gallery and Product JSON-LD image');
+        const standGalleryMatch = html.match(/<script type="application\\/json" id="product-gallery-data">([\\s\\S]*?)<\\/script>/);
+        assert(standGalleryMatch, csvFile + '/' + row.id + ': stand product gallery JSON is missing');
+        const standGallery = JSON.parse(standGalleryMatch[1]);
+        const expectedStandImages = String(row.images || '').split(';').filter(Boolean);
+        assert.strictEqual(standGallery.length, expectedStandImages.length, csvFile + '/' + row.id + ': stand gallery item count differs from CSV');
+        expectedStandImages.forEach((imagePath, index) => assert.strictEqual(standGallery[index].src, '../../' + imagePath, csvFile + '/' + row.id + ': stand gallery image differs from CSV at position ' + index));
         assert(/name=["']robots["'][^>]*content=["']noindex, follow["']/.test(html), csvFile + '/' + row.id + ': stand page must remain noindex until approved drawings are supplied');
       }
       if (isDobor) {
@@ -879,7 +885,7 @@ function assertSeries1450StandPages() {
   assert(page.includes('Высота Hс, мм') && page.includes('Исполнение') && page.includes('Вариант'), 'stands: catalog dimensions are incomplete');
   assert(seriesHome.includes('СТХ-22, СТлХ-22, СТГ-22, СТлГ-22'), 'stands: series homepage must list all four executions');
   assert.strictEqual(group.indexable, false, 'stands product group must remain non-indexable until approved drawings are supplied');
-  assert.strictEqual(group.hideGallery, true, 'stands product pages must not show placeholder galleries');
+  assert.strictEqual(group.hideGallery, false, 'stands product pages must show the approved view and execution drawing');
   assert.deepStrictEqual(group.productIds, expectedIds, 'stands: product group IDs differ from the CSV');
   for (const row of rows) {
     const productPath = getProductPathById(row.id);
@@ -899,12 +905,12 @@ function assertSeries1450StandPages() {
     const formattedPrice = Number(row.price).toLocaleString('ru-RU');
     assert(html.includes(formattedPrice + ' ₽'), row.id + ': exact final price must be shown without a "from" prefix');
     assert(!html.includes('от ' + formattedPrice + ' ₽'), row.id + ': stands must show exact prices, not "from" prices');
-    assert(!/class=["']mp-gallery["']/.test(html), row.id + ': placeholder product gallery must remain absent');
+    assert(/class=["']mp-gallery["']/.test(html), row.id + ': approved product gallery must be present');
     const schema = jsonLdObjects(html, productPath)[0];
     assert(schema && schema['@type'] === 'Product', row.id + ': Product JSON-LD missing');
     assert.strictEqual(schema.sku, row.id, row.id + ': Product JSON-LD SKU differs');
     assert(schema.offers && Number(schema.offers.price) === Number(row.price), row.id + ': Product JSON-LD price differs from CSV');
-    assert(!schema.image, row.id + ': no unapproved image should be emitted in Product JSON-LD');
+    assert(schema.image, row.id + ': approved stand view must be emitted in Product JSON-LD');
   }
   assert(!page.includes('Цена по запросу'), 'stands catalog must not contain quote-only price text');
   assert(!/рублей за килограмм|масса изделия\s*[×x*]\s*200|стоимость рассчитывается по массе/i.test(page), 'stands: confidential pricing method must not be public');
