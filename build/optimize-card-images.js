@@ -29,6 +29,18 @@ const CARD_IMAGES = [
   ['images/ograzhdeniya-ploshchadok/vid-2.webp', 'images/ograzhdeniya-ploshchadok/vid-2-card.webp', 'vid-2-search.webp'],
   ['images/ploshchadki/vid-1.webp', 'images/ploshchadki/vid-1-card.webp', 'vid-1-search.webp'],
   ['images/stoiki/vid-1.webp', 'images/stoiki/vid-card.webp', 'vid-search.webp'],
+  ['images/lgf/vid-1.webp', 'images/lgf/vid-card.webp', 'vid-search.webp'],
+  ['images/lgr/vid-1.webp', 'images/lgr/vid-card.webp', 'vid-search.webp'],
+  ['images/lgv/vid-1.webp', 'images/lgv/vid-card.webp', 'vid-search.webp'],
+  ['images/lxf/vid-1.webp', 'images/lxf/vid-card.webp', 'vid-search.webp'],
+  ['images/lxr/vid-1.webp', 'images/lxr/vid-card.webp', 'vid-search.webp'],
+  ['images/lxv/vid-1.webp', 'images/lxv/vid-card.webp', 'vid-search.webp'],
+  ['images/pgf/vid-1.webp', 'images/pgf/vid-card.webp', 'vid-search.webp'],
+  ['images/pgr/vid-1.webp', 'images/pgr/vid-card.webp', 'vid-search.webp'],
+  ['images/pgv/vid-1.webp', 'images/pgv/vid-card.webp', 'vid-search.webp'],
+  ['images/phf/vid-1.webp', 'images/phf/vid-card.webp', 'vid-search.webp'],
+  ['images/phr/vid-1.webp', 'images/phr/vid-card.webp', 'vid-search.webp'],
+  ['images/phv/vid-1.webp', 'images/phv/vid-card.webp', 'vid-search.webp'],
 ];
 
 async function run() {
