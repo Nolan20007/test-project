@@ -105,7 +105,7 @@ async function run() {
     ];
     for (const relativePath of railingDrawings) {
         const inputPath = path.join(IMAGES_DIR, relativePath);
-        const outputPath = inputPath.replace(/\\.jpg$/i, '.webp');
+        const outputPath = inputPath.replace(/\.jpg$/i, '.webp');
         if (!fs.existsSync(inputPath)) {
             console.error('✗ Не найден оригинальный чертёж: ' + relativePath);
             failed++;
