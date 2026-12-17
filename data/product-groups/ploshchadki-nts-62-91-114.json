@@ -1,0 +1,71 @@
+{
+  "id": "ploshchadki-nts-62-91-114",
+  "status": "active",
+  "template": "templates/master-template.html",
+  "productFolder": "ploshchadki-nts-62-91-114",
+  "catalogPage": "nts-62-91-114.html",
+  "catalogTitle": "Площадки для обслуживания кран-балок в камерах-павильонах НТС 62-91",
+  "groupTitle": "Площадки для обслуживания кран-балок в камерах-павильонах НТС 62-91",
+  "headerSubtitle": "Стальные площадки по нормалям тепловых сетей НТС 62-91",
+  "project": "НТС 62-91-114",
+  "projectFromName": false,
+  "schemaProductType": "Площадка для тепловых сетей",
+  "normativeLabel": "Нормативный документ",
+  "albumReference": "НТС 62-91",
+  "albumNote": "Площадки для обслуживания кран-балок в камерах-павильонах",
+  "construction": {
+    "type": "Сварная металлическая площадка",
+    "material": "Сталь",
+    "availableWidthsMm": [],
+    "lengthRangeMm": [
+      1,
+      100000
+    ]
+  },
+  "csv": "data/nts-62-91-114-products.csv",
+  "productIds": [
+    "NTS114-KP-6x7-12",
+    "NTS114-KP-9x12-15",
+    "NTS114-KP-12x13-18"
+  ],
+  "groupContentTemplate": "templates/group-content/ploshchadki-nts-62-91-114.html",
+  "productNameTemplate": "{model} по НТС 62-91",
+  "skuLineTemplate": "Артикул: {displayId}",
+  "stockText": "Наличие и срок изготовления уточняйте у производителя",
+  "seoTitleTemplate": "{productName} — НТС 62-91",
+  "seoDescriptionTemplate": "{productName}. Металлическая площадка для обслуживания инженерных сетей по нормалям НТС 62-91.",
+  "schemaNameTemplate": "{productName}",
+  "schemaDescriptionTemplate": "{productName}. Схематическое изображение конструкции.",
+  "schemaMpnTemplate": "{id}",
+  "schemaImage": "../../images/nts-62-91-114/vid-1.svg",
+  "schemaItemCondition": "https://schema.org/NewCondition",
+  "schemaSeller": {
+    "@type": "Organization",
+    "name": "ИП Гневашева Кристина Дмитриевна"
+  },
+  "allowMissingWidth": true,
+  "allowMissingLength": true,
+  "allowMissingWeight": true,
+  "hideStock": true,
+  "specifications": [
+    {
+      "label": "Нормативный документ",
+      "value": "НТС 62-91"
+    },
+    {
+      "label": "Назначение",
+      "value": "Площадки для обслуживания кран-балок в камерах-павильонах"
+    },
+    {
+      "label": "Изображение",
+      "value": "Временная схематическая SVG-иллюстрация; не является рабочим чертежом"
+    }
+  ],
+  "gallery": [
+    {
+      "label": "Схема (временно)",
+      "webp": "../../images/nts-62-91-114/vid-1.svg",
+      "alt": "Площадки для обслуживания кран-балок в камерах-павильонах — временная схематическая SVG-иллюстрация, не технический чертёж"
+    }
+  ]
+}
