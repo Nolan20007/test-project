@@ -1305,10 +1305,10 @@ function assertProductImageViewerSources() {
 
   const catalogViewers = [
     { name: 'ОЛГ', page: 'series/1-450-3-7-94/ograzhdeniya-olg.html', view: 'olg-view', images: [
-      'olg-view.webp', 'olg-45-drawing-a.jpg', 'olg-60-drawing-a.jpg'
+      'olg-view.webp', 'olg-45-drawing-a.webp', 'olg-60-drawing-a.webp'
     ]},
     { name: 'ОЛХ', page: 'series/1-450-3-7-94/ograzhdeniya-olh.html', view: 'olh-view', images: [
-      'olh-view.webp', 'olh-45-drawing-a.jpg', 'olh-60-drawing-a.jpg'
+      'olh-view.webp', 'olh-45-drawing-a.webp', 'olh-60-drawing-a.webp'
     ]}
   ];
   for (const catalog of catalogViewers) {
@@ -1341,7 +1341,7 @@ function assertProductImageViewerSources() {
   assert.deepStrictEqual(olg60Group.gallery.map(item => item.label), ['Вид 1', 'Чертёж ОЛГ 60°'], 'OLG 60° product gallery must show the general view before its drawing');
   assert.deepStrictEqual(olg60Group.gallery.map(item => item.webp), [
     'images/ograzhdeniya-lestnic/olg-view.webp',
-    'images/ograzhdeniya-lestnic/olg-60-drawing-a.jpg'
+    'images/ograzhdeniya-lestnic/olg-60-drawing-a.webp'
   ], 'OLG 60° product gallery must use the general view and the 60-degree drawing');
 
   const catalogImageExpectations = [
@@ -1355,6 +1355,11 @@ function assertProductImageViewerSources() {
     assert.strictEqual(rows.length, 12, csvPath + ': expected 12 products');
     rows.forEach(row => assert.strictEqual(row.image, expectedImage, row.id + ': table thumbnail must use the optimized shared catalog image'));
   }
+  // Все четыре оригинальных чертежа ОЛГ/ОЛХ должны иметь WebP-производные.
+  for (const drawing of ['olg-45-drawing-a.webp', 'olg-60-drawing-a.webp', 'olh-45-drawing-a.webp', 'olh-60-drawing-a.webp']) {
+    assert(fs.existsSync(path.join(root, 'images/ograzhdeniya-lestnic', drawing)), 'guardrails: optimized railing drawing is missing: ' + drawing);
+  }
+
   for (const stem of ['olg-view', 'olh-view']) {
     for (const filename of [stem + '.png', stem + '.webp', stem + '-card.webp', stem + '-search.webp']) {
       assert(fs.existsSync(path.join(root, 'images/ograzhdeniya-lestnic', filename)), 'guardrails: required image derivative is missing: ' + filename);
