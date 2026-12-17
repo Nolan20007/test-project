@@ -430,6 +430,7 @@ function assertSeries1450LadderCatalog() {
     assert.strictEqual(rows.length, 21, family.code + ': expected 21 ladder models');
     const page = fs.readFileSync(path.join(root, family.page), 'utf8');
     assert(page.includes(fullImage), family.code + ': catalog main image/gallery must use its own full-size image');
+    if (family.code === 'LXV') assert(page.includes('foto-lxv-awstroy.webp'), 'LXV catalog gallery must retain its approved photo');
     if (family.code !== 'LGV') {
       assert(page.includes('id="nomenclature-container"'), family.code + ': nomenclature table container is missing');
       assert(page.includes('Номенклатура — 21 исполнение'), family.code + ': nomenclature heading is missing');
@@ -451,7 +452,14 @@ function assertSeries1450LadderCatalog() {
         assert(fs.existsSync(htmlPath), 'LGV: generated product page missing for ' + row.id);
         const html = fs.readFileSync(htmlPath, 'utf8');
         assert(html.includes('../../' + fullImage), 'LGV: product gallery must use its own full-size image for ' + row.id);
-        const product = jsonLdObjects(html, entry.path).find(item => item && item['@type'] === 'Product');
+        if (family.code === 'LXV') {
+        const expectedDrawing = 'images/series-1-450-3-7-94/chertezh-lxv-' + row.angle + '-awstroy.webp';
+        const rowImages = String(row.images || '').split(';').filter(Boolean);
+        assert.deepStrictEqual(rowImages, [fullImage, expectedDrawing], 'LXV: product gallery must contain only Вид 1 and the matching angle drawing for ' + row.id);
+        assert(html.includes('../../' + expectedDrawing), 'LXV: product page must use the matching original AWStroy drawing for ' + row.id);
+        assert(!html.includes('foto-lxv-awstroy.webp') && !html.includes('изображение 2'), 'LXV: product page must not contain the irrelevant second image for ' + row.id);
+      }
+      const product = jsonLdObjects(html, entry.path).find(item => item && item['@type'] === 'Product');
         assert(product && String(product.image || '').includes('/' + fullImage), 'LGV: Product JSON-LD must use its own full-size image for ' + row.id);
       }
       continue;
