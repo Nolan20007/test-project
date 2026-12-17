@@ -1522,6 +1522,22 @@ function assertSeries1450DobornyCatalog() {
     assert(!/200\s*руб\s*\/\s*кг|масса\s*[×x*]\s*200/i.test(productHtml), 'Internal pricing method must not be public for ' + row.id);
   }
 }
+function assertNts6291Landing() {
+  const file = 'nts-62-91.html';
+  const page = fs.readFileSync(path.join(root, file), 'utf8');
+  const home = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  const sitemap = fs.readFileSync(path.join(root, 'sitemap.xml'), 'utf8');
+  assert(sitemap.includes(SITE_URL + '/' + file), 'NTS 62-91 landing must be in sitemap');
+  assert(/<meta\b[^>]*name=["']robots["'][^>]*content=["'][^"']*index,\s*follow/i.test(page), 'NTS 62-91 landing must be indexable');
+  assert(page.includes('<h1>НТС 62-91</h1>'), 'NTS 62-91 landing H1 missing');
+  for (const target of ['nts-62-91-111a.html', 'nts-62-91-111b.html', 'nts-62-91-111.html']) {
+    assert(page.includes('href="/' + target + '"'), 'NTS 62-91 landing missing existing catalog link: ' + target);
+    assert(fs.existsSync(path.join(root, target)), 'NTS 62-91 target catalog does not exist: ' + target);
+    assert(home.includes('href="' + target + '"'), 'Existing homepage NTS catalog link must be preserved: ' + target);
+  }
+  assert(home.includes('href="nts-62-91.html"'), 'Homepage NTS 62-91 landing card missing');
+}
+assertNts6291Landing();
 assertSeries1450PriceCellClasses();
 assertSeries1450DobornyCatalog();
 assertSeries1450TransitionPlatformCatalogs();
