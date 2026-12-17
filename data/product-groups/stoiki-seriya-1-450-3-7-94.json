@@ -59,8 +59,8 @@
   "similarProducts": [],
   "expectedProductCount": 4,
   "indexable": false,
-  "hideGallery": true,
+  "hideGallery": false,
   "hideStock": true,
-  "schemaImageFromMainImage": false,
+  "schemaImageFromMainImage": true,
   "exactPrice": true
 }
