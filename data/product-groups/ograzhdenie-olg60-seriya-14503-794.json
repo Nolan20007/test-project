@@ -77,11 +77,11 @@
     {
       "label": "Вид 1",
       "webp": "images/ograzhdeniya-lestnic/olg-view.webp",
-      "alt": "Изображение ограждения лестницы OLG, общий вид"
+      "alt": "Изображение ограждения лестницы ОЛГ, общий вид"
     },
     {
       "label": "Чертёж ОЛГ 60°",
-      "webp": "images/ograzhdeniya-lestnic/olg-60-drawing-a.jpg",
+      "webp": "images/ograzhdeniya-lestnic/olg-60-drawing-a.webp",
       "alt": "Чертёж ограждения лестницы ОЛГ 60° серии 1.450.3-7.94"
     }
   ]
