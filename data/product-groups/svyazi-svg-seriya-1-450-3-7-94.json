@@ -62,7 +62,7 @@
   "cartLengthUnit": "none",
   "buyButtonLabel": "Добавить в корзину",
   "similarProducts": [],
-  "indexable": false,
+  "indexable": true,
   "exactPrice": false,
   "hideStock": true,
   "schemaProductType": "Связь",
