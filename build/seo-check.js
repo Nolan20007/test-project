@@ -330,7 +330,7 @@ function assertCsvProducts() {
         assert(html.includes('Добавить в корзину'), csvFile + '/' + row.id + ': standard cart control missing');
         assert(!html.includes('Цена по запросу'), csvFile + '/' + row.id + ': priced stand must not be quote-only');
         assert(/class=["']mp-gallery["']/.test(html) && Boolean(object.image), csvFile + '/' + row.id + ': approved stand view and drawing must appear in the product gallery and Product JSON-LD image');
-        const standGalleryMatch = html.match(/<script type="application\\/json" id="product-gallery-data">([\\s\\S]*?)<\\/script>/);
+        const standGalleryMatch = html.match(/<script type="application\/json" id="product-gallery-data">([\s\S]*?)<\/script>/);
         assert(standGalleryMatch, csvFile + '/' + row.id + ': stand product gallery JSON is missing');
         const standGallery = JSON.parse(standGalleryMatch[1]);
         const expectedStandImages = String(row.images || '').split(';').filter(Boolean);
