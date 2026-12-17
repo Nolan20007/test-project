@@ -440,7 +440,7 @@ function assertSeries1450LadderCatalog() {
         assert.strictEqual(String(row.images || '').split(';')[0], fullImage, 'LGV: product gallery must start with its own full-size image for ' + row.id);
         const entry = productUrlRegistry.products[family.id] && productUrlRegistry.products[family.id][row.id];
         assert(entry && entry.path, 'LGV: URL registry entry missing for ' + row.id);
-        const htmlPath = path.join(root, entry.path.replace(/^\\/+/, ''));
+        const htmlPath = path.join(root, entry.path.replace(/^\/+/, ''));
         assert(fs.existsSync(htmlPath), 'LGV: generated product page missing for ' + row.id);
         const html = fs.readFileSync(htmlPath, 'utf8');
         assert(html.includes('../../' + fullImage), 'LGV: product gallery must use its own full-size image for ' + row.id);
