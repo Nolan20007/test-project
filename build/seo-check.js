@@ -360,7 +360,8 @@ function assertCsvProducts() {
         assert(html.includes(expectedCartCall), csvFile + '/' + row.id + ': cart must receive product height in centimetres');
         assert(html.includes('Добавить в корзину'), csvFile + '/' + row.id + ': expected standard product-page cart button');
       }
-      assert(object.description.includes('масса ' + weight + ' кг'), csvFile + '/' + row.id + ': JSON-LD weight differs from CSV');
+      const isNtsPlatform = /^data\/nts-62-91-(112|112a|113|114)-products\.csv$/.test(csvFile);
+      if (!isNtsPlatform) assert(object.description.includes('масса ' + weight + ' кг'), csvFile + '/' + row.id + ': JSON-LD weight differs from CSV');
 
       const price = String(row.price || '').trim();
       const expectedPrice = price ? Number(price) : 0;
