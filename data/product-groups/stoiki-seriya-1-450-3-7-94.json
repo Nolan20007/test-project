@@ -58,7 +58,7 @@
   "buyButtonLabel": "Добавить в корзину",
   "similarProducts": [],
   "expectedProductCount": 4,
-  "indexable": false,
+  "indexable": true,
   "hideGallery": false,
   "hideStock": true,
   "schemaImageFromMainImage": true,

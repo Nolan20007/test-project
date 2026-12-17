@@ -721,6 +721,7 @@ const ALL_HTML_FILES = [
   'series/1-450-3-7-94/ploshchadki-pgf.html',
   'series/1-450-3-7-94/kolonny.html',
   'series/1-450-3-7-94/stoiki.html',
+  'series/1-450-3-7-94/svyazi.html',
   'series/1-450-3-7-94/ploshchadki-pgv.html',
   'series/1-450-3-7-94/ploshchadki-pgr.html',
   'series/1-450-3-7-94/stremyanki-skh.html',
@@ -1400,7 +1401,7 @@ function updateLlmsProductLinks() {
 }
 
 function buildSitemap(productPages) {
-  const excludedPages = new Set(['404.html', 'cart.html', 'series/1-450-3-7-94/stoiki.html']);
+  const excludedPages = new Set(['404.html', 'cart.html']);
   const indexableProductPages = productPages.filter(file => {
     const html = fs.readFileSync(path.resolve(__dirname, '..', file), 'utf8');
     return !/<meta\b[^>]*name=["']robots["'][^>]*content=["'][^"']*noindex/i.test(html);
