@@ -122,6 +122,30 @@ async function run() {
         }
     }
 
+    // Оригинальные чертежи лестниц ЛГР: исходники сохраняются, для каталога и карточек создаются lossless WebP.
+    const lgrDrawings = [
+        { source: 'lgr/chertezh-45-source.jpg', output: 'lgr/chertezh-45.webp' },
+        { source: 'lgr/chertezh-60-source.jpg', output: 'lgr/chertezh-60.webp' }
+    ];
+    for (const drawing of lgrDrawings) {
+        const inputPath = path.join(IMAGES_DIR, drawing.source);
+        const outputPath = path.join(IMAGES_DIR, drawing.output);
+        if (!fs.existsSync(inputPath)) {
+            console.error('✗ Не найден оригинальный чертёж ЛГР: ' + drawing.source);
+            failed++;
+            continue;
+        }
+        try {
+            await sharp(inputPath).rotate().webp({ lossless: true, effort: 6 }).toFile(outputPath);
+            const outputSize = fs.statSync(outputPath).size;
+            console.log('✓ ' + drawing.source + ' → images/' + drawing.output + ' (' + formatBytes(outputSize) + ', lossless)');
+            converted++;
+        } catch (err) {
+            console.error('✗ ' + drawing.source + ' — ошибка: ' + err.message);
+            failed++;
+        }
+    }
+
     console.log('\n=== Итог ===');
     console.log(`Сконвертировано: ${converted}`);
     console.log(`Пропущено (исключения): ${skipped}`);
