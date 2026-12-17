@@ -467,6 +467,14 @@ function assertSeries1450LadderCatalog() {
       const html = fs.readFileSync(htmlPath, 'utf8');
       assert(html.includes('Лестница ' + family.prefix + ' ' + row.id.slice(4)), family.code + ': product model missing from page ' + row.id);
       assert(html.includes('../../' + fullImage), family.code + ': product gallery must use its own full-size image for ' + row.id);
+      if (family.code === 'LGF') {
+        const expectedDrawing = 'images/series-1-450-3-7-94/chertezh-lgf-' + row.angle + '-awstroy.webp';
+        const rowImages = String(row.images || '').split(';').filter(Boolean);
+        assert.deepStrictEqual(rowImages, [fullImage, expectedDrawing], 'LGF: product gallery must contain Вид 1 and only the matching angle drawing for ' + row.id);
+        assert(html.includes('../../' + expectedDrawing), 'LGF: product page must use the matching original AWStroy drawing for ' + row.id);
+        assert(!html.includes('chertezh-lg-45-1.webp') && !html.includes('chertezh-lg-60-1.webp'), 'LGF: product page must not use the unrelated generic drawing for ' + row.id);
+        assert(!html.includes('chertezh-stupen-f.webp') && !html.includes('Ступени</button>'), 'LGF: product page must not show the unrelated stair-step gallery item for ' + row.id);
+      }
       const product = jsonLdObjects(html, entry.path).find(item => item && item['@type'] === 'Product');
       assert(product, family.code + ': Product JSON-LD object missing for ' + row.id);
       assert(String(product.image || '').includes('/' + fullImage), family.code + ': Product JSON-LD must use its own full-size image for ' + row.id);
