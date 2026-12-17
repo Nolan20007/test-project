@@ -404,6 +404,8 @@ function assertSeries1450LadderCatalog() {
   const parentPath = 'series/1-450-3-7-94/lestnicy.html';
   const parent = fs.readFileSync(path.join(root, parentPath), 'utf8');
   assert.strictEqual((parent.match(/class="series-product-card"/g) || []).length, 6, 'series 1.450.3-7.94: expected six ladder family cards');
+  const seriesLanding = fs.readFileSync(path.join(root, 'seriya-1-450-3-7-94.html'), 'utf8');
+  assert(seriesLanding.includes('src="/images/lgv/vid-card-v2.webp"'), 'LGV series landing card must use the refreshed card thumbnail');
   const families = [
     { code: 'LGV', prefix: 'ЛГВ', id: 'lestnicy-lgv-seriya-1-450-3-7-94', csv: 'data/lgv-products.csv', page: 'lestnitsy-lgv-seriya-1-450-3-7-94.html' },
     { code: 'LGF', prefix: 'ЛГФ', id: 'lestnicy-lgf-seriya-1-450-3-7-94', csv: 'data/lgf-products-seriya-1-450-3-7-94.csv', page: 'series/1-450-3-7-94/lestnicy-lgf.html' },
@@ -415,7 +417,7 @@ function assertSeries1450LadderCatalog() {
   for (const family of families) {
     const folder = family.code.toLowerCase();
     const fullImage = 'images/' + folder + '/vid-1.webp';
-    const cardImage = 'images/' + folder + '/vid-card.webp';
+    const cardImage = family.code === 'LGV' ? 'images/lgv/vid-card-v2.webp' : 'images/' + folder + '/vid-card.webp';
     const searchImage = 'images/' + folder + '/vid-search.webp';
     for (const image of ['images/' + folder + '/vid-1.png', fullImage, cardImage, searchImage]) {
       assert(fs.existsSync(path.join(root, image)), family.code + ': missing generated image ' + image);
