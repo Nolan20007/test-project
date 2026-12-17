@@ -541,7 +541,7 @@ function assertSeries1450OPTGCatalog() {
     const entry = productUrlRegistry.products[groupId] && productUrlRegistry.products[groupId][row.id];
     assert(entry && entry.path, 'ОПТГ URL registry entry missing for ' + row.id);
     assert(page.includes('href="' + entry.path + '"'), 'ОПТГ group table link missing for ' + row.id);
-    const productPath = path.join(root, entry.path.replace(/^\/+/, ''));
+    const productPath = path.join(root, entry.path.replace(/^[/]+/, ''));
     assert(fs.existsSync(productPath), 'ОПТГ product page missing for ' + row.id);
     const html = fs.readFileSync(productPath, 'utf8');
     const product = jsonLdObjects(html, entry.path).find(item => item && item['@type'] === 'Product');
@@ -584,7 +584,7 @@ function assertSeries1450OPTHCatalog() {
     const entry = productUrlRegistry.products[groupId] && productUrlRegistry.products[groupId][row.id];
     assert(entry && entry.path, 'ОПТХ URL registry entry missing for ' + row.id);
     assert(page.includes('href="' + entry.path + '"'), 'ОПТХ group table link missing for ' + row.id);
-    const productPath = path.join(root, entry.path.replace(/^\/+/, ''));
+    const productPath = path.join(root, entry.path.replace(/^[/]+/, ''));
     assert(fs.existsSync(productPath), 'ОПТХ product page missing for ' + row.id);
     const html = fs.readFileSync(productPath, 'utf8');
     const product = jsonLdObjects(html, entry.path).find(item => item && item['@type'] === 'Product');
@@ -792,7 +792,7 @@ function assertSeries1450TransitionPlatformCatalogs() {
       assert(rowMatch[0].includes('<td>' + Number(row.width_mm) + '</td><td>' + Number(row.height) + '</td><td>' + Number(row.length_mm) + '</td>'), group.code + ': catalog dimensions differ from CSV for ' + row.id);
       const displayed = rowMatch[0].match(/<td(?:\s[^>]*)?>([^<]+) руб\.<\/td>/);
       assert(displayed && displayed[1].replace(/[^\d]/g, '') === String(Number(row.price)), group.code + ': displayed price differs from CSV for ' + row.id);
-      const productPath = path.join(root, entry.path.replace(/^\//, ''));
+    const productPath = path.join(root, entry.path.replace(/^[/]+/, ''));
       assert(fs.existsSync(productPath), group.code + ': product page missing for ' + row.id);
       assert(sitemap.includes(entry.path), group.code + ': product page missing from sitemap for ' + row.id);
       const productHtml = fs.readFileSync(productPath, 'utf8');
@@ -1113,7 +1113,7 @@ function assertSeries1450OSGCatalog() {
   assert.strictEqual(group.schemaImageFromMainImage, true, 'ОСГ: Product JSON-LD image must follow the CSV main image');
   assert(!Array.isArray(group.gallery), 'ОСГ: gallery must be driven by CSV images, not a group-specific JSON override');
   assert(catalog.includes('images/ograzhdenie-osg/vid-1.webp'), 'ОСГ: full-resolution main view is missing');
-  assert.strictEqual((catalog.match(/class="product-thumb-cell"><img src="images\/ograzhdenie-osg\/vid-card\.webp/g) || []).length, 8, 'ОСГ: all eight table thumbnails must use vid-card.webp');
+  assert.strictEqual((catalog.match(/class="product-thumb-cell"><img src="images[/]ograzhdenie-osg[/]vid-card[.]webp/g) || []).length, 8, 'ОСГ: all eight table thumbnails must use vid-card.webp');
   assert(seriesCatalog.includes('/images/ograzhdenie-osg/vid-card.webp'), 'ОСГ: series category cards must use the card thumbnail');
   assert(seriesLanding.includes('/images/ograzhdenie-osg/vid-card.webp'), 'ОСГ: series landing card must use the card thumbnail');
   assert(homepage.includes('src="images/ograzhdenie-osg/vid-card.webp"'), 'ОСГ: homepage card must use the card thumbnail');
@@ -1123,7 +1123,7 @@ function assertSeries1450OSGCatalog() {
     assert.strictEqual(row.images, 'images/ograzhdenie-osg/vid-1.webp;images/ograzhdenie-osg/album.webp', 'ОСГ gallery must use the full view and the existing album for ' + row.id);
     const entry = productUrlRegistry.products[groupId] && productUrlRegistry.products[groupId][row.id];
     assert(entry && entry.path, 'ОСГ URL registry entry missing for ' + row.id);
-    const productPath = path.join(root, entry.path.replace(/^\\/+/, ''));
+    const productPath = path.join(root, entry.path.replace(/^[/]+/, ''));
     assert(fs.existsSync(productPath), 'ОСГ product page missing for ' + row.id);
     const productHtml = fs.readFileSync(productPath, 'utf8');
     const product = jsonLdObjects(productHtml, entry.path).find(item => item && item['@type'] === 'Product');
@@ -1146,7 +1146,7 @@ function assertSeries1450OSKHCatalog() {
   const group = JSON.parse(fs.readFileSync(path.join(root, 'data/product-groups/' + groupId + '.json'), 'utf8'));
   assert.strictEqual(group.schemaImageFromMainImage, true, 'ОСХ: Product JSON-LD image must follow the CSV main image');
   assert(!Array.isArray(group.gallery), 'ОСХ: gallery must be driven by CSV images, not a group-specific JSON override');
-  assert.strictEqual((page.match(/class="product-thumb-cell"><img src="\\/images\\/ograzhdenie-osg\\/vid-card\\.webp/g) || []).length, 8, 'ОСХ: all eight table thumbnails must use the shared card image');
+  assert.strictEqual((page.match(/class="product-thumb-cell"><img src="[/]images[/]ograzhdenie-osg[/]vid-card[.]webp/g) || []).length, 8, 'ОСХ: all eight table thumbnails must use the shared card image');
 
   assert(page.includes('id="nomenclature-container"'), 'ОСХ: LGV-style nomenclature container is missing');
   assert.strictEqual((page.match(/<tr id="item-OSX-/g) || []).length, 8, 'ОСХ: nomenclature table must list eight models');
@@ -1161,7 +1161,7 @@ function assertSeries1450OSKHCatalog() {
     const entry = productUrlRegistry.products[groupId] && productUrlRegistry.products[groupId][row.id];
     assert(entry && entry.path, 'ОСХ URL registry entry missing for ' + row.id);
     assert(page.includes('href="' + entry.path + '"'), 'ОСХ group table link missing for ' + row.id);
-    const productPath = path.join(root, entry.path.replace(/^\/+/, ''));
+    const productPath = path.join(root, entry.path.replace(/^[/]+/, ''));
     assert(fs.existsSync(productPath), 'ОСХ product page missing for ' + row.id);
     const productHtml = fs.readFileSync(productPath, 'utf8');
     const product = jsonLdObjects(productHtml, entry.path).find(item => item && item['@type'] === 'Product');
@@ -1193,7 +1193,7 @@ function assertSeries1450OPBGCatalog() {
     const entry = productUrlRegistry.products[groupId] && productUrlRegistry.products[groupId][row.id];
     assert(entry && entry.path, 'ОПБГ URL registry entry missing for ' + row.id);
     assert(page.includes('href="' + entry.path + '"'), 'ОПБГ group table link missing for ' + row.id);
-    const productPath = path.join(root, entry.path.replace(/^\/+/, ''));
+    const productPath = path.join(root, entry.path.replace(/^[/]+/, ''));
     assert(fs.existsSync(productPath), 'ОПБГ product page missing for ' + row.id);
     const productHtml = fs.readFileSync(productPath, 'utf8');
     const product = jsonLdObjects(productHtml, entry.path).find(item => item && item['@type'] === 'Product');
@@ -1228,7 +1228,7 @@ function assertSeries1450OPBHCatalog() {
     const entry = productUrlRegistry.products[groupId] && productUrlRegistry.products[groupId][row.id];
     assert(entry && entry.path, 'ОПБХ URL registry entry missing for ' + row.id);
     assert(page.includes('href="' + entry.path + '"'), 'ОПБХ group table link missing for ' + row.id);
-    const productPath = path.join(root, entry.path.replace(/^\/+/, ''));
+    const productPath = path.join(root, entry.path.replace(/^[/]+/, ''));
     assert(fs.existsSync(productPath), 'ОПБХ product page missing for ' + row.id);
     const productHtml = fs.readFileSync(productPath, 'utf8');
     const product = jsonLdObjects(productHtml, entry.path).find(item => item && item['@type'] === 'Product');
