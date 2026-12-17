@@ -1112,6 +1112,10 @@ function assertSeries1450OSGCatalog() {
   assert.strictEqual(rows.length, 8, 'ОСГ: expected eight product sizes');
   assert.strictEqual(group.schemaImageFromMainImage, true, 'ОСГ: Product JSON-LD image must follow the CSV main image');
   assert(!Array.isArray(group.gallery), 'ОСГ: gallery must be driven by CSV images, not a group-specific JSON override');
+  for (const asset of ['vid-1.png', 'vid-1.webp', 'vid-card.webp', 'vid-search.webp', 'album.png', 'album.webp']) {
+    assert(fs.existsSync(path.join(root, 'images/ograzhdenie-osg', asset)), 'ОСГ image asset missing: ' + asset);
+  }
+  assert(fs.existsSync(path.join(root, 'images/ograzhdenie-oskh/chertezh-1.webp')), 'ОСХ original drawing asset is missing');
   assert(catalog.includes('images/ograzhdenie-osg/vid-1.webp'), 'ОСГ: full-resolution main view is missing');
   assert.strictEqual((catalog.match(/class="product-thumb-cell"><img src="images[/]ograzhdenie-osg[/]vid-card[.]webp/g) || []).length, 8, 'ОСГ: all eight table thumbnails must use vid-card.webp');
   assert(seriesCatalog.includes('/images/ograzhdenie-osg/vid-card.webp'), 'ОСГ: series category cards must use the card thumbnail');
