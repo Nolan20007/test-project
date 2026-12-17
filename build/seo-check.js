@@ -903,8 +903,8 @@ function assertSeries1450StandPages() {
     assert(html.includes('data-price="' + Number(row.price) + '"'), row.id + ': final price missing');
     assert(!html.includes('Цена по запросу'), row.id + ': final price must be public');
     const formattedPrice = Number(row.price).toLocaleString('ru-RU');
-    assert(html.includes(formattedPrice + ' ₽'), row.id + ': exact final price must be shown without a "from" prefix');
-    assert(!html.includes('от ' + formattedPrice + ' ₽'), row.id + ': stands must show exact prices, not "from" prices');
+    assert(html.includes('от ' + formattedPrice + ' ₽'), row.id + ': final price must be shown with the required "from" prefix');
+    assert(!html.includes('Цена ' + formattedPrice + ' ₽'), row.id + ': stand price must not omit the "from" prefix');
     assert(/class=["']mp-gallery["']/.test(html), row.id + ': approved product gallery must be present');
     const schema = jsonLdObjects(html, productPath)[0];
     assert(schema && schema['@type'] === 'Product', row.id + ': Product JSON-LD missing');

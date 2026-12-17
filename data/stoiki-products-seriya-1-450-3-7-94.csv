@@ -1,5 +1,5 @@
 id,name,length,width,weight,price,unit,available,image,height,execution,variant,release,description,images
-STX-22,"Стойка СТХ-22",,,14.70,2940,шт,по запросу,images/stoiki/vid-card.webp,2200,Холодногнутое,Основное,Выпуск 1,"Холодногнутое исполнение, основное","images/stoiki/vid-1.webp;images/stoiki/chertezh-stx.jpg"
+STX-22,"Стойка СТХ-22",,,14.70,2940,шт,по запросу,images/stoiki/vid-card.webp,2200,Холодногнутое,Правое,Выпуск 1,"Холодногнутое исполнение, правое","images/stoiki/vid-1.webp;images/stoiki/chertezh-stx.jpg"
 STLX-22,"Стойка СТлХ-22",,,14.70,2940,шт,по запросу,images/stoiki/vid-card.webp,2200,Холодногнутое,Левое,Выпуск 1,"Холодногнутое исполнение, левое","images/stoiki/vid-1.webp;images/stoiki/chertezh-stlx.jpg"
-STG-22,"Стойка СТГ-22",,,17.00,3400,шт,по запросу,images/stoiki/vid-card.webp,2200,Горячекатаное,Основное,Выпуск 2,"Горячекатаное исполнение, основное","images/stoiki/vid-1.webp;images/stoiki/chertezh-stg.jpg"
+STG-22,"Стойка СТГ-22",,,17.00,3400,шт,по запросу,images/stoiki/vid-card.webp,2200,Горячекатаное,Правое,Выпуск 2,"Горячекатаное исполнение, правое","images/stoiki/vid-1.webp;images/stoiki/chertezh-stg.jpg"
 STLG-22,"Стойка СТлГ-22",,,17.10,3420,шт,по запросу,images/stoiki/vid-card.webp,2200,Горячекатаное,Левое,Выпуск 2,"Горячекатаное исполнение, левое","images/stoiki/vid-1.webp;images/stoiki/chertezh-stlg.jpg"

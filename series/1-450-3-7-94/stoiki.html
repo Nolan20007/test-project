@@ -584,7 +584,8 @@
             text-align: center;
         }
         .nomenclature-table.nomenclature-table--compact th:first-child,
-        .nomenclature-table.nomenclature-table--compact td:first-child { min-width: 68px; }
+        .nomenclature-table.nomenclature-table--compact td:first-child { min-width: 68px; width: 68px; }
+        .product-thumb-cell img { display:block; width:56px; height:56px; max-height:56px; object-fit:contain; margin:auto; }
         .nomenclature-table.nomenclature-table--compact th:nth-child(8),
         .nomenclature-table.nomenclature-table--compact td:nth-child(8) { min-width: 126px; }
         .nomenclature-table.nomenclature-table--compact th:last-child,
@@ -602,10 +603,10 @@
         /* стойки: номенклатура и таблица пяти исполнений по данным CSV. */
         .nomenclature-table.nomenclature-table--compact td:nth-child(6) { font-weight: 400; color: inherit; }
         .nomenclature-table.nomenclature-table--compact td:nth-child(8) { font-weight: 600; color: var(--primary-color); white-space: nowrap; }
+        .nomenclature-table.nomenclature-table--compact th:nth-child(9),
+        .nomenclature-table.nomenclature-table--compact td:nth-child(9) { min-width: 126px; }
         .nomenclature-table.nomenclature-table--compact th:nth-child(10),
-        .nomenclature-table.nomenclature-table--compact td:nth-child(10) { min-width: 126px; }
-        .nomenclature-table.nomenclature-table--compact th:nth-child(11),
-        .nomenclature-table.nomenclature-table--compact td:nth-child(11) { min-width: 112px; }
+        .nomenclature-table.nomenclature-table--compact td:nth-child(10) { min-width: 112px; }
 
 
 
@@ -785,7 +786,7 @@
                 <li><strong>Количество исполнений:</strong><span class="description"> 4</span></li>
                 <li><strong>Высота Hс:</strong><span class="description"> 2200 мм</span></li>
                 <li><strong>Исполнение:</strong><span class="description"> Холодногнутое и горячекатаное</span></li>
-                <li><strong>Варианты:</strong><span class="description"> Основное и левое</span></li>
+                <li><strong>Варианты:</strong><span class="description"> Правое и левое</span></li>
                 <li><strong>Масса:</strong><span class="description"> 14,7–17,1 кг</span></li>
             </ul>
             <details class="info-details" id="infoDetails">
@@ -804,9 +805,9 @@
     <div id="nomenclature-container">
 <!-- NOMENCLATURE_START -->
 <table class="nomenclature-table nomenclature-table--compact nomenclature-table--series-1450"><thead><tr>
-    <th>Изделие</th><th>Высота Hс, мм</th><th>Исполнение</th><th>Вариант</th>
+    <th>Фото</th><th>Изделие</th><th>Высота Hс, мм</th><th>Исполнение</th><th>Вариант</th>
     <th>Масса, кг</th><th>Цена</th><th>ед. изм.</th><th>Количество</th><th>Корзина</th></tr></thead><tbody><tr id="item-STX-22">
-      
+      <td class="product-thumb-cell"><img src="images/stoiki/vid-card.webp" alt="Стойка СТХ-22 серии 1.450.3-7.94" width="56" height="56" style="width:56px;height:56px;max-height:56px;object-fit:contain;" loading="lazy" decoding="async"></td>
       <td><a href="/products/stoiki-seriya-1-450-3-7-94/stoika-stx-22.html" style="color: var(--primary-color); text-decoration: underline;">Стойка СТХ-22</a></td><td>2200</td><td>Холодногнутое</td><td>Основное</td><td class="weight-cell">14.70</td>
       <td class="price-cell">2 940 руб.</td><td>шт</td><td class="cart-cell"><div class="quantity-control">
         <button type="button" onclick="changeQuantity('STX-22', -1)">−</button>
@@ -816,7 +817,7 @@
       <td><button type="button" class="cart-button" data-item-id="STX-22" data-item-name="Стойка СТХ-22"
             data-item-length="" data-item-weight="14.70">В корзину</button></td>
     </tr><tr id="item-STLX-22">
-      
+      <td class="product-thumb-cell"><img src="images/stoiki/vid-card.webp" alt="Стойка СТлХ-22 серии 1.450.3-7.94" width="56" height="56" style="width:56px;height:56px;max-height:56px;object-fit:contain;" loading="lazy" decoding="async"></td>
       <td><a href="/products/stoiki-seriya-1-450-3-7-94/stoika-stlx-22.html" style="color: var(--primary-color); text-decoration: underline;">Стойка СТлХ-22</a></td><td>2200</td><td>Холодногнутое</td><td>Левое</td><td class="weight-cell">14.70</td>
       <td class="price-cell">2 940 руб.</td><td>шт</td><td class="cart-cell"><div class="quantity-control">
         <button type="button" onclick="changeQuantity('STLX-22', -1)">−</button>
@@ -826,7 +827,7 @@
       <td><button type="button" class="cart-button" data-item-id="STLX-22" data-item-name="Стойка СТлХ-22"
             data-item-length="" data-item-weight="14.70">В корзину</button></td>
     </tr><tr id="item-STG-22">
-      
+      <td class="product-thumb-cell"><img src="images/stoiki/vid-card.webp" alt="Стойка СТГ-22 серии 1.450.3-7.94" width="56" height="56" style="width:56px;height:56px;max-height:56px;object-fit:contain;" loading="lazy" decoding="async"></td>
       <td><a href="/products/stoiki-seriya-1-450-3-7-94/stoika-stg-22.html" style="color: var(--primary-color); text-decoration: underline;">Стойка СТГ-22</a></td><td>2200</td><td>Горячекатаное</td><td>Основное</td><td class="weight-cell">17.00</td>
       <td class="price-cell">3 400 руб.</td><td>шт</td><td class="cart-cell"><div class="quantity-control">
         <button type="button" onclick="changeQuantity('STG-22', -1)">−</button>
@@ -836,7 +837,7 @@
       <td><button type="button" class="cart-button" data-item-id="STG-22" data-item-name="Стойка СТГ-22"
             data-item-length="" data-item-weight="17.00">В корзину</button></td>
     </tr><tr id="item-STLG-22">
-      
+      <td class="product-thumb-cell"><img src="images/stoiki/vid-card.webp" alt="Стойка СТлГ-22 серии 1.450.3-7.94" width="56" height="56" style="width:56px;height:56px;max-height:56px;object-fit:contain;" loading="lazy" decoding="async"></td>
       <td><a href="/products/stoiki-seriya-1-450-3-7-94/stoika-stlg-22.html" style="color: var(--primary-color); text-decoration: underline;">Стойка СТлГ-22</a></td><td>2200</td><td>Горячекатаное</td><td>Левое</td><td class="weight-cell">17.10</td>
       <td class="price-cell">3 420 руб.</td><td>шт</td><td class="cart-cell"><div class="quantity-control">
         <button type="button" onclick="changeQuantity('STLG-22', -1)">−</button>
