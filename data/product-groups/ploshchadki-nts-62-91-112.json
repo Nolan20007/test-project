@@ -29,7 +29,7 @@
     "NTS112-2000"
   ],
   "groupContentTemplate": "templates/group-content/ploshchadki-nts-62-91-112.html",
-  "productNameTemplate": "{model} по НТС 62-91",
+  "productNameTemplate": "Площадка НТС 62-91-112, H={lengthMm} мм",
   "skuLineTemplate": "Артикул: {displayId}",
   "stockText": "Наличие и срок изготовления уточняйте у производителя",
   "seoTitleTemplate": "{productName} — НТС 62-91",
