@@ -24,6 +24,7 @@ on:
       - 'series/1-450-3-7-94/**'
       - 'templates/**.html'
       - 'includes/**.html'
+      - 'lestnica-podvesnaya-l-16.html'
       - 'products/lestnica-podvesnaya-l-16/**.html'
       - 'products/lestnicy-teplovyh-setej-ts/**.html'
   pull_request:
