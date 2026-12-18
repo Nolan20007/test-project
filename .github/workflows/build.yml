@@ -116,7 +116,9 @@ jobs:
           if git diff --staged --quiet; then
             echo "Нет изменений — коммит не нужен"
           else
-            git commit -m "auto: rebuild from CSV [skip ci]"
+            # Не отключаем последующие workflow: GitHub Pages должен опубликовать уже сгенерированные HTML.
+            # Сам Build HTML from CSV не зациклится: его paths-фильтр не включает generated product HTML.
+            git commit -m "auto: rebuild from CSV"
 
             # Другие workflow/PR могут обновить main между checkout и push.
             # Не теряем собранные HTML: подтягиваем свежий main и повторяем push.
